@@ -77,6 +77,7 @@ export function Navbar() {
   const [selectedNav, setSelectedNav] = useState<NavKey | null>(() =>
     pathname === "/" ? "home" : null
   );
+
   const navContainerRef = useRef<HTMLElement | null>(null);
   const authContainerRef = useRef<HTMLDivElement | null>(null);
   const profileMenuRef = useRef<HTMLDivElement | null>(null);
@@ -373,17 +374,15 @@ export function Navbar() {
       >
         <div
           onClick={() => setMobileOpen(false)}
-          className={`absolute inset-0 bg-foreground/25 backdrop-blur-sm transition-opacity duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`absolute inset-0 bg-black/50 backdrop-blur-[2px] transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             mobileOpen ? "opacity-100" : "opacity-0"
           }`}
         />
 
         <aside
-          className={`relative flex h-full w-[90%] origin-left flex-col justify-between border-r border-foreground/15 bg-background/92 p-5 backdrop-blur-xl shadow-[8px_0_32px_rgba(17,17,17,0.12)] transition-[transform,border-radius,opacity] ${
-            mobileOpen
-              ? "translate-x-0 scale-x-100 rounded-r-2xl opacity-100 duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
-              : "-translate-x-full scale-x-95 rounded-r-[48px] opacity-90 duration-400 ease-[cubic-bezier(0.4,0,0.2,1)]"
-          } dark:bg-background/88`}
+          className={`relative flex h-full w-[86%] max-w-sm flex-col justify-between overflow-y-auto border-r border-border bg-background p-6 shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            mobileOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
         >
           <div>
             <div className="flex h-12 items-center justify-between border-b border-border pb-4">
@@ -406,7 +405,7 @@ export function Navbar() {
               </button>
             </div>
 
-            <nav aria-label="Mobile" className="mt-6 flex flex-col gap-1.5 text-sm">
+            <nav aria-label="Mobile" className="mt-6 flex flex-col gap-2 text-base">
               {navItems.map((item, idx) => {
                 const isActive = activeNavKey === item.key;
                 return (
@@ -423,15 +422,11 @@ export function Navbar() {
                     style={{
                       transitionDelay: mobileOpen ? `${70 + idx * 45}ms` : "0ms",
                     }}
-                    className={`rounded-full px-4 py-2.5 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                    className={`w-fit border-b-[3px] py-1 text-base text-foreground transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                       mobileOpen
                         ? "translate-x-0 opacity-100"
                         : "-translate-x-4 opacity-0"
-                    } ${
-                      isActive
-                        ? "border border-foreground/15 bg-surface/85 backdrop-blur-md text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]"
-                        : "text-muted hover:text-foreground"
-                    }`}
+                    } ${isActive ? "border-foreground" : "border-transparent hover:opacity-70"}`}
                   >
                     {item.label}
                   </Link>
@@ -479,11 +474,11 @@ export function Navbar() {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-4 text-sm text-foreground">
                   <Link
                     href="/dashboard"
                     onClick={() => setMobileOpen(false)}
-                    className="inline-flex h-8 items-center rounded-full border border-border bg-surface px-3.5 font-mono text-xs text-foreground"
+                    className="py-1 transition-opacity hover:opacity-65"
                   >
                     {t("dashboard")}
                   </Link>
@@ -491,7 +486,7 @@ export function Navbar() {
                     <Link
                       href="/admin"
                       onClick={() => setMobileOpen(false)}
-                      className="inline-flex h-8 items-center rounded-full bg-accent px-3.5 font-mono text-xs text-accent-foreground"
+                      className="border-b-[2px] border-foreground py-1 transition-opacity hover:opacity-65"
                     >
                       {t("admin")}
                     </Link>
@@ -499,25 +494,33 @@ export function Navbar() {
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="inline-flex h-8 items-center rounded-full border border-press px-3.5 font-mono text-xs text-press cursor-pointer"
+                    className="py-1 text-press transition-opacity hover:opacity-65 cursor-pointer"
                   >
                     {t("logout")}
                   </button>
                 </div>
               </div>
             ) : !isLoading ? (
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-5 text-sm text-foreground">
                 <Link
                   href="/login"
                   onClick={() => setMobileOpen(false)}
-                  className="inline-flex h-9 items-center rounded-full border border-border bg-surface px-4 font-mono text-xs text-foreground"
+                  className={`border-b-[2.5px] py-1 transition-all duration-300 hover:opacity-70 ${
+                    activeAuthKey === "login"
+                      ? "border-foreground opacity-100"
+                      : "border-transparent opacity-80"
+                  }`}
                 >
                   {t("login")}
                 </Link>
                 <Link
                   href="/register"
                   onClick={() => setMobileOpen(false)}
-                  className="inline-flex h-9 items-center rounded-full bg-accent px-4 font-mono text-xs text-accent-foreground"
+                  className={`border-b-[2.5px] py-1 transition-all duration-300 hover:opacity-70 ${
+                    activeAuthKey === "register"
+                      ? "border-foreground opacity-100"
+                      : "border-transparent opacity-80"
+                  }`}
                 >
                   {t("register")}
                 </Link>
