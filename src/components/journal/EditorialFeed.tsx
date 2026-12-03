@@ -117,3 +117,134 @@ export function EditorialFeed() {
                   {getText(leadArticle.summary, leadArticle.summaryRu)}
                 </p>
 
+                <Link
+                  href={`/articles/${leadArticle.slug}`}
+                  className="mt-6 inline-flex h-10 items-center gap-2 rounded-full bg-accent px-5 font-mono text-xs text-accent-foreground transition-opacity hover:opacity-90"
+                >
+                  <span>{t("readStory")}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
+                </Link>
+              </article>
+
+              <div className="flex flex-col border-t border-border pt-6 lg:col-span-5 lg:border-t-0 lg:border-l lg:pl-8 lg:pt-0">
+                <div className="flex items-center justify-between border-b border-border pb-3 font-mono text-[11px]">
+                  <span className="text-muted">{t("latestHeadlines")}</span>
+                  <Link href="/articles" className="text-accent hover:underline underline-offset-4">
+                    {t("viewAll")}
+                  </Link>
+                </div>
+
+                <div className="flex flex-1 flex-col divide-y divide-border">
+                  {secondaryArticles.map((item) => (
+                    <article key={item.id} className="py-5 first:pt-4">
+                      <div className="flex items-center justify-between font-mono text-[10px] text-accent">
+                        <span>
+                          {t(`sports.${item.sport}`)} • {t(`categories.${item.category}`)}
+                        </span>
+                        <span className="text-muted">
+                          {item.readMinutes} {t("minRead")}
+                        </span>
+                      </div>
+                      <h3 className="mt-2 font-serif text-xl leading-snug text-foreground">
+                        <Link
+                          href={`/articles/${item.slug}`}
+                          className="transition-colors hover:text-accent"
+                        >
+                          {getText(item.title, item.titleRu)}
+                        </Link>
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-muted">
+                        {getText(item.summary, item.summaryRu)}
+                      </p>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section id="photos" className="border-b border-border bg-surface py-12 sm:py-16">
+        <div id="videos" className="mx-auto w-11/12 md:w-9/12">
+          <div className="flex flex-col justify-between gap-4 border-b border-border pb-6 md:flex-row md:items-end">
+            <h2 className="font-serif text-2xl text-foreground sm:text-4xl">
+              {t("archiveTitle")}
+            </h2>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex rounded-full border border-border bg-background p-1 font-mono text-xs">
+                {(
+                  [
+                    { key: "all", label: t("filterAll") },
+                    { key: "articles", label: t("filterArticles") },
+                    { key: "photos", label: t("filterPhotos") },
+                    { key: "videos", label: t("filterVideos") },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => setMediaFilter(tab.key)}
+                    className={`rounded-full px-3.5 py-1 transition-colors cursor-pointer ${
+                      mediaFilter === tab.key
+                        ? "bg-accent text-accent-foreground"
+                        : "text-muted hover:text-foreground"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+            <SportFilterBar value={sportFilter} onChange={setSportFilter} />
+            <div className="flex items-center gap-4 font-mono text-xs text-accent">
+              <Link href="/articles" className="hover:underline underline-offset-4">
+                {t("filterArticles")}
+              </Link>
+              <Link href="/photos" className="hover:underline underline-offset-4">
+                {t("filterPhotos")}
+              </Link>
+              <Link href="/videos" className="hover:underline underline-offset-4">
+                {t("filterVideos")}
+              </Link>
+            </div>
+          </div>
+
+          {visibleArticles.length > 0 && (
+            <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {visibleArticles.map((article) => (
+                <Link
+                  key={article.id}
+                  href={`/articles/${article.slug}`}
+                  className="flex flex-col justify-between border border-border bg-background p-4 transition-opacity hover:opacity-85"
+                >
+                  <div>
+                    {article.coverImage && (
+                      <div className="mb-3 overflow-hidden border border-border">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={article.coverImage}
+                          alt={getText(article.title, article.titleRu)}
+                          className="aspect-[16/10] w-full object-cover"
+                        />
+                      </div>
+                    )}
+                    <p className="font-mono text-[10px] text-accent">
+                      {t(`sports.${article.sport}`)} • {t(`categories.${article.category}`)}
+                    </p>
+                    <h3 className="mt-2 font-serif text-lg leading-snug text-foreground">
+                      {getText(article.title, article.titleRu)}
+                    </h3>
+                  </div>
+                  <span className="mt-4 font-mono text-[11px] text-muted">
+                    {article.readMinutes} {t("minRead")}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          )}
+
