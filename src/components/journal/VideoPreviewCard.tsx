@@ -256,13 +256,20 @@ export function VideoPreviewCard({
         </div>
       </div>
 
-      <div className="p-5">
-        <span className="font-mono text-[10px] text-accent">
-          {t(`sports.${video.sport}`)} • {video.venue}
-        </span>
-        <h2 className="mt-1.5 font-serif text-xl text-foreground">{title}</h2>
-        <p className="mt-2 text-sm text-muted">{summary}</p>
-      </div>
+      {isMinimal ? (
+        <p className="mt-3 line-clamp-2 text-sm leading-snug">
+          <span className="text-foreground">{title}</span>{" "}
+          <span className="text-muted">{summary}</span>
+        </p>
+      ) : (
+        <div className="p-5">
+          <span className="font-mono text-[10px] text-accent">
+            {t(`sports.${video.sport}`)} • {video.venue}
+          </span>
+          <h2 className="mt-1.5 font-serif text-xl text-foreground">{title}</h2>
+          <p className="mt-2 text-sm text-muted">{summary}</p>
+        </div>
+      )}
     </button>
   );
 }
