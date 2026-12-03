@@ -172,7 +172,8 @@ export function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-md">
+    <>
+      <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-md">
       <div className="mx-auto w-11/12 md:w-9/12">
         <div className="flex h-16 items-center justify-between gap-4">
           <Link
@@ -362,6 +363,7 @@ export function Navbar() {
         </div>
 
       </div>
+    </header>
 
       <div
         aria-hidden={!mobileOpen}
@@ -524,6 +526,6 @@ export function Navbar() {
           </div>
         </aside>
       </div>
-    </header>
+    </>
   );
 }
