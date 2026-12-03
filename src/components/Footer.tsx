@@ -144,3 +144,85 @@ export function Footer() {
     e.preventDefault();
     if (!email.trim() || submitting) return;
 
+    setFeedback(null);
+    setSubmitting(true);
+    try {
+      const res = await apiFetch<{ alreadySubscribed: boolean }>(
+        "/newsletter/subscribe",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            email: email.trim(),
+            locale: locale === "ru" ? "ru" : "en",
+          }),
+        },
+        false
+      );
+
+      if (res.data?.alreadySubscribed) {
+        setFeedback({ type: "ok", text: tFooter("subscribedExisting") });
+      } else {
+        setFeedback({ type: "ok", text: tFooter("subscribedOk") });
+        setEmail("");
+      }
+    } catch (err) {
+      setFeedback({
+        type: "err",
+        text: err instanceof Error ? err.message : tCommon("errorGeneric"),
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <footer className="dark border-t border-[#2C2A26] bg-[#0B0B0B] text-[#F6F3EC]">
+      <div className="mx-auto w-11/12 md:w-9/12">
+        <div className="flex flex-col justify-between gap-8 pt-12 pb-8 lg:flex-row lg:items-end">
+          <div className="flex max-w-md flex-col gap-3">
+            <Link href="/" className="inline-flex w-fit items-center">
+              <BrandMark showTagline darkSurface />
+            </Link>
+
+            {descriptionText && (
+              <p className="text-xs leading-relaxed text-[#A6A196]">
+                {descriptionText}
+              </p>
+            )}
+
+            <nav
+              aria-label="Footer"
+              className="flex flex-wrap items-center gap-4 pt-1 font-mono text-xs text-[#A6A196]"
+            >
+              <Link href="/" className="transition-colors hover:text-[#F6F3EC]">
+                {tNav("home")}
+              </Link>
+              <Link
+                href="/articles"
+                className="transition-colors hover:text-[#F6F3EC]"
+              >
+                {tNav("articles")}
+              </Link>
+              <Link
+                href="/photos"
+                className="transition-colors hover:text-[#F6F3EC]"
+              >
+                {tNav("photos")}
+              </Link>
+              <Link
+                href="/videos"
+                className="transition-colors hover:text-[#F6F3EC]"
+              >
+                {tNav("videos")}
+              </Link>
+            </nav>
+          </div>
+
+          <div className="w-full lg:max-w-md">
+            <p className="font-serif text-base text-[#F6F3EC]">
+              {newsletterTitle}
+            </p>
+            <p className="mt-1 text-xs text-[#A6A196]">
+              {newsletterSubtitle}
+            </p>
+
