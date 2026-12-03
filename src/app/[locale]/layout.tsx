@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { SmoothScroll } from "@/components/SmoothScroll";
@@ -66,13 +65,9 @@ export default async function LocaleLayout({
               <SiteSettingsProvider>
                 <SmoothScroll />
                 <div className="flex min-h-screen flex-col bg-background text-foreground">
-                  <Suspense fallback={<div className="h-16 border-b border-border bg-background" />}>
-                    <Navbar />
-                  </Suspense>
+                  <Navbar />
                   <main className="flex-1">{children}</main>
-                  <Suspense fallback={null}>
-                    <Footer />
-                  </Suspense>
+                  <Footer />
                 </div>
               </SiteSettingsProvider>
             </AuthProvider>
