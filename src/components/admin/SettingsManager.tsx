@@ -24,6 +24,9 @@ export function SettingsManager() {
   const [logoTextRu, setLogoTextRu] = useState(settings.logoTextRu ?? "");
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [removeLogoImage, setRemoveLogoImage] = useState(false);
+  const [faviconFile, setFaviconFile] = useState<File | null>(null);
+  const [removeFavicon, setRemoveFavicon] = useState(false);
+  const [faviconError, setFaviconError] = useState("");
 
   const [tagline, setTagline] = useState(settings.tagline);
   const [taglineRu, setTaglineRu] = useState(settings.taglineRu ?? "");
@@ -110,14 +113,57 @@ export function SettingsManager() {
     [logoFile]
   );
 
+  const localFaviconPreview = useMemo(
+    () => (faviconFile ? URL.createObjectURL(faviconFile) : null),
+    [faviconFile]
+  );
+
   useEffect(() => {
     return () => {
       if (localLogoPreview) URL.revokeObjectURL(localLogoPreview);
     };
   }, [localLogoPreview]);
 
+  useEffect(() => {
+    return () => {
+      if (localFaviconPreview) URL.revokeObjectURL(localFaviconPreview);
+    };
+  }, [localFaviconPreview]);
+
   const activeLogoPreview =
     localLogoPreview ?? (!removeLogoImage ? settings.logoImageUrl : null);
+
+  const activeFaviconPreview =
+    localFaviconPreview ?? (!removeFavicon ? settings.faviconUrl : null);
+
+  const handleFaviconSelected = async (files: File[]) => {
+    const file = files[0];
+    if (!file) return;
+
+    const hasIcoExtension = file.name.toLowerCase().endsWith(".ico");
+    let hasIcoHeader = false;
+    try {
+      const header = new Uint8Array(await file.slice(0, 4).arrayBuffer());
+      hasIcoHeader =
+        header.length >= 4 &&
+        header[0] === 0x00 &&
+        header[1] === 0x00 &&
+        header[2] === 0x01 &&
+        header[3] === 0x00;
+    } catch {
+      hasIcoHeader = false;
+    }
+
+    if (!hasIcoExtension || !hasIcoHeader) {
+      setFaviconFile(null);
+      setFaviconError(tAdmin("invalidIcoError"));
+      return;
+    }
+
+    setFaviconError("");
+    setFaviconFile(file);
+    setRemoveFavicon(false);
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -153,6 +199,12 @@ export function SettingsManager() {
       if (logoFile) {
         formData.append("logoImage", logoFile);
       }
+      if (removeFavicon) {
+        formData.append("removeFavicon", "true");
+      }
+      if (faviconFile) {
+        formData.append("favicon", faviconFile);
+      }
 
       const res = await apiUpload<{ settings: SiteSettingsItem }>(
         "/settings",
@@ -164,6 +216,9 @@ export function SettingsManager() {
         setSettings(res.data.settings);
         setLogoFile(null);
         setRemoveLogoImage(false);
+        setFaviconFile(null);
+        setRemoveFavicon(false);
+        setFaviconError("");
         setFeedback({ type: "ok", text: tAdmin("saved") });
       }
     } catch (err) {
@@ -300,6 +355,58 @@ export function SettingsManager() {
               )}
             </div>
           )}
+
+          <div className="flex flex-col gap-2.5 border border-border bg-background p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-mono text-xs text-muted">
+                {tAdmin("faviconLabel")}
+              </span>
+              <span className="font-mono text-xs text-press">
+                {tAdmin("faviconNotice")}
+              </span>
+            </div>
+
+            <FileDropZone
+              label={tAdmin("dropFavicon")}
+              accept=".ico,image/x-icon,image/vnd.microsoft.icon"
+              selectedName={faviconFile?.name}
+              onFilesSelected={(files) => void handleFaviconSelected(files)}
+            />
+
+            {faviconError && (
+              <p className="border border-press bg-surface px-3 py-2 font-mono text-xs text-press">
+                {faviconError}
+              </p>
+            )}
+
+            {activeFaviconPreview && (
+              <div className="flex items-center justify-between gap-4 border border-border bg-surface p-3">
+                <div className="flex items-center gap-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={activeFaviconPreview}
+                    alt={faviconFile?.name || "Favicon"}
+                    className="h-6 w-6 object-contain"
+                  />
+                  <span className="truncate font-mono text-xs text-foreground">
+                    {faviconFile?.name || "favicon.ico"}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFaviconFile(null);
+                    setRemoveFavicon(true);
+                    setFaviconError("");
+                  }}
+                  className="inline-flex h-7 items-center gap-1 rounded-full border border-border bg-background px-3 font-mono text-[11px] text-press cursor-pointer"
+                >
+                  <X className="h-3 w-3" strokeWidth={1.5} />
+                  <span>{tAdmin("removeFavicon")}</span>
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="flex flex-col gap-4 border-b border-border pb-6">

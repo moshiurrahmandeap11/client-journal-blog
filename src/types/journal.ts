@@ -99,6 +99,7 @@ export interface SiteSettingsItem {
   logoText: string;
   logoTextRu: string | null;
   logoImageUrl: string | null;
+  faviconUrl: string | null;
   tagline: string;
   taglineRu: string | null;
   footerDescription: string | null;

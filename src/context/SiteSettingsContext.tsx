@@ -16,6 +16,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsItem = {
   logoText: "The Touchline",
   logoTextRu: "The Touchline",
   logoImageUrl: null,
+  faviconUrl: null,
   tagline: "Sports Journal",
   taglineRu: "Спортивный журнал",
   footerDescription: "Field reports, photo essays, and sideline dispatches.",
@@ -76,6 +77,39 @@ export function SiteSettingsProvider({
     });
     return () => cancelAnimationFrame(id);
   }, [refreshSettings]);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const customHref = settings.faviconUrl;
+    const existingIcons = document.head.querySelectorAll<HTMLLinkElement>('link[rel*="icon"]');
+
+    existingIcons.forEach((linkEl) => {
+      if (!linkEl.dataset.defaultHref) {
+        linkEl.dataset.defaultHref = linkEl.getAttribute("href") || "/favicon.ico";
+      }
+      const nextHref = customHref || linkEl.dataset.defaultHref;
+      if (linkEl.getAttribute("href") !== nextHref) {
+        linkEl.setAttribute("href", nextHref);
+      }
+      if (customHref) {
+        linkEl.setAttribute("type", "image/x-icon");
+      }
+    });
+
+    if (customHref && existingIcons.length === 0) {
+      let dynamicLink = document.head.querySelector<HTMLLinkElement>(
+        'link[data-dynamic-favicon="true"]'
+      );
+      if (!dynamicLink) {
+        dynamicLink = document.createElement("link");
+        dynamicLink.rel = "icon";
+        dynamicLink.type = "image/x-icon";
+        dynamicLink.dataset.dynamicFavicon = "true";
+        document.head.appendChild(dynamicLink);
+      }
+      dynamicLink.href = customHref;
+    }
+  }, [settings.faviconUrl]);
 
   return (
     <SiteSettingsContext.Provider
