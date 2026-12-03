@@ -64,3 +64,36 @@ export default function UserDashboardPage() {
       setUpdating(false);
     }
   };
+
+  if (isLoading || !user) {
+    return (
+      <section className="py-14">
+        <div className="mx-auto w-11/12 md:w-9/12 font-mono text-xs text-muted">
+          {tCommon("loading")}
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="py-12 sm:py-16">
+      <div className="mx-auto w-11/12 md:w-9/12">
+        <div className="border-b border-border pb-6">
+          <p className="font-mono text-xs tracking-wider text-accent">{t("userLabel")}</p>
+          <h1 className="mt-2 font-serif text-3xl text-foreground sm:text-4xl">
+            {t("userTitle")}
+          </h1>
+        </div>
+
+        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="border border-border bg-surface p-6 lg:col-span-5">
+            <h2 className="border-b border-border pb-3 font-serif text-xl text-foreground">
+              {t("profileHeading")}
+            </h2>
+            <AvatarUploadCard />
+            <dl className="mt-4 flex flex-col gap-3 text-sm">
+              <div className="flex justify-between gap-4 border-b border-border pb-2">
+                <dt className="font-mono text-xs text-muted">{t("usernameLabel")}</dt>
+                <dd className="font-mono text-xs text-foreground">@{user.username}</dd>
+              </div>
+              <div className="flex justify-between gap-4 border-b border-border pb-2">
