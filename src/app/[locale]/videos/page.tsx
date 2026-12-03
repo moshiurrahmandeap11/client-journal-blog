@@ -31,3 +31,43 @@ export default function VideosPage() {
   const filtered =
     sportFilter === "ALL" ? videos : videos.filter((v) => v.sport === sportFilter);
 
+  return (
+    <>
+      <section className="py-10 sm:py-16">
+        <div className="mx-auto w-11/12 md:w-9/12">
+          <div className="border-b border-border pb-6">
+            <h1 className="font-serif text-3xl text-foreground sm:text-5xl">
+              {tNav("videos")}
+            </h1>
+            <p className="mt-2 text-sm text-muted sm:text-base">
+              {t("videosSubtitle")}
+            </p>
+          </div>
+
+          <div className="mt-6">
+            <SportFilterBar value={sportFilter} onChange={setSportFilter} />
+          </div>
+
+          {loading ? (
+            <p className="mt-10 font-mono text-xs text-muted">{tCommon("loading")}</p>
+          ) : filtered.length === 0 ? (
+            <p className="mt-10 font-mono text-xs text-muted">{t("emptyItems")}</p>
+          ) : (
+            <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
+              {filtered.map((video) => (
+                <VideoPreviewCard
+                  key={video.id}
+                  video={video}
+                  cardBgClass="bg-surface"
+                  onSelect={setActiveVideo}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <VideoPlayerModal video={activeVideo} onClose={() => setActiveVideo(null)} />
+    </>
+  );
+}
