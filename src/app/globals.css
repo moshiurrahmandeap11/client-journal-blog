@@ -71,6 +71,31 @@ html::-webkit-scrollbar {
   display: none;
 }
 
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--muted) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--muted);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+  height: 0;
+  width: 0;
+}
+
 .journal-quill .ql-toolbar.ql-snow,
 .journal-quill .ql-snow * {
   font-family: "Google Sans", system-ui, sans-serif;
