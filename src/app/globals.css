@@ -3,13 +3,13 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #F6F3EC;
-  --surface: #EFEAE0;
+  --background: #FFFFFF;
+  --surface: #F7F7F7;
   --foreground: #111111;
   --muted: #55524B;
   --border: #D5CFC2;
   --accent: #14532D;
-  --accent-foreground: #F6F3EC;
+  --accent-foreground: #FFFFFF;
   --press: #B91C1C;
 }
 
