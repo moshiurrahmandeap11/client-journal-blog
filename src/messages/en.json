@@ -1,0 +1,27 @@
+{
+  "nav": {
+    "brand": "THE TOUCHLINE",
+    "edition": "SPORTS JOURNAL",
+    "home": "Home",
+    "articles": "Articles",
+    "photos": "Photos",
+    "videos": "Videos",
+    "login": "Sign in",
+    "register": "Register",
+    "dashboard": "Dashboard",
+    "admin": "Press Desk",
+    "logout": "Sign out",
+    "themeLight": "Light",
+    "themeDark": "Dark"
+  },
+  "hero": {
+    "kicker": "SPORTS JOURNALISM • FIELD DISPATCH",
+    "title": "Stories from the pitch, the tunnel, and the press box.",
+    "subtitle": "Match reports, photo essays, and sideline video.",
+    "ctaPrimary": "Sign in",
+    "ctaSecondary": "Create account",
+    "ctaDashboard": "Open dashboard",
+    "ctaAdmin": "Open press desk",
+    "frameTag": "PHOTO • TEXT • VIDEO",
+    "prevSlide": "Previous sport",
+    "nextSlide": "Next sport",
