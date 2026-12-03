@@ -115,3 +115,63 @@ export function PhotoLightboxModal({
   );
 }
 
+export function VideoPlayerModal({
+  video,
+  onClose,
+}: {
+  video: VideoDispatchItem | null;
+  onClose: () => void;
+}) {
+  const locale = useLocale();
+  const t = useTranslations("journal");
+  const isRu = locale === "ru";
+
+  useEffect(() => {
+    if (!video) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", handleKey);
+    return () => document.removeEventListener("keydown", handleKey);
+  }, [video, onClose]);
+
+  if (!video) return null;
+
+  const title = isRu && video.titleRu ? video.titleRu : video.title;
+  const summary = isRu && video.summaryRu ? video.summaryRu : video.summary;
+
+  return (
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/80 p-4 backdrop-blur-sm"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="max-h-[90vh] w-full max-w-4xl overflow-y-auto border border-border bg-background p-4 sm:p-6"
+      >
+        <div className="flex items-center justify-between border-b border-border pb-3">
+          <span className="font-mono text-xs text-accent">
+            {t(`sports.${video.sport}`)} • {video.venue} • {video.duration}
+          </span>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-surface text-foreground cursor-pointer"
+          >
+            <X className="h-4 w-4" strokeWidth={1.5} />
+          </button>
+        </div>
+
+        <div className="mt-4">
+          <CustomVideoPlayer video={video} autoPlay />
+        </div>
+
+        <h3 className="mt-4 font-serif text-2xl text-foreground">{title}</h3>
+        <p className="mt-2 text-sm text-muted">{summary}</p>
+
+        <CommentSection targetType="VIDEO" targetId={video.id} />
+      </div>
+    </div>
+  );
+}
