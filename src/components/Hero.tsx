@@ -154,15 +154,19 @@ function ImageCellSlider({
         } ${direction === "vertical" ? "flex-col" : "flex-row"}`}
         style={{ transform: transformStyle }}
       >
-        {images.map((image) => (
-          <div key={image.id} className="h-full w-full shrink-0">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={image.src}
-              alt={image.alt}
-              draggable={false}
-              className="pointer-events-none block h-full w-full object-cover"
-            />
+        {images.map((item, idx) => (
+          <div key={item.id} className="h-full w-full shrink-0">
+            {item.mediaType === "VIDEO" ? (
+              <HeroSlideVideo src={item.src} isActive={idx === safeIndex} />
+            ) : (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={item.src}
+                alt={item.alt}
+                draggable={false}
+                className="pointer-events-none block h-full w-full object-cover"
+              />
+            )}
           </div>
         ))}
       </div>
