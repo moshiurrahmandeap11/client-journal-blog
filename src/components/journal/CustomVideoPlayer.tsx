@@ -220,3 +220,109 @@ export function CustomVideoPlayer({
     };
   }, [isYouTube, ytId, autoPlay]);
 
+  useEffect(() => {
+    const onFsChange = () => {
+      setIsFullscreen(document.fullscreenElement === stageRef.current);
+    };
+    document.addEventListener("fullscreenchange", onFsChange);
+    return () => document.removeEventListener("fullscreenchange", onFsChange);
+  }, []);
+
+  const togglePlay = useCallback(() => {
+    if (isYouTube) {
+      const player = ytPlayerRef.current;
+      if (!player) return;
+      if (hasEnded) {
+        player.seekTo(0, true);
+        player.playVideo();
+        setHasEnded(false);
+        setHasStarted(true);
+        return;
+      }
+      if (isPlaying) {
+        player.pauseVideo();
+      } else {
+        player.playVideo();
+        setHasStarted(true);
+      }
+      return;
+    }
+
+    const el = htmlVideoRef.current;
+    if (!el) return;
+    if (el.paused || el.ended) {
+      void el.play().catch(() => undefined);
+      setHasStarted(true);
+      setHasEnded(false);
+    } else {
+      el.pause();
+    }
+  }, [isYouTube, isPlaying, hasEnded]);
+
+  const seekTo = useCallback(
+    (targetSeconds: number) => {
+      const maxDur = duration > 0 ? duration : 0;
+      const clamped = Math.min(Math.max(0, targetSeconds), maxDur || targetSeconds);
+      setCurrentTime(clamped);
+      setHasEnded(false);
+
+      if (isYouTube) {
+        ytPlayerRef.current?.seekTo(clamped, true);
+      } else if (htmlVideoRef.current) {
+        htmlVideoRef.current.currentTime = clamped;
+      }
+    },
+    [duration, isYouTube]
+  );
+
+  const skipBy = useCallback(
+    (delta: number) => {
+      seekTo(currentTime + delta);
+    },
+    [currentTime, seekTo]
+  );
+
+  const toggleMute = useCallback(() => {
+    const nextMuted = !muted;
+    setMuted(nextMuted);
+
+    if (isYouTube) {
+      const player = ytPlayerRef.current;
+      if (!player) return;
+      if (nextMuted) player.mute();
+      else {
+        player.unMute();
+        player.setVolume(Math.round(volume * 100));
+      }
+    } else if (htmlVideoRef.current) {
+      htmlVideoRef.current.muted = nextMuted;
+    }
+  }, [isYouTube, muted, volume]);
+
+  const handleVolumeChange = (nextVal: number) => {
+    setVolume(nextVal);
+    const shouldMute = nextVal <= 0;
+    setMuted(shouldMute);
+
+    if (isYouTube) {
+      const player = ytPlayerRef.current;
+      if (!player) return;
+      if (shouldMute) {
+        player.mute();
+      } else {
+        player.unMute();
+        player.setVolume(Math.round(nextVal * 100));
+      }
+    } else if (htmlVideoRef.current) {
+      htmlVideoRef.current.volume = nextVal;
+      htmlVideoRef.current.muted = shouldMute;
+    }
+  };
+
+  const cyclePlaybackRate = () => {
+    const currentIdx = SPEED_OPTIONS.indexOf(
+      playbackRate as (typeof SPEED_OPTIONS)[number]
+    );
+    const nextRate = SPEED_OPTIONS[(currentIdx + 1) % SPEED_OPTIONS.length];
+    setPlaybackRate(nextRate);
+
