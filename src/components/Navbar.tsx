@@ -278,3 +278,43 @@ export function Navbar() {
         {mobileOpen && (
           <div className="border-t border-border py-4 lg:hidden">
             <div className="flex flex-col gap-2 text-sm">
+              {navItems.map((item) => {
+                const isActive = activeNavKey === item.key;
+                return (
+                  <Link
+                    key={item.key}
+                    href={item.href}
+                    onClick={() => {
+                      setSelectedNav(item.key);
+                      setMobileOpen(false);
+                    }}
+                    className={`rounded-full px-3.5 py-2 transition-colors ${
+                      isActive
+                        ? "border border-foreground/15 bg-surface/80 backdrop-blur-md text-foreground"
+                        : "text-muted"
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+
+              <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
+                <LanguageToggle />
+                <ThemeToggle />
+              </div>
+
+              {!isLoading && user ? (
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <Link
+                    href="/dashboard"
+                    onClick={() => setMobileOpen(false)}
+                    className="inline-flex h-8 items-center rounded-full border border-border bg-surface px-3.5 font-mono text-xs text-foreground"
+                  >
+                    {t("dashboard")}
+                  </Link>
+                  {user.role === "admin" && (
+                    <Link
+                      href="/admin"
+                      onClick={() => setMobileOpen(false)}
+                      className="inline-flex h-8 items-center rounded-full bg-accent px-3.5 font-mono text-xs text-accent-foreground"
