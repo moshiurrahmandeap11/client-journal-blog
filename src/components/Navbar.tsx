@@ -78,3 +78,43 @@ export function Navbar() {
     observer.observe(container);
     Object.values(itemRefs.current).forEach((el) => {
       if (el) observer.observe(el);
+    });
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      observer.disconnect();
+    };
+  }, [updatePillPosition, locale]);
+
+  useEffect(() => {
+    if (!profileOpen) return;
+
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (
+        profileMenuRef.current &&
+        !profileMenuRef.current.contains(event.target as Node)
+      ) {
+        setProfileOpen(false);
+      }
+    };
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setProfileOpen(false);
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [profileOpen]);
+
+  const handleLogout = async () => {
+    await logout();
+    setProfileOpen(false);
+    setMobileOpen(false);
+    router.push("/");
+  };
+
+  if (pathname.startsWith("/admin")) {
