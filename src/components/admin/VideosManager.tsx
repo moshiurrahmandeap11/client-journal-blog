@@ -428,3 +428,146 @@ export function VideosManager() {
               {pendingVideoPreview.duration}
             </span>
 
+            {sourceType === "UPLOAD" && videoFile && (
+              <button
+                type="button"
+                aria-label={tAdmin("deleteImage")}
+                onClick={() => {
+                  setVideoFile(null);
+                  setDuration("");
+                }}
+                className="absolute top-2 right-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-background/90 text-press cursor-pointer"
+              >
+                <X className="h-3.5 w-3.5" strokeWidth={1.5} />
+              </button>
+            )}
+          </div>
+        )}
+
+        <FileDropZone
+          label={tAdmin("dropThumb")}
+          accept="image/jpeg,image/png,image/webp,image/gif"
+          selectedName={thumbFile?.name}
+          onFilesSelected={(files) => setThumbFile(files[0] ?? null)}
+        />
+
+        {activeThumbPreviewUrl && (
+          <div className="relative aspect-[16/9] w-full max-w-[240px] overflow-hidden border border-border bg-background">
+            <button
+              type="button"
+              onClick={() =>
+                setPreviewItem({
+                  kind: "image",
+                  src: activeThumbPreviewUrl,
+                  title: thumbFile?.name || title || "Thumbnail",
+                })
+              }
+              aria-label="Preview thumbnail"
+              className="h-full w-full cursor-pointer"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={activeThumbPreviewUrl}
+                alt={thumbFile?.name || "Thumbnail preview"}
+                className="h-full w-full object-cover"
+              />
+            </button>
+            {thumbFile && (
+              <button
+                type="button"
+                aria-label={tAdmin("deleteImage")}
+                onClick={() => setThumbFile(null)}
+                className="absolute top-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-background/90 text-press cursor-pointer"
+              >
+                <X className="h-3.5 w-3.5" strokeWidth={1.5} />
+              </button>
+            )}
+          </div>
+        )}
+
+        {error && (
+          <p className="border border-press bg-background px-3 py-2 font-mono text-xs text-press">
+            {error}
+          </p>
+        )}
+
+        <button
+          type="submit"
+          disabled={submitting || !canSubmit}
+          className="h-10 rounded-full bg-accent px-5 font-mono text-xs text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60 cursor-pointer"
+        >
+          {submitting ? tAdmin("uploading") : tAdmin("uploadVideo")}
+        </button>
+      </form>
+
+      <div className="border border-border bg-surface p-5 xl:col-span-7">
+        <div className="flex items-center justify-between border-b border-border pb-3">
+          <h2 className="font-serif text-lg text-foreground">{tAdmin("navVideos")}</h2>
+          <span className="font-mono text-xs text-muted">{videos.length}</span>
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {videos.map((video) => (
+            <div key={video.id} className="border border-border bg-background">
+              <div className="relative aspect-video overflow-hidden bg-surface">
+                <button
+                  type="button"
+                  onClick={() => setPreviewItem({ kind: "video", video })}
+                  aria-label={`Play ${video.title}`}
+                  className="group relative block h-full w-full text-left cursor-pointer"
+                >
+                  {video.sourceType === "YOUTUBE" || video.thumbnailUrl ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={
+                        video.thumbnailUrl ||
+                        (video.youtubeId
+                          ? `https://i.ytimg.com/vi/${video.youtubeId}/hqdefault.jpg`
+                          : "")
+                      }
+                      alt={video.title}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <video
+                      src={video.videoUrl}
+                      preload="metadata"
+                      muted
+                      className="h-full w-full object-cover"
+                    />
+                  )}
+                  <span className="absolute inset-0 flex items-center justify-center bg-foreground/15 transition-colors group-hover:bg-foreground/30">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-accent text-accent-foreground">
+                      <Play className="ml-0.5 h-4 w-4" strokeWidth={1.6} />
+                    </span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  aria-label={tAdmin("deleteImage")}
+                  onClick={() => void handleDelete(video.id)}
+                  className="absolute top-2 right-2 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-background/90 text-press cursor-pointer"
+                >
+                  <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+                </button>
+              </div>
+              <div className="p-3">
+                <p className="font-mono text-[10px] text-accent">
+                  {video.sport} • {video.duration}
+                </p>
+                <p className="mt-1 truncate font-serif text-sm text-foreground">
+                  {video.title}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <MediaPreviewModal
+        item={previewItem}
+        onClose={() => setPreviewItem(null)}
+      />
+    </div>
+  );
+}
