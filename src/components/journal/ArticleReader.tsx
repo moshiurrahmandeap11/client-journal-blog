@@ -113,3 +113,51 @@ export function ArticleReader({ slug }: { slug: string }) {
             </div>
           )}
 
+          {article.extraImages && article.extraImages.length > 0 && (
+            <div className="mt-12 border-t border-border pt-8">
+              <p className="font-mono text-xs text-accent">{t("extraGallery")}</p>
+              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {article.extraImages.map((imgUrl, idx) => (
+                  <button
+                    key={`${imgUrl}-${idx}`}
+                    type="button"
+                    onClick={() =>
+                      setZoomPhoto({
+                        id: `${article.id}-${idx}`,
+                        title,
+                        titleRu: article.titleRu,
+                        caption: "",
+                        captionRu: null,
+                        imageUrl: imgUrl,
+                        sport: article.sport,
+                        venue: article.dateline,
+                        takenAt: "",
+                        credit: article.author.name,
+                      })
+                    }
+                    className="overflow-hidden border border-border bg-surface transition-opacity hover:opacity-90 cursor-pointer"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={imgUrl}
+                      alt={`${title} ${idx + 1}`}
+                      className="aspect-[4/3] w-full object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <CommentSection targetType="ARTICLE" targetId={article.id} />
+        </div>
+      </article>
+
+      <PhotoLightboxModal
+        photo={zoomPhoto}
+        disableComments
+        onClose={() => setZoomPhoto(null)}
+      />
+    </>
+  );
+}
