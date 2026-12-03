@@ -230,3 +230,124 @@ export function ArticlesManager() {
           />
         </div>
 
+        <RichTextEditor
+          label={tAdmin("contentEn")}
+          value={content}
+          onChange={setContent}
+          translateFrom={{
+            sourceText: contentRu,
+            sourceLang: "ru",
+            targetLang: "en",
+            format: "html",
+            onTranslated: setContent,
+          }}
+        />
+
+        <RichTextEditor
+          label={tAdmin("contentRu")}
+          value={contentRu}
+          onChange={setContentRu}
+          translateFrom={{
+            sourceText: content,
+            sourceLang: "en",
+            targetLang: "ru",
+            format: "html",
+            onTranslated: setContentRu,
+          }}
+        />
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="flex flex-col gap-2">
+            <span className="font-mono text-xs text-muted">{tAdmin("thumbnailLabel")}</span>
+            <FileDropZone
+              label={tAdmin("dropSingleImage")}
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              selectedName={thumbnailFile?.name}
+              onFilesSelected={(files) => setThumbnailFile(files[0] ?? null)}
+            />
+            {thumbnailPreview && (
+              <div className="relative aspect-[16/10] w-full overflow-hidden border border-border bg-background">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setPreviewItem({
+                      kind: "image",
+                      src: thumbnailPreview,
+                      title: thumbnailFile?.name || title || "Thumbnail",
+                    })
+                  }
+                  aria-label="Preview thumbnail"
+                  className="h-full w-full cursor-pointer"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={thumbnailPreview}
+                    alt={thumbnailFile?.name || "Thumbnail"}
+                    className="h-full w-full object-cover"
+                  />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setThumbnailFile(null)}
+                  aria-label={tAdmin("deleteImage")}
+                  className="absolute top-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-background/90 text-press cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" strokeWidth={1.5} />
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <span className="font-mono text-xs text-muted">{tAdmin("extraImagesLabel")}</span>
+            <FileDropZone
+              label={tAdmin("dropExtraImages")}
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              multiple
+              onFilesSelected={(files) =>
+                setExtraFiles((prev) => [...prev, ...files.filter((f) => f.type.startsWith("image/"))].slice(0, 10))
+              }
+            />
+            {extraPreviews.length > 0 && (
+              <div className="grid grid-cols-3 gap-2">
+                {extraPreviews.map((item, idx) => (
+                  <div
+                    key={`${item.file.name}-${idx}`}
+                    className="relative aspect-square overflow-hidden border border-border bg-background"
+                  >
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPreviewItem({
+                          kind: "image",
+                          src: item.url,
+                          title: item.file.name,
+                        })
+                      }
+                      aria-label={`Preview ${item.file.name}`}
+                      className="h-full w-full cursor-pointer"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={item.url}
+                        alt={item.file.name}
+                        className="h-full w-full object-cover"
+                      />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setExtraFiles((prev) => prev.filter((_, i) => i !== idx))
+                      }
+                      aria-label={tAdmin("deleteImage")}
+                      className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-background/90 text-press cursor-pointer"
+                    >
+                      <X className="h-3 w-3" strokeWidth={1.5} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
