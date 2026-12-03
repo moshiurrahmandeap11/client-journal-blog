@@ -36,3 +36,22 @@ async function requestWithAuthRetry<T>(
   });
 
   if (
+    response.status === 401 &&
+    retryOnUnauthorized &&
+    !endpoint.startsWith("/auth/login") &&
+    !endpoint.startsWith("/auth/register") &&
+    !endpoint.startsWith("/auth/refresh-token")
+  ) {
+    const refreshed = await attemptTokenRefresh();
+    if (refreshed) {
+      return requestWithAuthRetry<T>(endpoint, init, false);
+    }
+  }
+
+  const payload = (await response.json()) as ApiResponse<T>;
+
+  if (!response.ok) {
+    throw new Error(payload.message || "Request failed");
+  }
+
+  return payload;
