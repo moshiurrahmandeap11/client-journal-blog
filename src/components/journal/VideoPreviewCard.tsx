@@ -87,3 +87,76 @@ export function VideoPreviewCard({
         return;
       }
 
+      const el = videoRef.current;
+      if (el && el.readyState >= 1) {
+        startPreview(el);
+      }
+    }, 150);
+  };
+
+  const handleMouseLeave = () => {
+    if (hoverTimerRef.current) {
+      clearTimeout(hoverTimerRef.current);
+      hoverTimerRef.current = null;
+    }
+    if (ytIntervalRef.current) {
+      clearInterval(ytIntervalRef.current);
+      ytIntervalRef.current = null;
+    }
+    setIsHovered(false);
+    setIsPlaying(false);
+    setSegmentIndex(0);
+    setSegmentProgress(0);
+    setCurrentStamp(null);
+    segmentIndexRef.current = 0;
+
+    const el = videoRef.current;
+    if (el) {
+      el.pause();
+      el.currentTime = 0;
+    }
+  };
+
+  const handleLoadedMetadata = () => {
+    const el = videoRef.current;
+    if (el && isHovered && !isYouTube) {
+      startPreview(el);
+    }
+  };
+
+  const handleTimeUpdate = () => {
+    const el = videoRef.current;
+    if (
+      !el ||
+      !isHovered ||
+      isYouTube ||
+      !Number.isFinite(el.duration) ||
+      el.duration <= 0
+    ) {
+      return;
+    }
+
+    const snippetLen = Math.min(SNIPPET_SECONDS, Math.max(0.8, el.duration / 4));
+    const elapsed = el.currentTime - segmentStartRef.current;
+    setCurrentStamp(formatSeconds(el.currentTime));
+
+    if (elapsed >= snippetLen || el.currentTime >= el.duration - 0.15) {
+      const nextIdx = (segmentIndexRef.current + 1) % HIGHLIGHT_ANCHORS.length;
+      jumpToSegment(el, nextIdx);
+      return;
+    }
+
+    setSegmentProgress(Math.min(100, Math.max(0, (elapsed / snippetLen) * 100)));
+  };
+
+  const ytPreviewFrameUrl =
+    isYouTube && isHovered && video.youtubeId
+      ? `https://i.ytimg.com/vi/${video.youtubeId}/hq${YT_FRAME_INDICES[segmentIndex]}.jpg`
+      : null;
+
+  const basePosterUrl =
+    video.thumbnailUrl ||
+    (isYouTube && video.youtubeId
+      ? `https://i.ytimg.com/vi/${video.youtubeId}/hqdefault.jpg`
+      : null);
+
