@@ -34,3 +34,51 @@ interface RichTextEditorProps {
   translateFrom?: FieldTranslateConfig;
 }
 
+export function RichTextEditor({
+  label,
+  value,
+  onChange,
+  translateFrom,
+}: RichTextEditorProps) {
+  const [translateError, setTranslateError] = useState("");
+  const showTranslateButton = Boolean(
+    translateFrom &&
+      hasTranslatableContent(translateFrom.sourceText, translateFrom.format ?? "html")
+  );
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      {label && <span className="font-mono text-xs text-muted">{label}</span>}
+
+      <div className="journal-quill relative">
+        <ReactQuill
+          theme="snow"
+          value={value}
+          onChange={(html) => {
+            if (translateError) setTranslateError("");
+            onChange(html);
+          }}
+          modules={QUILL_MODULES}
+        />
+
+        {showTranslateButton && translateFrom && (
+          <div className="pointer-events-none absolute right-2 bottom-2 z-10">
+            <div className="pointer-events-auto">
+              <TranslateCornerButton
+                translateFrom={{
+                  ...translateFrom,
+                  format: translateFrom.format ?? "html",
+                }}
+                onError={setTranslateError}
+              />
+            </div>
+          </div>
+        )}
+      </div>
+
+      {translateError && (
+        <span className="font-mono text-[11px] text-press">{translateError}</span>
+      )}
+    </div>
+  );
+}
