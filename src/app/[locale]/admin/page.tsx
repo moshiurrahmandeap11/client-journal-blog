@@ -26,188 +26,32 @@ import { SettingsManager } from "@/components/admin/SettingsManager";
 import { VideosManager } from "@/components/admin/VideosManager";
 import { useAuth } from "@/context/AuthContext";
 import { Link, useRouter } from "@/i18n/navigation";
-import { apiFetch, apiUpload } from "@/lib/api";
 
-type AdminTab = "hero" | "profile";
-type HeroSlotKey = "left" | "topRight" | "bottomLeft" | "bottomRight";
+type AdminTab = "hero" | "articles" | "photos" | "videos" | "bio" | "settings" | "profile";
 
-interface HeroImageItem {
-  id: string;
-  slot: HeroSlotKey;
-  imageUrl: string;
-  alt: string;
-  order: number;
-}
+const VALID_ADMIN_TABS: AdminTab[] = [
+  "hero",
+  "articles",
+  "photos",
+  "videos",
+  "bio",
+  "settings",
+  "profile",
+];
 
-type HeroSlotsState = Record<HeroSlotKey, HeroImageItem[]>;
+const ADMIN_TAB_STORAGE_KEY = "touchline_admin_active_tab";
 
-const EMPTY_SLOTS: HeroSlotsState = {
-  left: [],
-  topRight: [],
-  bottomLeft: [],
-  bottomRight: [],
-};
-
-interface SlotDropCardProps {
-  slotKey: HeroSlotKey;
-  title: string;
-  items: HeroImageItem[];
-  onUploaded: (slot: HeroSlotKey, added: HeroImageItem[]) => void;
-  onDeleted: (slot: HeroSlotKey, id: string) => void;
-}
-
-function SlotDropCard({
-  slotKey,
-  title,
-  items,
-  onUploaded,
-  onDeleted,
-}: SlotDropCardProps) {
-  const tAdmin = useTranslations("admin");
-  const tCommon = useTranslations("common");
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const [isDragActive, setIsDragActive] = useState(false);
-  const [uploading, setUploading] = useState(false);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [error, setError] = useState("");
-
-  const uploadFiles = async (fileList: FileList | File[]) => {
-    const files = Array.from(fileList).filter((file) =>
-      file.type.startsWith("image/")
-    );
-    if (files.length === 0) return;
-
-    setError("");
-    setUploading(true);
-
-    try {
-      const formData = new FormData();
-      files.forEach((file) => formData.append("images", file));
-
-      const res = await apiUpload<{ images: HeroImageItem[] }>(
-        `/hero/${slotKey}`,
-        formData,
-        "POST"
-      );
-
-      if (res.data?.images) {
-        onUploaded(slotKey, res.data.images);
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : tCommon("errorGeneric"));
-    } finally {
-      setUploading(false);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
-    }
-  };
-
-  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    setIsDragActive(false);
-    if (e.dataTransfer.files?.length) {
-      void uploadFiles(e.dataTransfer.files);
-    }
-  };
-
-  const handleDelete = async (id: string) => {
-    setError("");
-    setDeletingId(id);
-    try {
-      await apiFetch(`/hero/${id}`, { method: "DELETE" });
-      onDeleted(slotKey, id);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : tCommon("errorGeneric"));
-    } finally {
-      setDeletingId(null);
-    }
-  };
-
-  return (
-    <div className="flex flex-col border border-border bg-surface p-5">
-      <div className="flex items-center justify-between border-b border-border pb-3">
-        <h2 className="font-serif text-lg text-foreground">{title}</h2>
-        <span className="font-mono text-xs text-muted">
-          {items.length}
-        </span>
-      </div>
-
-      <input
-        ref={fileInputRef}
-        type="file"
-        multiple
-        accept="image/jpeg,image/png,image/webp,image/gif"
-        onChange={(e) => {
-          if (e.target.files?.length) {
-            void uploadFiles(e.target.files);
-          }
-        }}
-        className="hidden"
-      />
-
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={() => fileInputRef.current?.click()}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            fileInputRef.current?.click();
-          }
-        }}
-        onDragOver={(e) => {
-          e.preventDefault();
-          setIsDragActive(true);
-        }}
-        onDragLeave={() => setIsDragActive(false)}
-        onDrop={handleDrop}
-        className={`mt-4 flex min-h-24 flex-col items-center justify-center gap-2 border border-dashed p-4 text-center transition-colors cursor-pointer ${
-          isDragActive
-            ? "border-accent bg-background"
-            : "border-border bg-background/60 hover:border-foreground"
-        }`}
-      >
-        <Upload className="h-4 w-4 text-muted" strokeWidth={1.5} />
-        <span className="font-mono text-xs text-muted">
-          {uploading ? tAdmin("uploading") : tAdmin("dropZone")}
-        </span>
-      </div>
-
-      {error && (
-        <p className="mt-3 border border-press bg-background px-3 py-1.5 font-mono text-xs text-press">
-          {error}
-        </p>
-      )}
-
-      {items.length > 0 && (
-        <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4">
-          {items.map((item) => (
-            <div
-              key={item.id}
-              className="group relative aspect-video overflow-hidden border border-border bg-background"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={item.imageUrl}
-                alt={item.alt || title}
-                className="h-full w-full object-cover"
-              />
-              <button
-                type="button"
-                disabled={deletingId === item.id}
-                aria-label={tAdmin("deleteImage")}
-                onClick={() => handleDelete(item.id)}
-                className="absolute top-1 right-1 flex h-6 w-6 items-center justify-center rounded-full bg-background/90 text-press transition-opacity hover:opacity-100 disabled:opacity-50 cursor-pointer"
-              >
-                <Trash2 className="h-3 w-3" strokeWidth={1.5} />
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
+function getInitialAdminTab(): AdminTab {
+  if (typeof window === "undefined") return "hero";
+  const urlTab = new URLSearchParams(window.location.search).get("tab") as AdminTab | null;
+  if (urlTab && VALID_ADMIN_TABS.includes(urlTab)) return urlTab;
+  try {
+    const saved = window.sessionStorage.getItem(ADMIN_TAB_STORAGE_KEY) as AdminTab | null;
+    if (saved && VALID_ADMIN_TABS.includes(saved)) return saved;
+  } catch {
+    // Ignore storage access errors
+  }
+  return "hero";
 }
 
 export default function AdminDashboardPage() {
@@ -218,41 +62,26 @@ export default function AdminDashboardPage() {
   const { user, isLoading, logout } = useAuth();
   const router = useRouter();
 
-  const [activeTab, setActiveTab] = useState<AdminTab>("hero");
+  const [activeTab, setActiveTab] = useState<AdminTab>(getInitialAdminTab);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [slots, setSlots] = useState<HeroSlotsState>(EMPTY_SLOTS);
+
+  const selectTab = (tab: AdminTab) => {
+    setActiveTab(tab);
+    try {
+      window.sessionStorage.setItem(ADMIN_TAB_STORAGE_KEY, tab);
+    } catch {
+      // Ignore storage access errors
+    }
+    const url = new URL(window.location.href);
+    url.searchParams.set("tab", tab);
+    window.history.replaceState(null, "", `${url.pathname}${url.search}`);
+  };
 
   useEffect(() => {
     if (!isLoading && !user) {
       router.replace("/login");
     }
   }, [isLoading, user, router]);
-
-  useEffect(() => {
-    if (!user || user.role !== "admin") return;
-
-    apiFetch<{ slots: HeroSlotsState }>("/hero", { method: "GET" })
-      .then((res) => {
-        if (res.data?.slots) {
-          setSlots(res.data.slots);
-        }
-      })
-      .catch(() => undefined);
-  }, [user]);
-
-  const handleUploaded = useCallback((slot: HeroSlotKey, added: HeroImageItem[]) => {
-    setSlots((prev) => ({
-      ...prev,
-      [slot]: [...prev[slot], ...added],
-    }));
-  }, []);
-
-  const handleDeleted = useCallback((slot: HeroSlotKey, id: string) => {
-    setSlots((prev) => ({
-      ...prev,
-      [slot]: prev[slot].filter((item) => item.id !== id),
-    }));
-  }, []);
 
   const handleLogout = async () => {
     await logout();
