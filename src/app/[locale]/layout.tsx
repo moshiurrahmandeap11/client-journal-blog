@@ -11,32 +11,8 @@ import { SiteSettingsProvider } from "@/context/SiteSettingsContext";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
 
-const playfairDisplay = Playfair_Display({
-  variable: "--font-editorial-serif",
-  subsets: ["latin", "cyrillic"],
-  weight: "400",
-});
-
-const oswald = Oswald({
-  variable: "--font-editorial-masthead",
-  subsets: ["latin", "cyrillic"],
-  weight: "400",
-});
-
-const inter = Inter({
-  variable: "--font-editorial-sans",
-  subsets: ["latin", "cyrillic"],
-  weight: "400",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-editorial-mono",
-  subsets: ["latin", "cyrillic"],
-  weight: "400",
-});
-
 export const metadata: Metadata = {
-  title: "THE TOUCHLINE — Sports Journal",
+  title: "The Touchline — Sports Journal",
   description: "Match reports, photo essays, and sideline video.",
 };
 
@@ -64,7 +40,7 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       suppressHydrationWarning
-      className={`${playfairDisplay.variable} ${oswald.variable} ${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className="h-full antialiased"
     >
       <body
         suppressHydrationWarning
