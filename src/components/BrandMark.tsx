@@ -27,3 +27,36 @@ export function BrandMark({
   const isImageMode =
     settings.logoType === "IMAGE" && Boolean(settings.logoImageUrl);
 
+  return (
+    <span className="flex shrink-0 items-center gap-3">
+      {isImageMode ? (
+        /* eslint-disable-next-line @next/next/no-img-element */
+        <img
+          src={settings.logoImageUrl!}
+          alt={brandText}
+          className="h-8 w-auto max-w-[160px] object-contain"
+        />
+      ) : (
+        <span
+          className={`whitespace-nowrap font-masthead text-[22px] tracking-[0.04em] ${
+            darkSurface ? "text-[#F6F3EC]" : "text-foreground"
+          }`}
+        >
+          {brandText}
+        </span>
+      )}
+
+      {showTagline && taglineText && (
+        <span
+          className={`hidden whitespace-nowrap border-l pl-3 font-mono text-[10px] tracking-[0.14em] xl:inline ${
+            darkSurface
+              ? "border-[#2C2A26] text-[#A6A196]"
+              : "border-border text-muted"
+          }`}
+        >
+          {taglineText}
+        </span>
+      )}
+    </span>
+  );
+}
