@@ -105,3 +105,118 @@ export function SettingsManager() {
       .catch(() => undefined);
   }, [setSettings]);
 
+  const localLogoPreview = useMemo(
+    () => (logoFile ? URL.createObjectURL(logoFile) : null),
+    [logoFile]
+  );
+
+  useEffect(() => {
+    return () => {
+      if (localLogoPreview) URL.revokeObjectURL(localLogoPreview);
+    };
+  }, [localLogoPreview]);
+
+  const activeLogoPreview =
+    localLogoPreview ?? (!removeLogoImage ? settings.logoImageUrl : null);
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setFeedback(null);
+    setSaving(true);
+
+    try {
+      const formData = new FormData();
+      formData.append("logoType", logoType);
+      formData.append("logoText", logoText);
+      formData.append("logoTextRu", logoTextRu.trim());
+      formData.append("tagline", tagline);
+      formData.append("taglineRu", taglineRu.trim());
+      formData.append("footerWordmark", footerWordmark);
+      formData.append("footerDescription", footerDescription.trim());
+      formData.append("footerDescriptionRu", footerDescriptionRu.trim());
+      formData.append("copyrightText", copyrightText);
+      formData.append("copyrightTextRu", copyrightTextRu.trim());
+      formData.append("newsletterTitle", newsletterTitle);
+      formData.append("newsletterTitleRu", newsletterTitleRu.trim());
+      formData.append("newsletterSubtitle", newsletterSubtitle);
+      formData.append("newsletterSubtitleRu", newsletterSubtitleRu.trim());
+      formData.append("githubUrl", githubUrl.trim());
+      formData.append("linkedinUrl", linkedinUrl.trim());
+      formData.append("twitterUrl", twitterUrl.trim());
+      formData.append("facebookUrl", facebookUrl.trim());
+      formData.append("instagramUrl", instagramUrl.trim());
+      formData.append("youtubeUrl", youtubeUrl.trim());
+      formData.append("websiteUrl", websiteUrl.trim());
+      if (removeLogoImage) {
+        formData.append("removeLogoImage", "true");
+      }
+      if (logoFile) {
+        formData.append("logoImage", logoFile);
+      }
+
+      const res = await apiUpload<{ settings: SiteSettingsItem }>(
+        "/settings",
+        formData,
+        "PUT"
+      );
+
+      if (res.data?.settings) {
+        setSettings(res.data.settings);
+        setLogoFile(null);
+        setRemoveLogoImage(false);
+        setFeedback({ type: "ok", text: tAdmin("saved") });
+      }
+    } catch (err) {
+      setFeedback({
+        type: "err",
+        text: err instanceof Error ? err.message : tCommon("errorGeneric"),
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDeleteSubscriber = async (id: string) => {
+    try {
+      await apiFetch(`/newsletter/subscribers/${id}`, { method: "DELETE" });
+      setSubscribers((prev) => prev.filter((item) => item.id !== id));
+    } catch (err) {
+      setFeedback({
+        type: "err",
+        text: err instanceof Error ? err.message : tCommon("errorGeneric"),
+      });
+    }
+  };
+
+  return (
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+      <form
+        onSubmit={handleSubmit}
+        className="flex flex-col gap-6 border border-border bg-surface p-5 sm:p-6 xl:col-span-8"
+      >
+        <div className="flex flex-col gap-4 border-b border-border pb-6">
+          <h2 className="font-serif text-lg text-foreground">
+            {tAdmin("settingsBrandHeading")}
+          </h2>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <SharedSelect
+              label={tAdmin("logoType")}
+              value={logoType}
+              onChange={setLogoType}
+              options={LOGO_TYPE_OPTIONS}
+            />
+
+            <SharedInput
+              label={tAdmin("logoTextEn")}
+              required
+              value={logoText}
+              onChange={(e) => setLogoText(e.target.value)}
+              translateFrom={{
+                sourceText: logoTextRu,
+                sourceLang: "ru",
+                targetLang: "en",
+                onTranslated: setLogoText,
+              }}
+            />
+
