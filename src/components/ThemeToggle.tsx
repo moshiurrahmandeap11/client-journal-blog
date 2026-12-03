@@ -18,3 +18,13 @@ export function ThemeToggle() {
         —
       </span>
     );
+  }
+
+  const isDark = resolvedTheme === "dark";
+
+  return (
+    <button
+      type="button"
+      onClick={() => setTheme(isDark ? "light" : "dark")}
+      aria-label={isDark ? t("themeLight") : t("themeDark")}
+      className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-surface px-3 font-mono text-xs text-foreground transition-opacity hover:opacity-80 cursor-pointer"
