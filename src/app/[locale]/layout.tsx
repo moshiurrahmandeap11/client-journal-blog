@@ -40,7 +40,7 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       suppressHydrationWarning
-      className="h-full antialiased"
+      className="antialiased"
     >
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -57,7 +57,7 @@ export default async function LocaleLayout({
       </head>
       <body
         suppressHydrationWarning
-        className="min-h-full bg-background text-foreground font-sans"
+        className="min-h-screen bg-background text-foreground font-sans"
       >
         <ThemeProvider>
           <NextIntlClientProvider locale={locale} messages={messages}>
