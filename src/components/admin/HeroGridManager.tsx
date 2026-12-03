@@ -89,3 +89,89 @@ export function HeroGridManager() {
     }
   };
 
+  const slotConfigs: Array<{ key: HeroSlotKey; title: string }> = [
+    { key: "left", title: tAdmin("slotLeft") },
+    { key: "topRight", title: tAdmin("slotTopRight") },
+    { key: "bottomLeft", title: tAdmin("slotBottomLeft") },
+    { key: "bottomRight", title: tAdmin("slotBottomRight") },
+  ];
+
+  return (
+    <div className="flex flex-col gap-6">
+      {error && (
+        <p className="border border-press bg-surface px-4 py-2 font-mono text-xs text-press">
+          {error}
+        </p>
+      )}
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+        {slotConfigs.map(({ key, title }) => {
+          const items = slots[key];
+          return (
+            <div key={key} className="flex flex-col border border-border bg-surface p-5">
+              <div className="flex items-center justify-between border-b border-border pb-3">
+                <h2 className="font-serif text-lg text-foreground">{title}</h2>
+                <span className="font-mono text-xs text-muted">{items.length}</span>
+              </div>
+
+              <div className="mt-4">
+                <FileDropZone
+                  label={uploadingSlot === key ? tAdmin("uploading") : tAdmin("dropZone")}
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  multiple
+                  disabled={uploadingSlot === key}
+                  onFilesSelected={(files) => void handleUpload(key, files)}
+                />
+              </div>
+
+              {items.length > 0 && (
+                <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4">
+                  {items.map((item) => (
+                    <div
+                      key={item.id}
+                      className="relative aspect-video overflow-hidden border border-border bg-background"
+                    >
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPreviewItem({
+                            kind: "image",
+                            src: item.imageUrl,
+                            title: item.alt || title,
+                            subtitle: title,
+                          })
+                        }
+                        aria-label={`Preview ${title}`}
+                        className="h-full w-full cursor-pointer"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={item.imageUrl}
+                          alt={item.alt || title}
+                          className="h-full w-full object-cover"
+                        />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={deletingId === item.id}
+                        aria-label={tAdmin("deleteImage")}
+                        onClick={() => void handleDelete(key, item.id)}
+                        className="absolute top-1 right-1 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-background/90 text-press transition-opacity hover:opacity-100 disabled:opacity-50 cursor-pointer"
+                      >
+                        <Trash2 className="h-3 w-3" strokeWidth={1.5} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      <MediaPreviewModal
+        item={previewItem}
+        onClose={() => setPreviewItem(null)}
+      />
+    </div>
+  );
+}
