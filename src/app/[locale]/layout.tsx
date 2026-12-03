@@ -66,3 +66,19 @@ export default async function LocaleLayout({
     >
       <body
         suppressHydrationWarning
+        className="min-h-full bg-background text-foreground font-sans"
+      >
+        <ThemeProvider>
+          <NextIntlClientProvider locale={locale} messages={messages}>
+            <AuthProvider>
+              <div className="flex min-h-screen flex-col bg-background text-foreground">
+                <Navbar />
+                <main className="flex-1">{children}</main>
+              </div>
+            </AuthProvider>
+          </NextIntlClientProvider>
+        </ThemeProvider>
+      </body>
+    </html>
+  );
+}
