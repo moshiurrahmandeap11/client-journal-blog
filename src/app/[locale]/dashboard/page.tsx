@@ -163,3 +163,35 @@ export default function UserDashboardPage() {
             </form>
           </div>
 
+          <div className="border border-border bg-surface p-6 lg:col-span-12">
+            <h2 className="border-b border-border pb-3 font-serif text-xl text-foreground">
+              {t("sessionsHeading")}
+            </h2>
+            {sessions.length === 0 ? (
+              <p className="mt-4 font-mono text-xs text-muted">{t("noSessions")}</p>
+            ) : (
+              <div className="mt-4 divide-y divide-border">
+                {sessions.map((session) => (
+                  <div
+                    key={session.id}
+                    className="flex flex-col justify-between gap-2 py-3 font-mono text-xs sm:flex-row sm:items-center"
+                  >
+                    <span className="text-foreground">
+                      {t("ipLabel")}: {session.ipAddress || "—"}
+                    </span>
+                    <span className="truncate text-muted sm:max-w-md">
+                      {t("agentLabel")}: {session.userAgent || "—"}
+                    </span>
+                    <span className="text-muted">
+                      {t("expiresLabel")}: {new Date(session.expiresAt).toLocaleDateString()}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
