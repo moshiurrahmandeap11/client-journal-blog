@@ -19,10 +19,12 @@ function formatSeconds(sec: number): string {
 export function VideoPreviewCard({
   video,
   cardBgClass = "bg-surface",
+  variant = "card",
   onSelect,
 }: {
   video: VideoDispatchItem;
   cardBgClass?: string;
+  variant?: "card" | "minimal";
   onSelect: (video: VideoDispatchItem) => void;
 }) {
   const locale = useLocale();
@@ -160,15 +162,27 @@ export function VideoPreviewCard({
       ? `https://i.ytimg.com/vi/${video.youtubeId}/hqdefault.jpg`
       : null);
 
+  const isMinimal = variant === "minimal";
+
   return (
     <button
       type="button"
       onClick={() => onSelect(video)}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      className={`group flex flex-col border border-border ${cardBgClass} text-left cursor-pointer`}
+      className={
+        isMinimal
+          ? "group flex flex-col text-left cursor-pointer"
+          : `group flex flex-col border border-border ${cardBgClass} text-left cursor-pointer`
+      }
     >
-      <div className="relative aspect-video w-full overflow-hidden border-b border-border bg-background">
+      <div
+        className={
+          isMinimal
+            ? "relative aspect-[16/10] w-full overflow-hidden rounded-lg bg-background"
+            : "relative aspect-video w-full overflow-hidden border-b border-border bg-background"
+        }
+      >
         {ytPreviewFrameUrl ? (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img
