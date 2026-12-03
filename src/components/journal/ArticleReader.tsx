@@ -54,3 +54,62 @@ export function ArticleReader({ slug }: { slug: string }) {
     );
   }
 
+  const title = isRu && article.titleRu ? article.titleRu : article.title;
+  const summary = isRu && article.summaryRu ? article.summaryRu : article.summary;
+  const rawContent = isRu && article.contentRu ? article.contentRu : article.content;
+  const isHtmlContent = /<[a-z][\s\S]*>/i.test(rawContent);
+  const sanitizedHtml = isHtmlContent ? DOMPurify.sanitize(rawContent) : "";
+
+  return (
+    <>
+      <article className="py-10 sm:py-16">
+        <div className="mx-auto w-11/12 md:w-9/12">
+          <Link
+            href="/articles"
+            className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-4 py-1.5 font-mono text-xs text-foreground transition-opacity hover:opacity-80"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
+            <span>{t("backHome")}</span>
+          </Link>
+
+          <p className="mt-8 font-mono text-xs tracking-wider text-accent">
+            {article.dateline} • {t(`sports.${article.sport}`)} • {article.readMinutes}{" "}
+            {t("minRead")}
+          </p>
+
+          <h1 className="mt-3 font-serif text-3xl leading-[1.15] tracking-tight text-foreground sm:text-5xl">
+            {title}
+          </h1>
+
+          <p className="mt-4 max-w-3xl text-base leading-relaxed text-muted sm:text-lg">
+            {summary}
+          </p>
+
+          <div className="mt-5 border-y border-border py-3 font-mono text-xs text-muted">
+            {t("byline")} {article.author.name} (@{article.author.username})
+          </div>
+
+          {article.coverImage && (
+            <div className="mt-6 overflow-hidden border border-border bg-surface">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={article.coverImage}
+                alt={title}
+                className="aspect-[16/9] max-h-[560px] w-full object-cover"
+              />
+            </div>
+          )}
+
+          {isHtmlContent ? (
+            <div
+              className="article-prose mt-8 max-w-4xl text-base text-foreground"
+              dangerouslySetInnerHTML={{ __html: sanitizedHtml }}
+            />
+          ) : (
+            <div className="mt-8 flex max-w-4xl flex-col gap-5 text-base leading-8 text-foreground">
+              {rawContent.split(/\n\n+/).map((paragraph, idx) => (
+                <p key={idx}>{paragraph}</p>
+              ))}
+            </div>
+          )}
+
