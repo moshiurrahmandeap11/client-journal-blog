@@ -54,12 +54,45 @@ export function EditorialFeed() {
     .filter((a) => a.id !== leadArticle?.id)
     .slice(0, 3);
 
-  const visibleArticles =
-    mediaFilter === "all" || mediaFilter === "articles" ? articles : [];
-  const visiblePhotos =
-    mediaFilter === "all" || mediaFilter === "photos" ? photos : [];
-  const visibleVideos =
-    mediaFilter === "all" || mediaFilter === "videos" ? videos : [];
+  const MAX_FEED_ITEMS = 6;
+
+  type FeedCardItem =
+    | { kind: "article"; item: ArticleItem }
+    | { kind: "photo"; item: PhotoEssayItem }
+    | { kind: "video"; item: VideoDispatchItem };
+
+  const feedItems: FeedCardItem[] = (() => {
+    if (mediaFilter === "articles") {
+      return articles
+        .slice(0, MAX_FEED_ITEMS)
+        .map((item) => ({ kind: "article" as const, item }));
+    }
+    if (mediaFilter === "photos") {
+      return photos
+        .slice(0, MAX_FEED_ITEMS)
+        .map((item) => ({ kind: "photo" as const, item }));
+    }
+    if (mediaFilter === "videos") {
+      return videos
+        .slice(0, MAX_FEED_ITEMS)
+        .map((item) => ({ kind: "video" as const, item }));
+    }
+
+    const combined: FeedCardItem[] = [];
+    const maxLen = Math.max(articles.length, photos.length, videos.length);
+    for (let i = 0; i < maxLen && combined.length < MAX_FEED_ITEMS; i += 1) {
+      if (i < articles.length && combined.length < MAX_FEED_ITEMS) {
+        combined.push({ kind: "article", item: articles[i] });
+      }
+      if (i < photos.length && combined.length < MAX_FEED_ITEMS) {
+        combined.push({ kind: "photo", item: photos[i] });
+      }
+      if (i < videos.length && combined.length < MAX_FEED_ITEMS) {
+        combined.push({ kind: "video", item: videos[i] });
+      }
+    }
+    return combined;
+  })();
 
   const getText = (en: string, ru: string | null) => (isRu && ru ? ru : en);
 
@@ -99,73 +132,81 @@ export function EditorialFeed() {
             </div>
           </div>
 
-          {(visibleArticles.length > 0 || visiblePhotos.length > 0 || visibleVideos.length > 0) && (
+          {feedItems.length > 0 && (
             <div className="mt-8 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-              {visibleArticles.map((article) => (
-                <Link
-                  key={article.id}
-                  href={`/articles/${article.slug}`}
-                  className="group flex flex-col"
-                >
-                  <div className="aspect-[16/10] w-full overflow-hidden rounded-lg bg-surface">
-                    {article.coverImage ? (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img
-                        src={article.coverImage}
-                        alt={getText(article.title, article.titleRu)}
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center p-5 text-xs text-muted">
-                        {getText(article.title, article.titleRu)}
+              {feedItems.map((entry) => {
+                if (entry.kind === "article") {
+                  const article = entry.item;
+                  return (
+                    <Link
+                      key={`article-${article.id}`}
+                      href={`/articles/${article.slug}`}
+                      className="group flex flex-col"
+                    >
+                      <div className="aspect-[16/10] w-full overflow-hidden rounded-lg bg-surface">
+                        {article.coverImage ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={article.coverImage}
+                            alt={getText(article.title, article.titleRu)}
+                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center p-5 text-xs text-muted">
+                            {getText(article.title, article.titleRu)}
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
-                  <p className="mt-3 line-clamp-2 text-sm leading-snug">
-                    <span className="text-foreground">
-                      {getText(article.title, article.titleRu)}
-                    </span>{" "}
-                    <span className="text-muted">
-                      {getText(article.summary, article.summaryRu)}
-                    </span>
-                  </p>
-                </Link>
-              ))}
+                      <p className="mt-3 line-clamp-2 text-sm leading-snug">
+                        <span className="text-foreground">
+                          {getText(article.title, article.titleRu)}
+                        </span>{" "}
+                        <span className="text-muted">
+                          {getText(article.summary, article.summaryRu)}
+                        </span>
+                      </p>
+                    </Link>
+                  );
+                }
 
-              {visiblePhotos.map((photo) => (
-                <button
-                  key={photo.id}
-                  type="button"
-                  onClick={() => setLightboxPhoto(photo)}
-                  className="group flex flex-col text-left cursor-pointer"
-                >
-                  <div className="aspect-[16/10] w-full overflow-hidden rounded-lg bg-surface">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={photo.imageUrl}
-                      alt={getText(photo.title, photo.titleRu)}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                    />
-                  </div>
-                  <p className="mt-3 line-clamp-2 text-sm leading-snug">
-                    <span className="text-foreground">
-                      {getText(photo.title, photo.titleRu)}
-                    </span>{" "}
-                    <span className="text-muted">
-                      {getText(photo.caption, photo.captionRu)}
-                    </span>
-                  </p>
-                </button>
-              ))}
+                if (entry.kind === "photo") {
+                  const photo = entry.item;
+                  return (
+                    <button
+                      key={`photo-${photo.id}`}
+                      type="button"
+                      onClick={() => setLightboxPhoto(photo)}
+                      className="group flex flex-col text-left cursor-pointer"
+                    >
+                      <div className="aspect-[16/10] w-full overflow-hidden rounded-lg bg-surface">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={photo.imageUrl}
+                          alt={getText(photo.title, photo.titleRu)}
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                        />
+                      </div>
+                      <p className="mt-3 line-clamp-2 text-sm leading-snug">
+                        <span className="text-foreground">
+                          {getText(photo.title, photo.titleRu)}
+                        </span>{" "}
+                        <span className="text-muted">
+                          {getText(photo.caption, photo.captionRu)}
+                        </span>
+                      </p>
+                    </button>
+                  );
+                }
 
-              {visibleVideos.map((video) => (
-                <VideoPreviewCard
-                  key={video.id}
-                  video={video}
-                  variant="minimal"
-                  onSelect={setActiveVideo}
-                />
-              ))}
+                return (
+                  <VideoPreviewCard
+                    key={`video-${entry.item.id}`}
+                    video={entry.item}
+                    variant="minimal"
+                    onSelect={setActiveVideo}
+                  />
+                );
+              })}
             </div>
           )}
         </div>
