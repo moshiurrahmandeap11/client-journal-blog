@@ -437,3 +437,114 @@ export function CustomVideoPlayer({
         )}
       </div>
 
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className={`absolute right-0 bottom-0 left-0 z-30 border-t border-[#2C2A26] bg-[#111111]/92 px-3 py-2.5 text-[#F6F3EC] backdrop-blur-md transition-opacity duration-200 ${
+          isPlaying ? "opacity-100 sm:opacity-0 sm:group-hover:opacity-100" : "opacity-100"
+        }`}
+      >
+        <div
+          ref={scrubberRef}
+          onClick={(e) => handleScrub(e.clientX)}
+          className="mb-2 flex h-3 w-full items-center cursor-pointer"
+        >
+          <div className="relative h-1 w-full overflow-hidden bg-[#2C2A26]">
+            <div
+              className="h-full bg-accent transition-[width] duration-100 ease-linear"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <button
+              type="button"
+              onClick={togglePlay}
+              aria-label={isPlaying ? "Pause" : "Play"}
+              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#2C2A26] bg-[#1A1917] text-[#F6F3EC] transition-colors hover:border-accent cursor-pointer"
+            >
+              {isPlaying ? (
+                <Pause className="h-3.5 w-3.5" strokeWidth={1.6} />
+              ) : (
+                <Play className="ml-0.5 h-3.5 w-3.5" strokeWidth={1.6} />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => skipBy(-10)}
+              aria-label="Back 10s"
+              className="hidden h-7 w-7 items-center justify-center rounded-full text-[#A6A196] transition-colors hover:text-[#F6F3EC] sm:inline-flex cursor-pointer"
+            >
+              <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => skipBy(10)}
+              aria-label="Forward 10s"
+              className="hidden h-7 w-7 items-center justify-center rounded-full text-[#A6A196] transition-colors hover:text-[#F6F3EC] sm:inline-flex cursor-pointer"
+            >
+              <RotateCw className="h-3.5 w-3.5" strokeWidth={1.5} />
+            </button>
+
+            <span className="text-[11px] text-[#A6A196] tabular-nums">
+              {formatClock(currentTime)} /{" "}
+              {duration > 0 ? formatClock(duration) : video.duration}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2 sm:gap-3">
+            <button
+              type="button"
+              onClick={cyclePlaybackRate}
+              aria-label="Playback speed"
+              className="rounded-full border border-[#2C2A26] bg-[#1A1917] px-2.5 py-0.5 text-[11px] text-[#F6F3EC] transition-colors hover:border-accent cursor-pointer"
+            >
+              {playbackRate}x
+            </button>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={toggleMute}
+                aria-label={muted ? "Unmute" : "Mute"}
+                className="inline-flex h-7 w-7 items-center justify-center text-[#A6A196] transition-colors hover:text-[#F6F3EC] cursor-pointer"
+              >
+                {muted ? (
+                  <VolumeX className="h-3.5 w-3.5" strokeWidth={1.6} />
+                ) : (
+                  <Volume2 className="h-3.5 w-3.5" strokeWidth={1.6} />
+                )}
+              </button>
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.05}
+                value={muted ? 0 : volume}
+                onChange={(e) => handleVolumeChange(Number(e.target.value))}
+                aria-label="Volume"
+                className="hidden h-1 w-14 accent-accent sm:block cursor-pointer"
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={() => void toggleFullscreen()}
+              aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+              className="inline-flex h-7 w-7 items-center justify-center text-[#A6A196] transition-colors hover:text-[#F6F3EC] cursor-pointer"
+            >
+              {isFullscreen ? (
+                <Minimize className="h-3.5 w-3.5" strokeWidth={1.6} />
+              ) : (
+                <Maximize className="h-3.5 w-3.5" strokeWidth={1.6} />
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
