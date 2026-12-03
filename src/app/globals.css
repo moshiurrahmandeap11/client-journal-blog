@@ -63,6 +63,14 @@ body {
   font-weight: 400;
 }
 
+html {
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+  display: none;
+}
+
 .journal-quill .ql-toolbar.ql-snow,
 .journal-quill .ql-snow * {
   font-family: "Google Sans", system-ui, sans-serif;
