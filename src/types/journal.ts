@@ -77,3 +77,45 @@ export const VIDEO_SOURCE_OPTIONS: Array<{ value: VideoSourceType; label: string
   { value: "YOUTUBE", label: "YouTube Link (Podcast)" },
 ];
 
+export interface JournalistBioItem {
+  id: string;
+  name: string;
+  nameRu: string | null;
+  roleTitle: string;
+  roleTitleRu: string | null;
+  bio: string;
+  bioRu: string | null;
+  beats: string[];
+  credentials: string[];
+  email: string;
+  portraitUrl: string | null;
+}
+
+export type LogoType = "TEXT" | "IMAGE";
+
+export interface SiteSettingsItem {
+  id: string;
+  logoType: LogoType;
+  logoText: string;
+  logoTextRu: string | null;
+  logoImageUrl: string | null;
+  tagline: string;
+  taglineRu: string | null;
+  footerDescription: string | null;
+  footerDescriptionRu: string | null;
+  copyrightText: string;
+  copyrightTextRu: string | null;
+  footerWordmark: string;
+  newsletterTitle: string;
+  newsletterTitleRu: string | null;
+  newsletterSubtitle: string;
+  newsletterSubtitleRu: string | null;
+  githubUrl: string | null;
+  linkedinUrl: string | null;
+  twitterUrl: string | null;
+  facebookUrl: string | null;
+  instagramUrl: string | null;
+  youtubeUrl: string | null;
+  websiteUrl: string | null;
+}
+
