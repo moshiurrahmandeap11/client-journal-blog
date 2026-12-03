@@ -101,6 +101,7 @@
     "slotBottomLeft": "Низ слева",
     "slotBottomRight": "Низ справа",
     "dropZone": "Перетащите фото или выберите",
+    "dropHeroMedia": "Перетащите фото или видео (.mp4/.webm)",
     "dropSingleImage": "Перетащите обложку (.gif, .jpg, .png, .webp)",
     "dropExtraImages": "Перетащите доп. фото или выберите",
     "dropVideo": "Перетащите видео (.mp4/.webm, до 100 МБ)",
