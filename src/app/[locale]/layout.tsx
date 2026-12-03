@@ -32,3 +32,20 @@ const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin", "cyrillic"],
   weight: "400",
 });
+
+export const metadata: Metadata = {
+  title: "THE TOUCHLINE — Sports Journal",
+  description: "Match reports, photo essays, and sideline video.",
+};
+
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
+
+export default async function LocaleLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ locale: string }>;
+}) {
