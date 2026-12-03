@@ -239,9 +239,7 @@ export default function AdminDashboardPage() {
                 />
               </span>
             </button>
-            <h1 className="font-serif text-xl text-foreground">
-              {activeTab === "hero" ? tAdmin("navHeroGrid") : tAdmin("navProfile")}
-            </h1>
+            <h1 className="font-serif text-xl text-foreground">{activeTitle}</h1>
           </div>
 
           <div className="flex items-center gap-2.5">
@@ -249,7 +247,7 @@ export default function AdminDashboardPage() {
             <ThemeToggle />
             <button
               type="button"
-              onClick={() => setActiveTab("profile")}
+              onClick={() => selectTab("profile")}
               aria-label={user.name}
               className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full transition-opacity hover:opacity-80 cursor-pointer"
             >
@@ -268,20 +266,13 @@ export default function AdminDashboardPage() {
         </header>
 
         <div className="flex-1 p-4 sm:p-6">
-          {activeTab === "hero" ? (
-            <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-              {slotConfigs.map((slot) => (
-                <SlotDropCard
-                  key={slot.key}
-                  slotKey={slot.key}
-                  title={slot.title}
-                  items={slots[slot.key]}
-                  onUploaded={handleUploaded}
-                  onDeleted={handleDeleted}
-                />
-              ))}
-            </div>
-          ) : (
+          {activeTab === "hero" && <HeroGridManager />}
+          {activeTab === "articles" && <ArticlesManager />}
+          {activeTab === "photos" && <PhotosManager />}
+          {activeTab === "videos" && <VideosManager />}
+          {activeTab === "bio" && <BioManager />}
+          {activeTab === "settings" && <SettingsManager />}
+          {activeTab === "profile" && (
             <div className="max-w-lg border border-border bg-surface p-6">
               <h2 className="border-b border-border pb-3 font-serif text-xl text-foreground">
                 {tDash("profileHeading")}
@@ -298,7 +289,7 @@ export default function AdminDashboardPage() {
                 </div>
                 <div className="flex justify-between gap-4">
                   <dt className="font-mono text-xs text-muted">{tDash("roleLabel")}</dt>
-                  <dd className="font-mono text-xs uppercase text-press">{user.role}</dd>
+                  <dd className="font-mono text-xs text-press">{user.role}</dd>
                 </div>
               </dl>
             </div>
