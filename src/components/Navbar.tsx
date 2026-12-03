@@ -118,3 +118,43 @@ export function Navbar() {
   };
 
   if (pathname.startsWith("/admin")) {
+    return null;
+  }
+
+  return (
+    <header className="relative z-40 border-b border-border bg-background">
+      <div className="mx-auto w-11/12 md:w-9/12">
+        <div className="flex h-16 items-center justify-between gap-4">
+          <Link
+            href="/"
+            onClick={() => setSelectedNav("home")}
+            className="flex shrink-0 items-center gap-3"
+          >
+            <span className="whitespace-nowrap font-masthead text-[22px] tracking-[0.1em] uppercase text-foreground">
+              {t("brand")}
+            </span>
+            <span className="hidden whitespace-nowrap border-l border-border pl-3 font-mono text-[10px] tracking-[0.14em] text-muted xl:inline">
+              {t("edition")}
+            </span>
+          </Link>
+
+          <nav
+            ref={navContainerRef}
+            aria-label="Primary"
+            className="relative hidden items-center rounded-full border border-border bg-surface p-1 whitespace-nowrap text-sm lg:flex"
+          >
+            <span
+              aria-hidden="true"
+              style={{
+                transform: `translateX(${pillStyle.left - 4}px)`,
+                width: `${pillStyle.width}px`,
+                opacity: pillStyle.visible ? 1 : 0,
+              }}
+              className="pointer-events-none absolute top-1 bottom-1 left-1 rounded-full border border-foreground/15 bg-background/75 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_2px_8px_rgba(17,17,17,0.06)] transition-[transform,width,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] dark:border-foreground/20 dark:bg-foreground/12 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_2px_10px_rgba(0,0,0,0.4)]"
+            />
+            {navItems.map((item) => {
+              const isActive = activeNavKey === item.key;
+              return (
+                <Link
+                  key={item.key}
+                  ref={(el) => {
