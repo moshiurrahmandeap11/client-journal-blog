@@ -99,7 +99,7 @@ export function EditorialFeed() {
             </div>
           </div>
 
-          {visibleArticles.length > 0 && (
+          {(visibleArticles.length > 0 || visiblePhotos.length > 0 || visibleVideos.length > 0) && (
             <div className="mt-8 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
               {visibleArticles.map((article) => (
                 <Link
@@ -131,11 +131,7 @@ export function EditorialFeed() {
                   </p>
                 </Link>
               ))}
-            </div>
-          )}
 
-          {visiblePhotos.length > 0 && (
-            <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
               {visiblePhotos.map((photo) => (
                 <button
                   key={photo.id}
@@ -161,11 +157,7 @@ export function EditorialFeed() {
                   </p>
                 </button>
               ))}
-            </div>
-          )}
 
-          {visibleVideos.length > 0 && (
-            <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
               {visibleVideos.map((video) => (
                 <VideoPreviewCard
                   key={video.id}
