@@ -48,3 +48,62 @@ export const SharedInput = forwardRef<HTMLInputElement, SharedInputProps>(
           <span className="font-mono text-xs text-muted">{label}</span>
         )}
 
+        <div
+          className={`relative flex min-h-10 items-center border transition-colors ${
+            readOnly || disabled
+              ? "border-border bg-surface/60 text-muted"
+              : effectiveError
+                ? "border-press bg-background focus-within:border-press"
+                : "border-border bg-background focus-within:border-accent"
+          }`}
+        >
+          <input
+            ref={ref}
+            type={resolvedType}
+            readOnly={readOnly}
+            disabled={disabled}
+            onChange={(e) => {
+              if (translateError) setTranslateError("");
+              rest.onChange?.(e);
+            }}
+            className={`h-10 w-full bg-transparent px-3 text-sm text-foreground outline-none placeholder:text-muted/70 disabled:cursor-not-allowed disabled:text-muted ${
+              readOnly ? "text-muted" : ""
+            } ${showTranslateButton ? "pr-28" : isPassword ? "pr-10" : ""} ${className}`}
+            {...rest}
+          />
+
+          {isPassword && !showTranslateButton && (
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted transition-colors hover:text-foreground cursor-pointer"
+            >
+              {showPassword ? (
+                <EyeOff className="h-3.5 w-3.5" strokeWidth={1.5} />
+              ) : (
+                <Eye className="h-3.5 w-3.5" strokeWidth={1.5} />
+              )}
+            </button>
+          )}
+
+          {showTranslateButton && (
+            <div className="absolute right-1.5 top-1/2 -translate-y-1/2">
+              <TranslateCornerButton
+                translateFrom={translateFrom}
+                onError={setTranslateError}
+              />
+            </div>
+          )}
+        </div>
+
+        {hint && !effectiveError && (
+          <span className="font-mono text-[11px] text-muted">{hint}</span>
+        )}
+        {effectiveError && (
+          <span className="font-mono text-[11px] text-press">{effectiveError}</span>
+        )}
+      </div>
+    );
+  }
+);
