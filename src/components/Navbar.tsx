@@ -10,6 +10,60 @@ import { LanguageToggle } from "./LanguageToggle";
 import { ThemeToggle } from "./ThemeToggle";
 
 type NavKey = "home" | "articles" | "photos" | "videos";
+type AuthKey = "login" | "register";
+
+interface SlidingBarState {
+  left: number;
+  width: number;
+  visible: boolean;
+}
+
+function useSlidingBar<K extends string>(
+  activeKey: K | null,
+  containerRef: React.RefObject<HTMLElement | null>,
+  itemRefs: React.RefObject<Record<K, HTMLAnchorElement | null>>,
+  deps: unknown[]
+) {
+  const [barStyle, setBarStyle] = useState<SlidingBarState>({
+    left: 0,
+    width: 0,
+    visible: false,
+  });
+
+  const updatePosition = useCallback(() => {
+    if (!activeKey) {
+      setBarStyle((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+      return;
+    }
+    const activeEl = itemRefs.current[activeKey];
+    if (!activeEl) return;
+    setBarStyle({
+      left: activeEl.offsetLeft,
+      width: activeEl.offsetWidth,
+      visible: true,
+    });
+  }, [activeKey, itemRefs]);
+
+  useEffect(() => {
+    const rafId = requestAnimationFrame(updatePosition);
+    const container = containerRef.current;
+    if (!container) return () => cancelAnimationFrame(rafId);
+
+    const observer = new ResizeObserver(updatePosition);
+    observer.observe(container);
+    Object.values(itemRefs.current).forEach((el) => {
+      if (el instanceof Element) observer.observe(el);
+    });
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      observer.disconnect();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [updatePosition, containerRef, itemRefs, ...deps]);
+
+  return barStyle;
+}
 
 export function Navbar() {
   const t = useTranslations("nav");
@@ -23,19 +77,18 @@ export function Navbar() {
   const [selectedNav, setSelectedNav] = useState<NavKey | null>(() =>
     pathname === "/" ? "home" : null
   );
-  const [pillStyle, setPillStyle] = useState<{
-    left: number;
-    width: number;
-    visible: boolean;
-  }>({ left: 0, width: 0, visible: false });
-
   const navContainerRef = useRef<HTMLElement | null>(null);
+  const authContainerRef = useRef<HTMLDivElement | null>(null);
   const profileMenuRef = useRef<HTMLDivElement | null>(null);
   const itemRefs = useRef<Record<NavKey, HTMLAnchorElement | null>>({
     home: null,
     articles: null,
     photos: null,
     videos: null,
+  });
+  const authItemRefs = useRef<Record<AuthKey, HTMLAnchorElement | null>>({
+    login: null,
+    register: null,
   });
 
   const navItems: Array<{ key: NavKey; label: string; href: string }> = [
@@ -53,39 +106,18 @@ export function Navbar() {
     return null;
   })();
 
-  const updatePillPosition = useCallback(() => {
-    if (!activeNavKey) {
-      setPillStyle((prev) => (prev.visible ? { ...prev, visible: false } : prev));
-      return;
-    }
+  const activeAuthKey: AuthKey | null = (() => {
+    if (pathname.startsWith("/login")) return "login";
+    if (pathname.startsWith("/register")) return "register";
+    return null;
+  })();
 
-    const activeEl = itemRefs.current[activeNavKey];
-    const containerEl = navContainerRef.current;
-    if (!activeEl || !containerEl) return;
-
-    setPillStyle({
-      left: activeEl.offsetLeft,
-      width: activeEl.offsetWidth,
-      visible: true,
-    });
-  }, [activeNavKey]);
-
-  useEffect(() => {
-    const rafId = requestAnimationFrame(updatePillPosition);
-    const container = navContainerRef.current;
-    if (!container) return () => cancelAnimationFrame(rafId);
-
-    const observer = new ResizeObserver(updatePillPosition);
-    observer.observe(container);
-    Object.values(itemRefs.current).forEach((el) => {
-      if (el) observer.observe(el);
-    });
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      observer.disconnect();
-    };
-  }, [updatePillPosition, locale]);
+  const barStyle = useSlidingBar(activeNavKey, navContainerRef, itemRefs, [locale]);
+  const authBarStyle = useSlidingBar(activeAuthKey, authContainerRef, authItemRefs, [
+    locale,
+    isLoading,
+    Boolean(user),
+  ]);
 
   useEffect(() => {
     if (!profileOpen) return;
@@ -159,9 +191,9 @@ export function Navbar() {
             <span
               aria-hidden="true"
               style={{
-                transform: `translateX(${pillStyle.left}px)`,
-                width: `${pillStyle.width}px`,
-                opacity: pillStyle.visible ? 1 : 0,
+                transform: `translateX(${barStyle.left}px)`,
+                width: `${barStyle.width}px`,
+                opacity: barStyle.visible ? 1 : 0,
               }}
               className="pointer-events-none absolute bottom-0 left-0 h-[3px] bg-foreground transition-[transform,width,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
             />
@@ -261,19 +293,43 @@ export function Navbar() {
                 )}
               </div>
             ) : !isLoading ? (
-              <div className="flex items-center gap-2 border-l border-border pl-2.5">
-                <Link
-                  href="/login"
-                  className="inline-flex h-8 items-center rounded-full border border-border bg-surface px-3.5 font-mono text-xs text-foreground transition-opacity hover:opacity-80"
+              <div className="border-l border-border pl-4">
+                <div
+                  ref={authContainerRef}
+                  className="relative flex items-center gap-4 text-sm text-foreground"
                 >
-                  {t("login")}
-                </Link>
-                <Link
-                  href="/register"
-                  className="inline-flex h-8 items-center rounded-full bg-accent px-3.5 font-mono text-xs text-accent-foreground transition-opacity hover:opacity-90"
-                >
-                  {t("register")}
-                </Link>
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      transform: `translateX(${authBarStyle.left}px)`,
+                      width: `${authBarStyle.width}px`,
+                      opacity: authBarStyle.visible ? 1 : 0,
+                    }}
+                    className="pointer-events-none absolute bottom-0 left-0 h-[2.5px] bg-foreground transition-[transform,width,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  />
+                  <Link
+                    ref={(el) => {
+                      authItemRefs.current.login = el;
+                    }}
+                    href="/login"
+                    className={`py-1.5 transition-opacity duration-300 hover:opacity-70 ${
+                      activeAuthKey === "login" ? "opacity-100" : "opacity-80"
+                    }`}
+                  >
+                    {t("login")}
+                  </Link>
+                  <Link
+                    ref={(el) => {
+                      authItemRefs.current.register = el;
+                    }}
+                    href="/register"
+                    className={`py-1.5 transition-opacity duration-300 hover:opacity-70 ${
+                      activeAuthKey === "register" ? "opacity-100" : "opacity-80"
+                    }`}
+                  >
+                    {t("register")}
+                  </Link>
+                </div>
               </div>
             ) : null}
           </div>
