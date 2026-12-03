@@ -85,3 +85,31 @@ export function AvatarUploadCard() {
             onClick={() => fileInputRef.current?.click()}
             className="inline-flex h-8 items-center rounded-full bg-accent px-4 font-mono text-xs text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60 cursor-pointer"
           >
+            {uploading
+              ? t("uploadingPhoto")
+              : user.avatar
+                ? t("changePhoto")
+                : t("uploadPhoto")}
+          </button>
+
+          {user.avatar && (
+            <button
+              type="button"
+              disabled={uploading}
+              onClick={handleRemove}
+              className="inline-flex h-8 items-center rounded-full border border-border bg-background px-3.5 font-mono text-xs text-muted transition-opacity hover:opacity-80 disabled:opacity-60 cursor-pointer"
+            >
+              {t("removePhoto")}
+            </button>
+          )}
+        </div>
+      </div>
+
+      {error && (
+        <p className="border border-press bg-background px-3 py-1.5 font-mono text-xs text-press">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
