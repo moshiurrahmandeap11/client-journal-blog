@@ -24,3 +24,29 @@ export default function LoginPage() {
 
     try {
       const res = await apiFetch<{ user: AuthUser }>("/auth/login", {
+        method: "POST",
+        body: JSON.stringify({ identifier, password }),
+      });
+
+      const loggedUser = res.data?.user ?? null;
+      setUser(loggedUser);
+
+      if (loggedUser?.role === "admin") {
+        router.push("/admin");
+      } else {
+        router.push("/dashboard");
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : tCommon("errorGeneric"));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <section className="py-14 sm:py-20">
+      <div className="mx-auto w-11/12 md:w-9/12">
+        <div className="mx-auto max-w-md border border-border bg-surface p-6 sm:p-8">
+          <h1 className="font-serif text-3xl text-foreground">{t("loginTitle")}</h1>
+          <p className="mt-2 font-sans text-sm text-muted">{t("loginSubtitle")}</p>
+
