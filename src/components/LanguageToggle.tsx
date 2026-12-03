@@ -33,7 +33,7 @@ export function LanguageToggle() {
     >
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute bottom-0 left-0.5 h-[2px] w-[calc(50%-4px)] bg-foreground ${
+        className={`pointer-events-none absolute bottom-0 left-0.5 h-[2.5px] w-[calc(50%-4px)] bg-foreground transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           activeLocale === "ru" ? "translate-x-[calc(100%+4px)]" : "translate-x-0"
         }`}
       />
