@@ -100,79 +100,77 @@ export function EditorialFeed() {
           </div>
 
           {visibleArticles.length > 0 && (
-            <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-8 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
               {visibleArticles.map((article) => (
                 <Link
                   key={article.id}
                   href={`/articles/${article.slug}`}
-                  className="flex flex-col justify-between border border-border bg-background p-4 transition-opacity hover:opacity-85"
+                  className="group flex flex-col"
                 >
-                  <div>
-                    {article.coverImage && (
-                      <div className="mb-3 overflow-hidden border border-border">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={article.coverImage}
-                          alt={getText(article.title, article.titleRu)}
-                          className="aspect-[16/10] w-full object-cover"
-                        />
+                  <div className="aspect-[16/10] w-full overflow-hidden rounded-lg bg-surface">
+                    {article.coverImage ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={article.coverImage}
+                        alt={getText(article.title, article.titleRu)}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center p-5 text-xs text-muted">
+                        {getText(article.title, article.titleRu)}
                       </div>
                     )}
-                    <p className="font-mono text-[10px] text-accent">
-                      {t(`sports.${article.sport}`)} • {t(`categories.${article.category}`)}
-                    </p>
-                    <h3 className="mt-2 font-serif text-lg leading-snug text-foreground">
-                      {getText(article.title, article.titleRu)}
-                    </h3>
                   </div>
-                  <span className="mt-4 font-mono text-[11px] text-muted">
-                    {article.readMinutes} {t("minRead")}
-                  </span>
+                  <p className="mt-3 line-clamp-2 text-sm leading-snug">
+                    <span className="text-foreground">
+                      {getText(article.title, article.titleRu)}
+                    </span>{" "}
+                    <span className="text-muted">
+                      {getText(article.summary, article.summaryRu)}
+                    </span>
+                  </p>
                 </Link>
               ))}
             </div>
           )}
 
           {visiblePhotos.length > 0 && (
-            <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
               {visiblePhotos.map((photo) => (
                 <button
                   key={photo.id}
                   type="button"
                   onClick={() => setLightboxPhoto(photo)}
-                  className="group flex flex-col border border-border bg-background text-left transition-opacity hover:opacity-90 cursor-pointer"
+                  className="group flex flex-col text-left cursor-pointer"
                 >
-                  <div className="w-full overflow-hidden border-b border-border">
+                  <div className="aspect-[16/10] w-full overflow-hidden rounded-lg bg-surface">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={photo.imageUrl}
                       alt={getText(photo.title, photo.titleRu)}
-                      className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                     />
                   </div>
-                  <div className="flex w-full flex-col p-4">
-                    <span className="font-mono text-[10px] text-accent">
-                      {t(`sports.${photo.sport}`)} • {photo.venue}
-                    </span>
-                    <span className="mt-1.5 font-serif text-lg text-foreground">
+                  <p className="mt-3 line-clamp-2 text-sm leading-snug">
+                    <span className="text-foreground">
                       {getText(photo.title, photo.titleRu)}
+                    </span>{" "}
+                    <span className="text-muted">
+                      {getText(photo.caption, photo.captionRu)}
                     </span>
-                    <span className="mt-2 font-mono text-[10px] text-muted">
-                      {photo.takenAt} • {photo.credit}
-                    </span>
-                  </div>
+                  </p>
                 </button>
               ))}
             </div>
           )}
 
           {visibleVideos.length > 0 && (
-            <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
               {visibleVideos.map((video) => (
                 <VideoPreviewCard
                   key={video.id}
                   video={video}
-                  cardBgClass="bg-background"
+                  variant="minimal"
                   onSelect={setActiveVideo}
                 />
               ))}
