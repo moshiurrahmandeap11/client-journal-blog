@@ -48,10 +48,10 @@ export function BrandMark({
 
       {showTagline && taglineText && (
         <span
-          className={`hidden whitespace-nowrap border-l pl-3 font-mono text-[10px] tracking-[0.14em] xl:inline ${
+          className={`hidden whitespace-nowrap border-l pl-3 font-mono text-xs tracking-[0.08em] xl:inline ${
             darkSurface
               ? "border-[#2C2A26] text-[#A6A196]"
-              : "border-border text-muted"
+              : "border-border text-foreground"
           }`}
         >
           {taglineText}
