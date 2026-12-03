@@ -16,3 +16,8 @@ const nextConfig: NextConfig = {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },
+    },
+  },
+};
+
+export default withNextIntl(nextConfig);
