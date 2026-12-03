@@ -390,3 +390,52 @@ export default function AdminDashboardPage() {
                   src={user.avatar}
                   alt={user.name}
                   className="h-full w-full rounded-full object-cover"
+                />
+              ) : (
+                <User className="h-5 w-5 text-foreground" strokeWidth={1.5} />
+              )}
+            </button>
+          </div>
+        </header>
+
+        <div className="flex-1 p-4 sm:p-6">
+          {activeTab === "hero" ? (
+            <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+              {slotConfigs.map((slot) => (
+                <SlotDropCard
+                  key={slot.key}
+                  slotKey={slot.key}
+                  title={slot.title}
+                  items={slots[slot.key]}
+                  onUploaded={handleUploaded}
+                  onDeleted={handleDeleted}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="max-w-lg border border-border bg-surface p-6">
+              <h2 className="border-b border-border pb-3 font-serif text-xl text-foreground">
+                {tDash("profileHeading")}
+              </h2>
+              <AvatarUploadCard />
+              <dl className="mt-4 flex flex-col gap-3 text-sm">
+                <div className="flex justify-between gap-4 border-b border-border pb-2">
+                  <dt className="font-mono text-xs text-muted">{tDash("usernameLabel")}</dt>
+                  <dd className="font-mono text-xs text-foreground">@{user.username}</dd>
+                </div>
+                <div className="flex justify-between gap-4 border-b border-border pb-2">
+                  <dt className="font-mono text-xs text-muted">{tDash("emailLabel")}</dt>
+                  <dd className="text-foreground">{user.email}</dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="font-mono text-xs text-muted">{tDash("roleLabel")}</dt>
+                  <dd className="font-mono text-xs uppercase text-press">{user.role}</dd>
+                </div>
+              </dl>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
