@@ -154,7 +154,7 @@ export function Navbar() {
           <nav
             ref={navContainerRef}
             aria-label="Primary"
-            className="relative hidden items-center rounded-full border border-border bg-surface p-1 whitespace-nowrap text-sm lg:flex"
+            className="relative hidden items-center gap-7 whitespace-nowrap lg:flex"
           >
             <span
               aria-hidden="true"
@@ -180,10 +180,8 @@ export function Navbar() {
                       window.dispatchEvent(new CustomEvent("journal:filter", { detail: item.key }));
                     }
                   }}
-                  className={`relative z-10 rounded-full px-4 py-1.5 text-[13px] transition-colors duration-300 ${
-                    isActive
-                      ? "text-foreground"
-                      : "text-muted hover:text-foreground"
+                  className={`py-1.5 text-base text-foreground transition-opacity duration-300 hover:opacity-70 ${
+                    isActive ? "opacity-100" : "opacity-80"
                   }`}
                 >
                   {item.label}
