@@ -3,14 +3,16 @@
 import React, { useEffect, useRef, useState } from "react";
 import { apiFetch } from "@/lib/api";
 
-interface SlideImage {
+interface SlideMedia {
   id: string;
+  mediaType: "IMAGE" | "VIDEO";
   src: string;
   alt: string;
 }
 
 interface HeroSlotItem {
   id: string;
+  mediaType?: "IMAGE" | "VIDEO";
   imageUrl: string;
   alt: string;
 }
@@ -25,7 +27,7 @@ interface HeroSlotsResponse {
 }
 
 interface ImageCellSliderProps {
-  images: SlideImage[];
+  images: SlideMedia[];
   intervalMs: number;
   initialDelayMs?: number;
   direction?: "horizontal" | "vertical";
@@ -135,19 +137,20 @@ function ImageCellSlider({
   );
 }
 
-const mapSlot = (items: HeroSlotItem[] | undefined): SlideImage[] =>
+const mapSlot = (items: HeroSlotItem[] | undefined): SlideMedia[] =>
   (items ?? []).map((item) => ({
     id: item.id,
+    mediaType: item.mediaType ?? "IMAGE",
     src: item.imageUrl,
     alt: item.alt || "Sport",
   }));
 
 export function Hero() {
   const [slots, setSlots] = useState<{
-    left: SlideImage[];
-    topRight: SlideImage[];
-    bottomLeft: SlideImage[];
-    bottomRight: SlideImage[];
+    left: SlideMedia[];
+    topRight: SlideMedia[];
+    bottomLeft: SlideMedia[];
+    bottomRight: SlideMedia[];
   }>({
     left: [],
     topRight: [],
