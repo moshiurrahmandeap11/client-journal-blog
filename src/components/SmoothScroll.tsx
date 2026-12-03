@@ -26,8 +26,12 @@ export function SmoothScroll() {
     });
     lenisRef.current = lenis;
 
+    const getLiveLimit = () =>
+      Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+
     const syncMetrics = () => {
-      const limit = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      lenis.resize();
+      const limit = getLiveLimit();
       setScrollable(limit > 8);
       if (limit > 0) {
         setProgress(Math.min(1, Math.max(0, window.scrollY / limit)));
@@ -36,12 +40,14 @@ export function SmoothScroll() {
       }
     };
 
-    const unsubscribe = lenis.on("scroll", ({ scroll, limit }) => {
+    const unsubscribe = lenis.on("scroll", ({ scroll }) => {
+      const limit = getLiveLimit();
       setScrollable(limit > 8);
       setProgress(limit > 0 ? Math.min(1, Math.max(0, scroll / limit)) : 0);
     });
 
     const observer = new ResizeObserver(syncMetrics);
+    observer.observe(document.body);
     observer.observe(document.documentElement);
     window.addEventListener("resize", syncMetrics);
     requestAnimationFrame(syncMetrics);
@@ -70,6 +76,7 @@ export function SmoothScroll() {
     const rect = track.getBoundingClientRect();
     const usable = Math.max(1, rect.height - THUMB_HEIGHT);
     const ratio = Math.min(1, Math.max(0, (clientY - rect.top - THUMB_HEIGHT / 2) / usable));
+    lenis.resize();
     const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
     lenis.scrollTo(ratio * maxScroll, { immediate });
   };
