@@ -60,16 +60,13 @@ export default function LoginPage() {
               onChange={(e) => setIdentifier(e.target.value)}
             />
 
-            <label className="flex flex-col gap-1.5">
-              <span className="font-mono text-xs text-muted">{t("passwordLabel")}</span>
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="h-10 border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-accent"
-              />
-            </label>
+            <SharedInput
+              label={t("passwordLabel")}
+              type="password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
 
             {error && (
               <p className="border border-press bg-background px-3 py-2 font-mono text-xs text-press">
