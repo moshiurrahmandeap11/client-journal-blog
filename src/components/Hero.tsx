@@ -158,3 +158,35 @@ export function Hero() {
   useEffect(() => {
     let active = true;
 
+    apiFetch<HeroSlotsResponse>("/hero", { method: "GET" }, false)
+      .then((res) => {
+        if (!active || !res.data?.slots) return;
+        const remote = res.data.slots;
+        setSlots({
+          left: mapSlot(remote.left),
+          topRight: mapSlot(remote.topRight),
+          bottomLeft: mapSlot(remote.bottomLeft),
+          bottomRight: mapSlot(remote.bottomRight),
+        });
+      })
+      .catch(() => undefined);
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return (
+    <section className="w-full bg-background">
+      <div className="grid h-[82vh] min-h-[540px] w-full grid-cols-1 grid-rows-2 gap-0 border-b border-border lg:h-[calc(100vh-4.05rem)] lg:grid-cols-12 lg:grid-rows-1">
+        <div className="min-h-0 min-w-0 h-full lg:col-span-7">
+          <ImageCellSlider
+            images={slots.left}
+            intervalMs={4400}
+            initialDelayMs={0}
+            direction="horizontal"
+          />
+        </div>
+
+        <div className="grid min-h-0 min-w-0 h-full grid-rows-2 gap-0 lg:col-span-5">
+          <div className="min-h-0 min-w-0 h-full w-full">
