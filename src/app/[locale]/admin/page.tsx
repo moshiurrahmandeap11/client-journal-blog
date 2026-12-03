@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Images, LogOut, Menu, Trash2, Upload, User, X } from "lucide-react";
+import { ArrowUpRight, Images, LogOut, Trash2, Upload, User, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AvatarUploadCard } from "@/components/AvatarUploadCard";
@@ -355,15 +355,15 @@ export default function AdminDashboardPage() {
       >
         <div
           onClick={() => setSidebarOpen(false)}
-          className={`absolute inset-0 bg-foreground/25 backdrop-blur-sm transition-opacity duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          className={`absolute inset-0 bg-foreground/25 backdrop-blur-sm transition-opacity duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             sidebarOpen ? "opacity-100" : "opacity-0"
           }`}
         />
         <aside
-          className={`relative h-full w-[90%] border-r border-foreground/15 bg-surface/92 backdrop-blur-xl transition-[transform,border-radius] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          className={`relative h-full w-[90%] origin-left border-r border-foreground/15 bg-surface/92 backdrop-blur-xl transition-[transform,border-radius,opacity] ${
             sidebarOpen
-              ? "translate-x-0 rounded-r-2xl"
-              : "-translate-x-full rounded-r-[40px]"
+              ? "translate-x-0 scale-x-100 rounded-r-2xl opacity-100 duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              : "-translate-x-full scale-x-95 rounded-r-[48px] opacity-90 duration-400 ease-[cubic-bezier(0.4,0,0.2,1)]"
           }`}
         >
           {sidebarNav}
@@ -375,11 +375,28 @@ export default function AdminDashboardPage() {
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => setSidebarOpen(true)}
+              onClick={() => setSidebarOpen((prev) => !prev)}
               aria-label="Menu"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface lg:hidden cursor-pointer"
+              aria-expanded={sidebarOpen}
+              className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-foreground transition-transform duration-200 active:scale-95 lg:hidden cursor-pointer"
             >
-              <Menu className="h-4 w-4" strokeWidth={1.5} />
+              <span className="relative flex h-3.5 w-4 flex-col justify-between">
+                <span
+                  className={`block h-[1.5px] w-full bg-current transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    sidebarOpen ? "translate-y-[6px] rotate-45" : ""
+                  }`}
+                />
+                <span
+                  className={`block h-[1.5px] w-full bg-current transition-all duration-200 ease-out ${
+                    sidebarOpen ? "scale-x-0 opacity-0" : "scale-x-100 opacity-100"
+                  }`}
+                />
+                <span
+                  className={`block h-[1.5px] w-full bg-current transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    sidebarOpen ? "-translate-y-[6px] -rotate-45" : ""
+                  }`}
+                />
+              </span>
             </button>
             <h1 className="font-serif text-xl text-foreground">
               {activeTab === "hero" ? tAdmin("navHeroGrid") : tAdmin("navProfile")}

@@ -1,6 +1,6 @@
 "use client";
 
-import { LayoutDashboard, LogOut, Menu, Shield, User, X } from "lucide-react";
+import { LayoutDashboard, LogOut, Shield, User, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
@@ -282,13 +282,26 @@ export function Navbar() {
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label="Menu"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-foreground lg:hidden cursor-pointer"
+            aria-expanded={mobileOpen}
+            className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-foreground transition-transform duration-200 active:scale-95 lg:hidden cursor-pointer"
           >
-            {mobileOpen ? (
-              <X className="h-4 w-4" strokeWidth={1.5} />
-            ) : (
-              <Menu className="h-4 w-4" strokeWidth={1.5} />
-            )}
+            <span className="relative flex h-3.5 w-4 flex-col justify-between">
+              <span
+                className={`block h-[1.5px] w-full bg-current transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  mobileOpen ? "translate-y-[6px] rotate-45" : ""
+                }`}
+              />
+              <span
+                className={`block h-[1.5px] w-full bg-current transition-all duration-200 ease-out ${
+                  mobileOpen ? "scale-x-0 opacity-0" : "scale-x-100 opacity-100"
+                }`}
+              />
+              <span
+                className={`block h-[1.5px] w-full bg-current transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  mobileOpen ? "-translate-y-[6px] -rotate-45" : ""
+                }`}
+              />
+            </span>
           </button>
         </div>
 
@@ -302,17 +315,17 @@ export function Navbar() {
       >
         <div
           onClick={() => setMobileOpen(false)}
-          className={`absolute inset-0 bg-foreground/25 backdrop-blur-sm transition-opacity duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          className={`absolute inset-0 bg-foreground/25 backdrop-blur-sm transition-opacity duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             mobileOpen ? "opacity-100" : "opacity-0"
           }`}
         />
 
         <aside
-          className={`relative flex h-full w-[90%] flex-col justify-between border-r border-foreground/15 bg-background/92 p-5 backdrop-blur-xl shadow-[8px_0_32px_rgba(17,17,17,0.12)] transition-[transform,border-radius] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] dark:bg-background/88 ${
+          className={`relative flex h-full w-[90%] origin-left flex-col justify-between border-r border-foreground/15 bg-background/92 p-5 backdrop-blur-xl shadow-[8px_0_32px_rgba(17,17,17,0.12)] transition-[transform,border-radius,opacity] ${
             mobileOpen
-              ? "translate-x-0 rounded-r-2xl"
-              : "-translate-x-full rounded-r-[40px]"
-          }`}
+              ? "translate-x-0 scale-x-100 rounded-r-2xl opacity-100 duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              : "-translate-x-full scale-x-95 rounded-r-[48px] opacity-90 duration-400 ease-[cubic-bezier(0.4,0,0.2,1)]"
+          } dark:bg-background/88`}
         >
           <div>
             <div className="flex h-12 items-center justify-between border-b border-border pb-4">
@@ -330,7 +343,7 @@ export function Navbar() {
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 aria-label="Close menu"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-foreground transition-opacity hover:opacity-80 cursor-pointer"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-foreground transition-transform duration-300 hover:rotate-90 active:scale-90 cursor-pointer"
               >
                 <X className="h-4 w-4" strokeWidth={1.5} />
               </button>
