@@ -38,7 +38,7 @@ export function BrandMark({
         />
       ) : (
         <span
-          className={`whitespace-nowrap font-masthead text-[22px] tracking-[0.04em] ${
+          className={`whitespace-nowrap font-masthead text-[24px] tracking-[0.02em] ${
             darkSurface ? "text-[#F6F3EC]" : "text-foreground"
           }`}
         >
