@@ -24,3 +24,16 @@
   --press: #DC2626;
 }
 
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-press: var(--press);
+  --font-serif: var(--font-editorial-serif);
+  --font-masthead: var(--font-editorial-masthead);
+  --font-sans: var(--font-editorial-sans);
+  --font-mono: var(--font-editorial-mono);
