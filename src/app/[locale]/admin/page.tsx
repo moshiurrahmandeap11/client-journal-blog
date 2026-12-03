@@ -334,3 +334,59 @@ export default function AdminDashboardPage() {
           onClick={handleLogout}
           className="flex items-center gap-2.5 rounded-full px-4 py-2 text-left font-mono text-xs text-press transition-colors hover:bg-background cursor-pointer"
         >
+          <LogOut className="h-3.5 w-3.5" strokeWidth={1.5} />
+          <span>{tNav("logout")}</span>
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="flex min-h-screen bg-background text-foreground">
+      <aside className="hidden w-60 shrink-0 border-r border-border bg-surface lg:block">
+        {sidebarNav}
+      </aside>
+
+      {sidebarOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden">
+          <aside className="h-full w-64 border-r border-border bg-surface">
+            {sidebarNav}
+          </aside>
+          <div
+            className="flex-1 bg-foreground/20"
+            onClick={() => setSidebarOpen(false)}
+          />
+        </div>
+      )}
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex h-16 items-center justify-between border-b border-border bg-background px-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              aria-label="Menu"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface lg:hidden cursor-pointer"
+            >
+              <Menu className="h-4 w-4" strokeWidth={1.5} />
+            </button>
+            <h1 className="font-serif text-xl text-foreground">
+              {activeTab === "hero" ? tAdmin("navHeroGrid") : tAdmin("navProfile")}
+            </h1>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <LanguageToggle />
+            <ThemeToggle />
+            <button
+              type="button"
+              onClick={() => setActiveTab("profile")}
+              aria-label={user.name}
+              className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full transition-opacity hover:opacity-80 cursor-pointer"
+            >
+              {user.avatar ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={user.avatar}
+                  alt={user.name}
+                  className="h-full w-full rounded-full object-cover"
