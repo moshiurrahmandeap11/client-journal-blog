@@ -318,3 +318,40 @@ export function Navbar() {
                       href="/admin"
                       onClick={() => setMobileOpen(false)}
                       className="inline-flex h-8 items-center rounded-full bg-accent px-3.5 font-mono text-xs text-accent-foreground"
+                    >
+                      {t("admin")}
+                    </Link>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="inline-flex h-8 items-center rounded-full border border-press px-3.5 font-mono text-xs text-press cursor-pointer"
+                  >
+                    {t("logout")}
+                  </button>
+                </div>
+              ) : !isLoading ? (
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <Link
+                    href="/login"
+                    onClick={() => setMobileOpen(false)}
+                    className="inline-flex h-8 items-center rounded-full border border-border bg-surface px-3.5 font-mono text-xs text-foreground"
+                  >
+                    {t("login")}
+                  </Link>
+                  <Link
+                    href="/register"
+                    onClick={() => setMobileOpen(false)}
+                    className="inline-flex h-8 items-center rounded-full bg-accent px-3.5 font-mono text-xs text-accent-foreground"
+                  >
+                    {t("register")}
+                  </Link>
+                </div>
+              ) : null}
+            </div>
+          </div>
+        )}
+      </div>
+    </header>
+  );
+}
