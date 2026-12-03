@@ -238,3 +238,43 @@ export function Navbar() {
                       >
                         <LogOut className="h-3.5 w-3.5" strokeWidth={1.5} />
                         <span>{t("logout")}</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : !isLoading ? (
+              <div className="flex items-center gap-2 border-l border-border pl-2.5">
+                <Link
+                  href="/login"
+                  className="inline-flex h-8 items-center rounded-full border border-border bg-surface px-3.5 font-mono text-xs text-foreground transition-opacity hover:opacity-80"
+                >
+                  {t("login")}
+                </Link>
+                <Link
+                  href="/register"
+                  className="inline-flex h-8 items-center rounded-full bg-accent px-3.5 font-mono text-xs text-accent-foreground transition-opacity hover:opacity-90"
+                >
+                  {t("register")}
+                </Link>
+              </div>
+            ) : null}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label="Menu"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-foreground lg:hidden cursor-pointer"
+          >
+            {mobileOpen ? (
+              <X className="h-4 w-4" strokeWidth={1.5} />
+            ) : (
+              <Menu className="h-4 w-4" strokeWidth={1.5} />
+            )}
+          </button>
+        </div>
+
+        {mobileOpen && (
+          <div className="border-t border-border py-4 lg:hidden">
+            <div className="flex flex-col gap-2 text-sm">
