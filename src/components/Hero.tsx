@@ -94,3 +94,35 @@ function ImageCellSlider({
     setIsDragging(false);
     setDragOffset(0);
   };
+
+  const baseTranslate = `-${safeIndex * 100}%`;
+  const transformStyle =
+    direction === "vertical"
+      ? `translateY(calc(${baseTranslate} + ${dragOffset}px))`
+      : `translateX(calc(${baseTranslate} + ${dragOffset}px))`;
+
+  return (
+    <div
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={finishDrag}
+      onPointerCancel={finishDrag}
+      className="relative h-full w-full overflow-hidden bg-surface select-none touch-none cursor-grab active:cursor-grabbing"
+    >
+      <div
+        className={`flex h-full w-full ${
+          isDragging
+            ? "transition-none"
+            : "transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+        } ${direction === "vertical" ? "flex-col" : "flex-row"}`}
+        style={{ transform: transformStyle }}
+      >
+        {images.map((image) => (
+          <div key={image.id} className="h-full w-full shrink-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={image.src}
+              alt={image.alt}
+              draggable={false}
