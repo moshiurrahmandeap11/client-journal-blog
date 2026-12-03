@@ -139,12 +139,30 @@ export function HeroGridManager() {
                         <button
                           type="button"
                           onClick={() =>
-                            setPreviewItem({
-                              kind: "image",
-                              src: item.imageUrl,
-                              title: item.alt || title,
-                              subtitle: title,
-                            })
+                            isVideo
+                              ? setPreviewItem({
+                                  kind: "video",
+                                  video: {
+                                    id: item.id,
+                                    title: item.alt || title,
+                                    titleRu: null,
+                                    summary: "",
+                                    summaryRu: null,
+                                    sourceType: "UPLOAD",
+                                    videoUrl: item.imageUrl,
+                                    youtubeId: null,
+                                    thumbnailUrl: null,
+                                    sport: "FOOTBALL",
+                                    duration: "",
+                                    venue: title,
+                                  },
+                                })
+                              : setPreviewItem({
+                                  kind: "image",
+                                  src: item.imageUrl,
+                                  title: item.alt || title,
+                                  subtitle: title,
+                                })
                           }
                           aria-label={`Preview ${title}`}
                           className="group relative h-full w-full cursor-pointer"
