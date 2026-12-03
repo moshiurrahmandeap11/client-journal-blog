@@ -59,7 +59,7 @@
   "dashboard": {
     "userLabel": "Reader account",
     "userTitle": "Dashboard",
-    "adminLabel": "EDITORIAL DESK",
+    "adminLabel": "Editorial desk",
     "adminTitle": "Admin Dashboard",
     "profileHeading": "Profile",
     "sessionsHeading": "Active sessions",
@@ -89,6 +89,10 @@
   },
   "admin": {
     "navHeroGrid": "Hero Grid",
+    "navArticles": "Articles",
+    "navPhotos": "Photos",
+    "navVideos": "Videos",
+    "navBio": "Press Box",
     "navProfile": "Profile",
     "viewSite": "View Site",
     "slotLeft": "Left Panel",
