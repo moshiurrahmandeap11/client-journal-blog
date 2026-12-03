@@ -160,3 +160,95 @@ export function VideoPreviewCard({
       ? `https://i.ytimg.com/vi/${video.youtubeId}/hqdefault.jpg`
       : null);
 
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(video)}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      className={`group flex flex-col border border-border ${cardBgClass} text-left cursor-pointer`}
+    >
+      <div className="relative aspect-video w-full overflow-hidden border-b border-border bg-background">
+        {ytPreviewFrameUrl ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            src={ytPreviewFrameUrl}
+            alt={title}
+            className="h-full w-full object-cover transition-opacity duration-200"
+          />
+        ) : basePosterUrl ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            src={basePosterUrl}
+            alt={title}
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <video
+            src={video.videoUrl}
+            preload="metadata"
+            muted
+            className="h-full w-full object-cover"
+          />
+        )}
+
+        {!isYouTube && (
+          <video
+            ref={videoRef}
+            src={video.videoUrl}
+            muted
+            playsInline
+            preload={isHovered ? "auto" : "none"}
+            onLoadedMetadata={handleLoadedMetadata}
+            onPlaying={() => setIsPlaying(true)}
+            onTimeUpdate={handleTimeUpdate}
+            className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${
+              isHovered && isPlaying ? "opacity-100" : "opacity-0"
+            }`}
+          />
+        )}
+
+        <span
+          className={`absolute right-3 bottom-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-accent text-accent-foreground transition-opacity duration-200 ${
+            isHovered && isPlaying ? "opacity-0" : "opacity-100"
+          }`}
+        >
+          <Play className="h-4 w-4" strokeWidth={1.5} />
+        </span>
+
+        <span className="absolute left-3 bottom-3 border border-border bg-background/95 px-2 py-0.5 font-mono text-[11px] text-foreground">
+          {!isYouTube && isHovered && isPlaying && currentStamp
+            ? currentStamp
+            : video.duration}
+        </span>
+
+        <div
+          className={`absolute right-0 bottom-0 left-0 grid grid-cols-3 gap-0.5 bg-background/40 px-0.5 py-0.5 transition-opacity duration-200 ${
+            isHovered && isPlaying ? "opacity-100" : "opacity-0"
+          }`}
+        >
+          {HIGHLIGHT_ANCHORS.map((_, idx) => {
+            const widthPct =
+              idx < segmentIndex ? 100 : idx === segmentIndex ? segmentProgress : 0;
+            return (
+              <div key={idx} className="h-[3px] overflow-hidden bg-border/80">
+                <div
+                  className="h-full bg-accent transition-[width] duration-100 ease-linear"
+                  style={{ width: `${widthPct}%` }}
+                />
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="p-5">
+        <span className="font-mono text-[10px] text-accent">
+          {t(`sports.${video.sport}`)} • {video.venue}
+        </span>
+        <h2 className="mt-1.5 font-serif text-xl text-foreground">{title}</h2>
+        <p className="mt-2 text-sm text-muted">{summary}</p>
+      </div>
+    </button>
+  );
+}
