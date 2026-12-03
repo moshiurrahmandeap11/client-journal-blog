@@ -53,3 +53,65 @@ export function PhotoLightboxModal({
   const t = useTranslations("journal");
   const isRu = locale === "ru";
 
+  useEffect(() => {
+    if (!photo) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", handleKey);
+    return () => document.removeEventListener("keydown", handleKey);
+  }, [photo, onClose]);
+
+  if (!photo) return null;
+
+  const title = isRu && photo.titleRu ? photo.titleRu : photo.title;
+  const caption = isRu && photo.captionRu ? photo.captionRu : photo.caption;
+
+  return (
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/80 p-4 backdrop-blur-sm"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="max-h-[90vh] w-full max-w-4xl overflow-y-auto border border-border bg-background p-4 sm:p-6"
+      >
+        <div className="flex items-center justify-between border-b border-border pb-3">
+          <span className="font-mono text-xs text-accent">
+            {t(`sports.${photo.sport}`)}
+            {photo.venue ? ` • ${photo.venue}` : ""}
+            {photo.takenAt ? ` • ${photo.takenAt}` : ""}
+          </span>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-surface text-foreground cursor-pointer"
+          >
+            <X className="h-4 w-4" strokeWidth={1.5} />
+          </button>
+        </div>
+
+        <div className="mt-4 overflow-hidden border border-border bg-surface">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={photo.imageUrl}
+            alt={title}
+            className="max-h-[65vh] w-full object-contain"
+          />
+        </div>
+
+        {title && <h3 className="mt-4 font-serif text-2xl text-foreground">{title}</h3>}
+        {caption && <p className="mt-2 text-sm text-muted">{caption}</p>}
+        {photo.credit && (
+          <p className="mt-2 font-mono text-[11px] text-muted">{photo.credit}</p>
+        )}
+
+        {!disableComments && (
+          <CommentSection targetType="PHOTO" targetId={photo.id} />
+        )}
+      </div>
+    </div>
+  );
+}
+
