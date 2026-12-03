@@ -15,3 +15,20 @@ const playfairDisplay = Playfair_Display({
   weight: "400",
 });
 
+const oswald = Oswald({
+  variable: "--font-editorial-masthead",
+  subsets: ["latin", "cyrillic"],
+  weight: "400",
+});
+
+const inter = Inter({
+  variable: "--font-editorial-sans",
+  subsets: ["latin", "cyrillic"],
+  weight: "400",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-editorial-mono",
+  subsets: ["latin", "cyrillic"],
+  weight: "400",
+});
