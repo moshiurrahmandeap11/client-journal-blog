@@ -28,3 +28,12 @@ export function proxy(request: NextRequest) {
     if (!hasAccessToken && !hasRefreshToken) {
       const loginUrl = new URL(`/${locale}/login`, request.url);
       return NextResponse.redirect(loginUrl);
+    }
+  }
+
+  return handleI18nRouting(request);
+}
+
+export const config = {
+  matcher: ["/((?!api|_next|_vercel|.*\\..*).*)"],
+};
