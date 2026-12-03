@@ -1,7 +1,7 @@
 {
   "nav": {
-    "brand": "THE TOUCHLINE",
-    "edition": "СПОРТИВНЫЙ ЖУРНАЛ",
+    "brand": "The Touchline",
+    "edition": "Спортивный журнал",
     "home": "Главная",
     "articles": "Статьи",
     "photos": "Фото",
@@ -57,7 +57,7 @@
     "goLogin": "Войти"
   },
   "dashboard": {
-    "userLabel": "АККАУНТ ЧИТАТЕЛЯ",
+    "userLabel": "Аккаунт читателя",
     "userTitle": "Личный кабинет",
     "adminLabel": "РЕДАКЦИЯ",
     "adminTitle": "Панель администратора",
