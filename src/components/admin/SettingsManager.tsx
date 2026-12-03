@@ -220,3 +220,97 @@ export function SettingsManager() {
               }}
             />
 
+            <SharedInput
+              label={tAdmin("logoTextRu")}
+              value={logoTextRu}
+              onChange={(e) => setLogoTextRu(e.target.value)}
+              translateFrom={{
+                sourceText: logoText,
+                sourceLang: "en",
+                targetLang: "ru",
+                onTranslated: setLogoTextRu,
+              }}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <SharedInput
+              label={tAdmin("taglineEn")}
+              required
+              value={tagline}
+              onChange={(e) => setTagline(e.target.value)}
+              translateFrom={{
+                sourceText: taglineRu,
+                sourceLang: "ru",
+                targetLang: "en",
+                onTranslated: setTagline,
+              }}
+            />
+            <SharedInput
+              label={tAdmin("taglineRu")}
+              value={taglineRu}
+              onChange={(e) => setTaglineRu(e.target.value)}
+              translateFrom={{
+                sourceText: tagline,
+                sourceLang: "en",
+                targetLang: "ru",
+                onTranslated: setTaglineRu,
+              }}
+            />
+          </div>
+
+          {logoType === "IMAGE" && (
+            <div className="flex flex-col gap-3 border border-border bg-background p-4">
+              <span className="font-mono text-xs text-muted">
+                {tAdmin("logoImageLabel")}
+              </span>
+              <FileDropZone
+                label={tAdmin("dropLogoImage")}
+                accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"
+                selectedName={logoFile?.name}
+                onFilesSelected={(files) => {
+                  const file = files[0] ?? null;
+                  setLogoFile(file);
+                  if (file) setRemoveLogoImage(false);
+                }}
+              />
+
+              {activeLogoPreview && (
+                <div className="flex items-center justify-between gap-4 border border-border bg-surface p-3">
+                  <div className="flex items-center gap-3">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={activeLogoPreview}
+                      alt={logoText}
+                      className="h-9 w-auto max-w-[180px] object-contain"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLogoFile(null);
+                      setRemoveLogoImage(true);
+                    }}
+                    className="inline-flex h-7 items-center gap-1 rounded-full border border-border bg-background px-3 font-mono text-[11px] text-press cursor-pointer"
+                  >
+                    <X className="h-3 w-3" strokeWidth={1.5} />
+                    <span>{tAdmin("removeLogoImage")}</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div className="flex flex-col gap-4 border-b border-border pb-6">
+          <h2 className="font-serif text-lg text-foreground">
+            {tAdmin("settingsFooterHeading")}
+          </h2>
+
+          <SharedInput
+            label={tAdmin("footerWordmark")}
+            required
+            value={footerWordmark}
+            onChange={(e) => setFooterWordmark(e.target.value)}
+          />
+
