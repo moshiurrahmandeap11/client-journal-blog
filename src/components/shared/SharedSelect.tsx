@@ -62,3 +62,54 @@ export function SharedSelect<T extends string = string>({
     });
   };
 
+  const handleSelect = (optionValue: T) => {
+    onChange(optionValue);
+    setOpen(false);
+  };
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
+    if (disabled) return;
+
+    if (e.key === "Escape") {
+      setOpen(false);
+      return;
+    }
+
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (!open) {
+        setOpen(true);
+        const currentIdx = options.findIndex((opt) => opt.value === value);
+        setHighlightedIndex(currentIdx >= 0 ? currentIdx : 0);
+      } else {
+        setHighlightedIndex((prev) => (prev + 1) % options.length);
+      }
+      return;
+    }
+
+    if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (!open) {
+        setOpen(true);
+        const currentIdx = options.findIndex((opt) => opt.value === value);
+        setHighlightedIndex(currentIdx >= 0 ? currentIdx : options.length - 1);
+      } else {
+        setHighlightedIndex((prev) => (prev - 1 + options.length) % options.length);
+      }
+      return;
+    }
+
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      if (!open) {
+        toggleOpen();
+      } else if (highlightedIndex >= 0 && options[highlightedIndex]) {
+        handleSelect(options[highlightedIndex].value);
+      }
+    }
+  };
+
+  return (
+    <div ref={rootRef} className={`relative flex flex-col gap-1.5 ${containerClassName}`}>
+      {label && <span className="font-mono text-xs text-muted">{label}</span>}
+
