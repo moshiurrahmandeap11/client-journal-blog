@@ -72,99 +72,6 @@ export function EditorialFeed() {
 
   return (
     <>
-      {leadArticle && (
-        <section id="articles" className="border-b border-border bg-background py-12 sm:py-16">
-          <div className="mx-auto w-11/12 md:w-9/12">
-            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-              <article className="lg:col-span-7">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3 font-mono text-[11px] text-accent">
-                  <span>
-                    {t(`sports.${leadArticle.sport}`)} • {t(`categories.${leadArticle.category}`)}
-                  </span>
-                  <span className="text-muted">
-                    {leadArticle.readMinutes} {t("minRead")}
-                  </span>
-                </div>
-
-                {leadArticle.coverImage && (
-                  <Link
-                    href={`/articles/${leadArticle.slug}`}
-                    className="mt-5 block overflow-hidden border border-border bg-surface"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={leadArticle.coverImage}
-                      alt={getText(leadArticle.title, leadArticle.titleRu)}
-                      className="aspect-[16/10] w-full object-cover transition-transform duration-500 hover:scale-[1.02]"
-                    />
-                  </Link>
-                )}
-
-                <p className="mt-5 font-mono text-[11px] text-muted">
-                  {leadArticle.dateline}
-                </p>
-
-                <h2 className="mt-2 font-serif text-2xl leading-[1.15] tracking-tight text-foreground sm:text-4xl">
-                  <Link
-                    href={`/articles/${leadArticle.slug}`}
-                    className="transition-colors hover:text-accent"
-                  >
-                    {getText(leadArticle.title, leadArticle.titleRu)}
-                  </Link>
-                </h2>
-
-                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
-                  {getText(leadArticle.summary, leadArticle.summaryRu)}
-                </p>
-
-                <Link
-                  href={`/articles/${leadArticle.slug}`}
-                  className="mt-6 inline-flex h-10 items-center gap-2 rounded-full bg-accent px-5 font-mono text-xs text-accent-foreground transition-opacity hover:opacity-90"
-                >
-                  <span>{t("readStory")}</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
-                </Link>
-              </article>
-
-              <div className="flex flex-col border-t border-border pt-6 lg:col-span-5 lg:border-t-0 lg:border-l lg:pl-8 lg:pt-0">
-                <div className="flex items-center justify-between border-b border-border pb-3 font-mono text-[11px]">
-                  <span className="text-muted">{t("latestHeadlines")}</span>
-                  <Link href="/articles" className="text-accent hover:underline underline-offset-4">
-                    {t("viewAll")}
-                  </Link>
-                </div>
-
-                <div className="flex flex-1 flex-col divide-y divide-border">
-                  {secondaryArticles.map((item) => (
-                    <article key={item.id} className="py-5 first:pt-4">
-                      <div className="flex items-center justify-between font-mono text-[10px] text-accent">
-                        <span>
-                          {t(`sports.${item.sport}`)} • {t(`categories.${item.category}`)}
-                        </span>
-                        <span className="text-muted">
-                          {item.readMinutes} {t("minRead")}
-                        </span>
-                      </div>
-                      <h3 className="mt-2 font-serif text-xl leading-snug text-foreground">
-                        <Link
-                          href={`/articles/${item.slug}`}
-                          className="transition-colors hover:text-accent"
-                        >
-                          {getText(item.title, item.titleRu)}
-                        </Link>
-                      </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-muted">
-                        {getText(item.summary, item.summaryRu)}
-                      </p>
-                    </article>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
       <section id="photos" className="border-b border-border bg-surface py-12 sm:py-16">
         <div id="videos" className="mx-auto w-11/12 md:w-9/12">
           <div className="flex flex-col justify-between gap-4 border-b border-border pb-6 md:flex-row md:items-end">
@@ -295,6 +202,99 @@ export function EditorialFeed() {
           )}
         </div>
       </section>
+
+      {leadArticle && (
+        <section id="articles" className="border-b border-border bg-background py-12 sm:py-16">
+          <div className="mx-auto w-11/12 md:w-9/12">
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+              <article className="lg:col-span-7">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3 font-mono text-[11px] text-accent">
+                  <span>
+                    {t(`sports.${leadArticle.sport}`)} • {t(`categories.${leadArticle.category}`)}
+                  </span>
+                  <span className="text-muted">
+                    {leadArticle.readMinutes} {t("minRead")}
+                  </span>
+                </div>
+
+                {leadArticle.coverImage && (
+                  <Link
+                    href={`/articles/${leadArticle.slug}`}
+                    className="mt-5 block overflow-hidden border border-border bg-surface"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={leadArticle.coverImage}
+                      alt={getText(leadArticle.title, leadArticle.titleRu)}
+                      className="aspect-[16/10] w-full object-cover transition-transform duration-500 hover:scale-[1.02]"
+                    />
+                  </Link>
+                )}
+
+                <p className="mt-5 font-mono text-[11px] text-muted">
+                  {leadArticle.dateline}
+                </p>
+
+                <h2 className="mt-2 font-serif text-2xl leading-[1.15] tracking-tight text-foreground sm:text-4xl">
+                  <Link
+                    href={`/articles/${leadArticle.slug}`}
+                    className="transition-colors hover:text-accent"
+                  >
+                    {getText(leadArticle.title, leadArticle.titleRu)}
+                  </Link>
+                </h2>
+
+                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
+                  {getText(leadArticle.summary, leadArticle.summaryRu)}
+                </p>
+
+                <Link
+                  href={`/articles/${leadArticle.slug}`}
+                  className="mt-6 inline-flex h-10 items-center gap-2 rounded-full bg-accent px-5 font-mono text-xs text-accent-foreground transition-opacity hover:opacity-90"
+                >
+                  <span>{t("readStory")}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
+                </Link>
+              </article>
+
+              <div className="flex flex-col border-t border-border pt-6 lg:col-span-5 lg:border-t-0 lg:border-l lg:pl-8 lg:pt-0">
+                <div className="flex items-center justify-between border-b border-border pb-3 font-mono text-[11px]">
+                  <span className="text-muted">{t("latestHeadlines")}</span>
+                  <Link href="/articles" className="text-accent hover:underline underline-offset-4">
+                    {t("viewAll")}
+                  </Link>
+                </div>
+
+                <div className="flex flex-1 flex-col divide-y divide-border">
+                  {secondaryArticles.map((item) => (
+                    <article key={item.id} className="py-5 first:pt-4">
+                      <div className="flex items-center justify-between font-mono text-[10px] text-accent">
+                        <span>
+                          {t(`sports.${item.sport}`)} • {t(`categories.${item.category}`)}
+                        </span>
+                        <span className="text-muted">
+                          {item.readMinutes} {t("minRead")}
+                        </span>
+                      </div>
+                      <h3 className="mt-2 font-serif text-xl leading-snug text-foreground">
+                        <Link
+                          href={`/articles/${item.slug}`}
+                          className="transition-colors hover:text-accent"
+                        >
+                          {getText(item.title, item.titleRu)}
+                        </Link>
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-muted">
+                        {getText(item.summary, item.summaryRu)}
+                      </p>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {bio && (
         <section className="bg-background py-12 sm:py-16">
