@@ -276,3 +276,155 @@ export function VideosManager() {
           }
         : null;
 
+  return (
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+      <form
+        onSubmit={handleCreate}
+        className="flex flex-col gap-4 border border-border bg-surface p-5 xl:col-span-5"
+      >
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <SharedInput
+            label={tAdmin("titleEn")}
+            required
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            translateFrom={{
+              sourceText: titleRu,
+              sourceLang: "ru",
+              targetLang: "en",
+              onTranslated: setTitle,
+            }}
+          />
+          <SharedInput
+            label={tAdmin("titleRu")}
+            value={titleRu}
+            onChange={(e) => setTitleRu(e.target.value)}
+            translateFrom={{
+              sourceText: title,
+              sourceLang: "en",
+              targetLang: "ru",
+              onTranslated: setTitleRu,
+            }}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <SharedSelect
+            label={tAdmin("videoSource")}
+            value={sourceType}
+            onChange={(next) => {
+              setSourceType(next);
+              setDuration("");
+            }}
+            options={VIDEO_SOURCE_OPTIONS}
+          />
+          <SharedSelect
+            label={tAdmin("sport")}
+            value={sport}
+            onChange={setSport}
+            options={SPORT_OPTIONS}
+          />
+          <SharedInput
+            label={tAdmin("duration")}
+            readOnly
+            value={duration}
+            placeholder={detectingDuration ? "..." : "—"}
+            className="font-mono text-xs"
+          />
+          <SharedInput
+            label={tAdmin("venue")}
+            required
+            value={venue}
+            onChange={(e) => setVenue(e.target.value)}
+            className="text-xs"
+          />
+        </div>
+
+        <SharedTextarea
+          label={tAdmin("summaryEn")}
+          required
+          rows={2}
+          value={summary}
+          onChange={(e) => setSummary(e.target.value)}
+          translateFrom={{
+            sourceText: summaryRu,
+            sourceLang: "ru",
+            targetLang: "en",
+            onTranslated: setSummary,
+          }}
+        />
+
+        <SharedTextarea
+          label={tAdmin("summaryRu")}
+          rows={2}
+          value={summaryRu}
+          onChange={(e) => setSummaryRu(e.target.value)}
+          translateFrom={{
+            sourceText: summary,
+            sourceLang: "en",
+            targetLang: "ru",
+            onTranslated: setSummaryRu,
+          }}
+        />
+
+        {sourceType === "YOUTUBE" ? (
+          <SharedInput
+            label={tAdmin("youtubeUrl")}
+            type="url"
+            required
+            value={youtubeUrl}
+            onChange={(e) => {
+              const nextVal = e.target.value;
+              setYoutubeUrl(nextVal);
+              if (!extractYouTubeId(nextVal)) {
+                setDuration("");
+                setResolvedYtId("");
+              }
+            }}
+            placeholder={tAdmin("youtubePlaceholder")}
+          />
+        ) : (
+          <FileDropZone
+            label={tAdmin("dropVideo")}
+            accept="video/mp4,video/webm,video/quicktime"
+            selectedName={videoFile?.name}
+            onFilesSelected={(files) => void handleVideoSelected(files)}
+          />
+        )}
+
+        {pendingVideoPreview && (
+          <div className="relative aspect-video w-full overflow-hidden border border-border bg-background">
+            {pendingVideoPreview.sourceType === "UPLOAD" ? (
+              <video
+                src={pendingVideoPreview.videoUrl}
+                poster={pendingVideoPreview.thumbnailUrl ?? undefined}
+                muted
+                preload="metadata"
+                className="h-full w-full object-cover"
+              />
+            ) : pendingVideoPreview.thumbnailUrl ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={pendingVideoPreview.thumbnailUrl}
+                alt={pendingVideoPreview.title}
+                className="h-full w-full object-cover"
+              />
+            ) : null}
+
+            <button
+              type="button"
+              onClick={() =>
+                setPreviewItem({ kind: "video", video: pendingVideoPreview })
+              }
+              aria-label="Preview video"
+              className="absolute inset-0 flex items-center justify-center bg-foreground/20 transition-colors hover:bg-foreground/30 cursor-pointer"
+            >
+              <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-sm">
+                <Play className="ml-0.5 h-4 w-4" strokeWidth={1.6} />
+              </span>
+            </button>
+
+            <span className="pointer-events-none absolute left-2 bottom-2 border border-border bg-background/95 px-2 py-0.5 font-mono text-[11px] text-foreground">
+              {pendingVideoPreview.duration}
+            </span>
+
