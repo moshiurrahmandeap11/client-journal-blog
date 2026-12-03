@@ -49,3 +49,20 @@ export default async function LocaleLayout({
   children: React.ReactNode;
   params: Promise<{ locale: string }>;
 }) {
+  const { locale } = await params;
+
+  if (!hasLocale(routing.locales, locale)) {
+    notFound();
+  }
+
+  setRequestLocale(locale);
+  const messages = (await import(`../../messages/${locale}.json`)).default;
+
+  return (
+    <html
+      lang={locale}
+      suppressHydrationWarning
+      className={`${playfairDisplay.variable} ${oswald.variable} ${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
+    >
+      <body
+        suppressHydrationWarning
