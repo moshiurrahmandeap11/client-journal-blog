@@ -1,7 +1,7 @@
 {
   "nav": {
-    "brand": "THE TOUCHLINE",
-    "edition": "SPORTS JOURNAL",
+    "brand": "The Touchline",
+    "edition": "Sports Journal",
     "home": "Home",
     "articles": "Articles",
     "photos": "Photos",
@@ -57,7 +57,7 @@
     "goLogin": "Sign in"
   },
   "dashboard": {
-    "userLabel": "READER ACCOUNT",
+    "userLabel": "Reader account",
     "userTitle": "Dashboard",
     "adminLabel": "EDITORIAL DESK",
     "adminTitle": "Admin Dashboard",
