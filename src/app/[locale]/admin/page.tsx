@@ -1,11 +1,29 @@
 "use client";
 
-import { ArrowUpRight, Images, LogOut, Trash2, Upload, User, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  BadgeInfo,
+  Camera,
+  FileText,
+  Film,
+  Images,
+  LogOut,
+  Settings,
+  User,
+  X,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { AvatarUploadCard } from "@/components/AvatarUploadCard";
+import { BrandMark } from "@/components/BrandMark";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { ArticlesManager } from "@/components/admin/ArticlesManager";
+import { BioManager } from "@/components/admin/BioManager";
+import { HeroGridManager } from "@/components/admin/HeroGridManager";
+import { PhotosManager } from "@/components/admin/PhotosManager";
+import { SettingsManager } from "@/components/admin/SettingsManager";
+import { VideosManager } from "@/components/admin/VideosManager";
 import { useAuth } from "@/context/AuthContext";
 import { Link, useRouter } from "@/i18n/navigation";
 import { apiFetch, apiUpload } from "@/lib/api";
