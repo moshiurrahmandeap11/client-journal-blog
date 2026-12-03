@@ -11,3 +11,16 @@
   --accent: #14532D;
   --accent-foreground: #F6F3EC;
   --press: #B91C1C;
+}
+
+.dark {
+  --background: #111111;
+  --surface: #1A1917;
+  --foreground: #F6F3EC;
+  --muted: #A6A196;
+  --border: #2C2A26;
+  --accent: #166534;
+  --accent-foreground: #F6F3EC;
+  --press: #DC2626;
+}
+
