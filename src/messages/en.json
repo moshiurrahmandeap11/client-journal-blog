@@ -79,3 +79,29 @@
     "editorialQueue": "Publishing Modules",
     "articlesModule": "Match Reports & Columns",
     "photosModule": "Photo Essays",
+    "videosModule": "Video Dispatches",
+    "modulePending": "Ready to connect",
+    "accessDenied": "Admin access required.",
+    "uploadPhoto": "Upload photo",
+    "changePhoto": "Change photo",
+    "uploadingPhoto": "Uploading...",
+    "removePhoto": "Remove"
+  },
+  "admin": {
+    "navHeroGrid": "Hero Grid",
+    "navProfile": "Profile",
+    "viewSite": "View Site",
+    "slotLeft": "Left Panel",
+    "slotTopRight": "Top Right",
+    "slotBottomLeft": "Bottom Left",
+    "slotBottomRight": "Bottom Right",
+    "dropZone": "Drop images or click",
+    "uploading": "Uploading...",
+    "deleteImage": "Delete",
+    "defaultActive": "Default"
+  },
+  "common": {
+    "loading": "Loading...",
+    "errorGeneric": "Request failed."
+  }
+}
