@@ -314,3 +314,111 @@ export function SettingsManager() {
             onChange={(e) => setFooterWordmark(e.target.value)}
           />
 
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <SharedTextarea
+              label={tAdmin("footerDescEn")}
+              rows={2}
+              value={footerDescription}
+              onChange={(e) => setFooterDescription(e.target.value)}
+              translateFrom={{
+                sourceText: footerDescriptionRu,
+                sourceLang: "ru",
+                targetLang: "en",
+                onTranslated: setFooterDescription,
+              }}
+            />
+            <SharedTextarea
+              label={tAdmin("footerDescRu")}
+              rows={2}
+              value={footerDescriptionRu}
+              onChange={(e) => setFooterDescriptionRu(e.target.value)}
+              translateFrom={{
+                sourceText: footerDescription,
+                sourceLang: "en",
+                targetLang: "ru",
+                onTranslated: setFooterDescriptionRu,
+              }}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <SharedInput
+              label={tAdmin("copyrightEn")}
+              required
+              value={copyrightText}
+              onChange={(e) => setCopyrightText(e.target.value)}
+              translateFrom={{
+                sourceText: copyrightTextRu,
+                sourceLang: "ru",
+                targetLang: "en",
+                onTranslated: setCopyrightText,
+              }}
+            />
+            <SharedInput
+              label={tAdmin("copyrightRu")}
+              value={copyrightTextRu}
+              onChange={(e) => setCopyrightTextRu(e.target.value)}
+              translateFrom={{
+                sourceText: copyrightText,
+                sourceLang: "en",
+                targetLang: "ru",
+                onTranslated: setCopyrightTextRu,
+              }}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <SharedInput
+              label={tAdmin("newsletterTitleEn")}
+              required
+              value={newsletterTitle}
+              onChange={(e) => setNewsletterTitle(e.target.value)}
+              translateFrom={{
+                sourceText: newsletterTitleRu,
+                sourceLang: "ru",
+                targetLang: "en",
+                onTranslated: setNewsletterTitle,
+              }}
+            />
+            <SharedInput
+              label={tAdmin("newsletterTitleRu")}
+              value={newsletterTitleRu}
+              onChange={(e) => setNewsletterTitleRu(e.target.value)}
+              translateFrom={{
+                sourceText: newsletterTitle,
+                sourceLang: "en",
+                targetLang: "ru",
+                onTranslated: setNewsletterTitleRu,
+              }}
+            />
+            <SharedInput
+              label={tAdmin("newsletterSubEn")}
+              required
+              value={newsletterSubtitle}
+              onChange={(e) => setNewsletterSubtitle(e.target.value)}
+              translateFrom={{
+                sourceText: newsletterSubtitleRu,
+                sourceLang: "ru",
+                targetLang: "en",
+                onTranslated: setNewsletterSubtitle,
+              }}
+            />
+            <SharedInput
+              label={tAdmin("newsletterSubRu")}
+              value={newsletterSubtitleRu}
+              onChange={(e) => setNewsletterSubtitleRu(e.target.value)}
+              translateFrom={{
+                sourceText: newsletterSubtitle,
+                sourceLang: "en",
+                targetLang: "ru",
+                onTranslated: setNewsletterSubtitleRu,
+              }}
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-4">
+          <h2 className="font-serif text-lg text-foreground">
+            {tAdmin("settingsSocialHeading")}
+          </h2>
+
