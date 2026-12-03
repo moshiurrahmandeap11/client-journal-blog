@@ -127,3 +127,152 @@ export function VideosManager() {
     Boolean(parsedYtId) &&
     resolvedYtId !== parsedYtId;
 
+  useEffect(() => {
+    if (sourceType !== "YOUTUBE" || !parsedYtId) return;
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      apiFetch<{
+        youtubeId: string;
+        duration: string;
+        title: string;
+        titleRu: string;
+      }>(
+        `/videos/youtube-meta?url=${encodeURIComponent(parsedYtId)}`,
+        { method: "GET" }
+      )
+        .then((res) => {
+          if (cancelled) return;
+          const meta = res.data;
+          if (!meta) return;
+          if (meta.duration) {
+            setDuration(meta.duration);
+          }
+          if (meta.title) {
+            setTitle((prev) => {
+              if (!prev.trim() || prev === lastAutoTitleRef.current.en) {
+                lastAutoTitleRef.current.en = meta.title;
+                return meta.title;
+              }
+              return prev;
+            });
+          }
+          if (meta.titleRu) {
+            setTitleRu((prev) => {
+              if (!prev.trim() || prev === lastAutoTitleRef.current.ru) {
+                lastAutoTitleRef.current.ru = meta.titleRu;
+                return meta.titleRu;
+              }
+              return prev;
+            });
+          }
+        })
+        .catch(() => undefined)
+        .finally(() => {
+          if (!cancelled) {
+            setResolvedYtId(parsedYtId);
+          }
+        });
+    }, 200);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [sourceType, parsedYtId]);
+
+  const canSubmit =
+    sourceType === "YOUTUBE" ? Boolean(parsedYtId) : Boolean(videoFile);
+
+  const handleCreate = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!canSubmit) return;
+
+    setError("");
+    setSubmitting(true);
+    try {
+      const formData = new FormData();
+      formData.append("title", title);
+      if (titleRu.trim()) formData.append("titleRu", titleRu.trim());
+      formData.append("summary", summary);
+      if (summaryRu.trim()) formData.append("summaryRu", summaryRu.trim());
+      formData.append("sport", sport);
+      formData.append("sourceType", sourceType);
+      if (sourceType === "YOUTUBE") {
+        formData.append("youtubeUrl", youtubeUrl.trim());
+      } else if (videoFile) {
+        formData.append("video", videoFile);
+      }
+      if (duration.trim()) formData.append("duration", duration.trim());
+      formData.append("venue", venue);
+      if (thumbFile) formData.append("thumbnail", thumbFile);
+
+      const res = await apiUpload<{ video: VideoDispatchItem }>("/videos", formData, "POST");
+      if (res.data?.video) {
+        setVideos((prev) => [res.data!.video, ...prev]);
+        setTitle("");
+        setTitleRu("");
+        setSummary("");
+        setSummaryRu("");
+        setDuration("");
+        setVenue("");
+        setYoutubeUrl("");
+        setResolvedYtId("");
+        lastAutoTitleRef.current = { en: "", ru: "" };
+        setVideoFile(null);
+        setThumbFile(null);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : tCommon("errorGeneric"));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    try {
+      await apiFetch(`/videos/${id}`, { method: "DELETE" });
+      setVideos((prev) => prev.filter((item) => item.id !== id));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : tCommon("errorGeneric"));
+    }
+  };
+
+  const activeThumbPreviewUrl =
+    localThumbPreviewUrl ??
+    (sourceType === "YOUTUBE" && parsedYtId
+      ? `https://i.ytimg.com/vi/${parsedYtId}/hqdefault.jpg`
+      : null);
+
+  const pendingVideoPreview: VideoDispatchItem | null =
+    sourceType === "YOUTUBE" && parsedYtId
+      ? {
+          id: "pending-yt-preview",
+          title: title || parsedYtId,
+          titleRu: titleRu || null,
+          summary,
+          summaryRu: summaryRu || null,
+          sourceType: "YOUTUBE",
+          videoUrl: youtubeUrl.trim(),
+          youtubeId: parsedYtId,
+          thumbnailUrl: activeThumbPreviewUrl,
+          sport,
+          duration: duration || "—",
+          venue,
+        }
+      : sourceType === "UPLOAD" && localVideoPreviewUrl
+        ? {
+            id: "pending-upload-preview",
+            title: title || videoFile?.name || "Video preview",
+            titleRu: titleRu || null,
+            summary,
+            summaryRu: summaryRu || null,
+            sourceType: "UPLOAD",
+            videoUrl: localVideoPreviewUrl,
+            youtubeId: null,
+            thumbnailUrl: localThumbPreviewUrl,
+            sport,
+            duration: duration || "—",
+            venue,
+          }
+        : null;
+
