@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { FormEvent, useState } from "react";
+import { SharedInput } from "@/components/shared";
 import { AuthUser, useAuth } from "@/context/AuthContext";
 import { Link, useRouter } from "@/i18n/navigation";
 import { apiFetch } from "@/lib/api";
@@ -47,29 +48,23 @@ export default function RegisterPage() {
           <p className="mt-2 font-sans text-sm text-muted">{t("registerSubtitle")}</p>
 
           <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
-            <label className="flex flex-col gap-1.5">
-              <span className="font-mono text-xs text-muted">{t("nameLabel")}</span>
-              <input
-                type="text"
-                required
-                minLength={2}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="h-10 border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-accent"
-              />
-            </label>
+            <SharedInput
+              label={t("nameLabel")}
+              type="text"
+              required
+              minLength={2}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
 
-            <label className="flex flex-col gap-1.5">
-              <span className="font-mono text-xs text-muted">{t("usernameLabel")}</span>
-              <input
-                type="text"
-                required
-                minLength={3}
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                className="h-10 border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-accent"
-              />
-            </label>
+            <SharedInput
+              label={t("usernameLabel")}
+              type="text"
+              required
+              minLength={3}
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+            />
 
             <label className="flex flex-col gap-1.5">
               <span className="font-mono text-xs text-muted">{t("emailLabel")}</span>
