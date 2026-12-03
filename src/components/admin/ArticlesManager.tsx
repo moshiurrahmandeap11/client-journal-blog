@@ -351,3 +351,92 @@ export function ArticlesManager() {
           </div>
         </div>
 
+        <label className="flex items-center gap-2 font-mono text-xs text-foreground cursor-pointer">
+          <input
+            type="checkbox"
+            checked={featured}
+            onChange={(e) => setFeatured(e.target.checked)}
+            className="accent-accent"
+          />
+          <span>{tAdmin("featured")}</span>
+        </label>
+
+        {error && (
+          <p className="border border-press bg-background px-3 py-2 font-mono text-xs text-press">
+            {error}
+          </p>
+        )}
+
+        <button
+          type="submit"
+          disabled={submitting}
+          className="h-10 rounded-full bg-accent px-5 font-mono text-xs text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60 cursor-pointer"
+        >
+          {submitting ? tAdmin("saving") : tAdmin("publishArticle")}
+        </button>
+      </form>
+
+      <div className="flex flex-col gap-3 border border-border bg-surface p-5 xl:col-span-5">
+        <div className="flex items-center justify-between border-b border-border pb-3">
+          <h2 className="font-serif text-lg text-foreground">{tAdmin("navArticles")}</h2>
+          <span className="font-mono text-xs text-muted">{articles.length}</span>
+        </div>
+
+        <div className="divide-y divide-border">
+          {articles.map((article) => (
+            <div key={article.id} className="flex items-start justify-between gap-4 py-3">
+              <div className="flex min-w-0 items-start gap-3">
+                {article.coverImage && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPreviewItem({
+                        kind: "image",
+                        src: article.coverImage!,
+                        title: article.title,
+                        subtitle: `${article.sport} • ${article.category}`,
+                      })
+                    }
+                    aria-label={`Preview ${article.title}`}
+                    className="h-12 w-16 shrink-0 overflow-hidden border border-border cursor-pointer"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={article.coverImage}
+                      alt={article.title}
+                      className="h-full w-full object-cover"
+                    />
+                  </button>
+                )}
+                <div className="min-w-0">
+                  <p className="font-mono text-[11px] text-accent">
+                    {article.sport} • {article.category}
+                  </p>
+                  <p className="mt-1 truncate font-serif text-base text-foreground">
+                    {article.title}
+                  </p>
+                  <p className="mt-0.5 truncate font-mono text-[11px] text-muted">
+                    {article.dateline}
+                    {article.extraImages?.length > 0 ? ` • +${article.extraImages.length}` : ""}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                aria-label={tAdmin("deleteImage")}
+                onClick={() => void handleDelete(article.id)}
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border bg-background text-press transition-opacity hover:opacity-80 cursor-pointer"
+              >
+                <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+      <MediaPreviewModal
+        item={previewItem}
+        onClose={() => setPreviewItem(null)}
+      />
+    </div>
+  );
+}
