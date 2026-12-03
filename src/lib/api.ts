@@ -1,0 +1,19 @@
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:6052/api/v1";
+
+export interface ApiResponse<T> {
+  success: boolean;
+  message: string;
+  data?: T;
+  errorSources?: Array<{ path: string; message: string }>;
+}
+
+let refreshPromise: Promise<boolean> | null = null;
+
+async function attemptTokenRefresh(): Promise<boolean> {
+  if (!refreshPromise) {
+    refreshPromise = fetch(`${API_BASE_URL}/auth/refresh-token`, {
+      method: "POST",
+      credentials: "include",
+    })
+      .then((res) => res.ok)
