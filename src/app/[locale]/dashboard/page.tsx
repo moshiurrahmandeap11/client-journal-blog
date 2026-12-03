@@ -130,3 +130,36 @@ export default function UserDashboardPage() {
               <label className="flex flex-col gap-1.5">
                 <span className="font-mono text-xs text-muted">{t("newPassword")}</span>
                 <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  className="h-10 border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-accent"
+                />
+              </label>
+
+              {feedback && (
+                <p
+                  className={`sm:col-span-2 border px-3 py-2 font-mono text-xs ${
+                    feedback.type === "err"
+                      ? "border-press text-press"
+                      : "border-accent text-accent"
+                  }`}
+                >
+                  {feedback.text}
+                </p>
+              )}
+
+              <div className="sm:col-span-2">
+                <button
+                  type="submit"
+                  disabled={updating}
+                  className="h-10 rounded-full bg-accent px-5 font-mono text-xs text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60 cursor-pointer"
+                >
+                  {t("updatePassword")}
+                </button>
+              </div>
+            </form>
+          </div>
+
