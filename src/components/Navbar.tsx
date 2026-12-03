@@ -38,3 +38,43 @@ export function Navbar() {
   });
 
   const navItems: Array<{ key: NavKey; label: string; href: string }> = [
+    { key: "home", label: t("home"), href: "/" },
+    { key: "articles", label: t("articles"), href: "/#articles" },
+    { key: "photos", label: t("photos"), href: "/#photos" },
+    { key: "videos", label: t("videos"), href: "/#videos" },
+  ];
+
+  const activeNavKey: NavKey | null = (() => {
+    if (pathname.startsWith("/articles")) return "articles";
+    if (pathname.startsWith("/photos")) return "photos";
+    if (pathname.startsWith("/videos")) return "videos";
+    if (pathname === "/") return selectedNav ?? "home";
+    return null;
+  })();
+
+  const updatePillPosition = useCallback(() => {
+    if (!activeNavKey) {
+      setPillStyle((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+      return;
+    }
+
+    const activeEl = itemRefs.current[activeNavKey];
+    const containerEl = navContainerRef.current;
+    if (!activeEl || !containerEl) return;
+
+    setPillStyle({
+      left: activeEl.offsetLeft,
+      width: activeEl.offsetWidth,
+      visible: true,
+    });
+  }, [activeNavKey]);
+
+  useEffect(() => {
+    const rafId = requestAnimationFrame(updatePillPosition);
+    const container = navContainerRef.current;
+    if (!container) return () => cancelAnimationFrame(rafId);
+
+    const observer = new ResizeObserver(updatePillPosition);
+    observer.observe(container);
+    Object.values(itemRefs.current).forEach((el) => {
+      if (el) observer.observe(el);
