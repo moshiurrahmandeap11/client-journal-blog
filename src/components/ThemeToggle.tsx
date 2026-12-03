@@ -14,7 +14,7 @@ export function ThemeToggle() {
 
   if (!mounted) {
     return (
-      <span className="inline-flex h-8 w-16 items-center justify-center rounded-full border border-border bg-surface font-mono text-xs text-muted">
+      <span className="inline-flex h-8 w-12 items-center justify-center font-mono text-xs text-foreground">
         —
       </span>
     );
@@ -27,9 +27,13 @@ export function ThemeToggle() {
       type="button"
       onClick={() => setTheme(isDark ? "light" : "dark")}
       aria-label={isDark ? t("themeLight") : t("themeDark")}
-      className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-surface px-3 font-mono text-xs text-foreground transition-opacity hover:opacity-80 cursor-pointer"
+      className="group inline-flex h-8 items-center gap-1.5 px-1 text-sm text-foreground transition-opacity hover:opacity-70 cursor-pointer"
     >
-      {isDark ? <Sun className="h-3.5 w-3.5" strokeWidth={1.5} /> : <Moon className="h-3.5 w-3.5" strokeWidth={1.5} />}
+      {isDark ? (
+        <Sun className="h-4 w-4 transition-transform duration-300 group-hover:rotate-45" strokeWidth={1.6} />
+      ) : (
+        <Moon className="h-4 w-4 transition-transform duration-300 group-hover:-rotate-12" strokeWidth={1.6} />
+      )}
       <span>{isDark ? t("themeLight") : t("themeDark")}</span>
     </button>
   );
