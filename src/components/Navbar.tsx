@@ -146,14 +146,9 @@ export function Navbar() {
           <Link
             href="/"
             onClick={() => setSelectedNav("home")}
-            className="flex shrink-0 items-center gap-3"
+            className="flex shrink-0 items-center"
           >
-            <span className="whitespace-nowrap font-masthead text-[22px] tracking-[0.1em] uppercase text-foreground">
-              {t("brand")}
-            </span>
-            <span className="hidden whitespace-nowrap border-l border-border pl-3 font-mono text-[10px] tracking-[0.14em] text-muted xl:inline">
-              {t("edition")}
-            </span>
+            <BrandMark showTagline />
           </Link>
 
           <nav
@@ -179,7 +174,12 @@ export function Navbar() {
                     itemRefs.current[item.key] = el;
                   }}
                   href={item.href}
-                  onClick={() => setSelectedNav(item.key)}
+                  onClick={() => {
+                    setSelectedNav(item.key);
+                    if (item.key !== "home") {
+                      window.dispatchEvent(new CustomEvent("journal:filter", { detail: item.key }));
+                    }
+                  }}
                   className={`relative z-10 rounded-full px-4 py-1.5 text-[13px] transition-colors duration-300 ${
                     isActive
                       ? "text-foreground"
