@@ -94,3 +94,99 @@ export function PhotosManager() {
     }
   };
 
+  return (
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+      <form
+        onSubmit={handleCreate}
+        className="flex flex-col gap-4 border border-border bg-surface p-5 xl:col-span-5"
+      >
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <SharedInput
+            label={tAdmin("titleEn")}
+            required
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            translateFrom={{
+              sourceText: titleRu,
+              sourceLang: "ru",
+              targetLang: "en",
+              onTranslated: setTitle,
+            }}
+          />
+          <SharedInput
+            label={tAdmin("titleRu")}
+            value={titleRu}
+            onChange={(e) => setTitleRu(e.target.value)}
+            translateFrom={{
+              sourceText: title,
+              sourceLang: "en",
+              targetLang: "ru",
+              onTranslated: setTitleRu,
+            }}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <SharedSelect
+            label={tAdmin("sport")}
+            value={sport}
+            onChange={setSport}
+            options={SPORT_OPTIONS}
+          />
+          <SharedInput
+            label={tAdmin("venue")}
+            required
+            value={venue}
+            onChange={(e) => setVenue(e.target.value)}
+            className="text-xs"
+          />
+          <SharedInput
+            label={tAdmin("takenAt")}
+            required
+            value={takenAt}
+            onChange={(e) => setTakenAt(e.target.value)}
+            className="text-xs"
+          />
+          <SharedInput
+            label={tAdmin("credit")}
+            required
+            value={credit}
+            onChange={(e) => setCredit(e.target.value)}
+            className="text-xs"
+          />
+        </div>
+
+        <SharedTextarea
+          label={tAdmin("captionEn")}
+          required
+          rows={2}
+          value={caption}
+          onChange={(e) => setCaption(e.target.value)}
+          translateFrom={{
+            sourceText: captionRu,
+            sourceLang: "ru",
+            targetLang: "en",
+            onTranslated: setCaption,
+          }}
+        />
+
+        <SharedTextarea
+          label={tAdmin("captionRu")}
+          rows={2}
+          value={captionRu}
+          onChange={(e) => setCaptionRu(e.target.value)}
+          translateFrom={{
+            sourceText: caption,
+            sourceLang: "en",
+            targetLang: "ru",
+            onTranslated: setCaptionRu,
+          }}
+        />
+
+        <FileDropZone
+          label={tAdmin("dropZone")}
+          accept="image/jpeg,image/png,image/webp,image/gif"
+          selectedName={imageFile?.name}
+          onFilesSelected={(files) => setImageFile(files[0] ?? null)}
+        />
+
