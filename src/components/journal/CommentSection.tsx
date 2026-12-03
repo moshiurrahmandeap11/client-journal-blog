@@ -209,3 +209,112 @@ function CommentNode({
             </p>
           </div>
 
+          <div className="mt-1 flex flex-wrap items-center gap-4 px-2 text-xs text-muted">
+            {user && (
+              <button
+                type="button"
+                onClick={() => onToggleReply(comment.id)}
+                className={`transition-colors hover:text-accent cursor-pointer ${
+                  isReplyingHere ? "text-accent" : ""
+                }`}
+              >
+                {tComments("replyAction")}
+              </button>
+            )}
+
+            {canDelete && (
+              <button
+                type="button"
+                disabled={deletingId === comment.id}
+                onClick={() => void onDelete(comment.id)}
+                className="inline-flex items-center gap-1 text-press transition-opacity hover:opacity-80 disabled:opacity-50 cursor-pointer"
+              >
+                <Trash2 className="h-3 w-3" strokeWidth={1.5} />
+                <span>{tComments("deleteAction")}</span>
+              </button>
+            )}
+          </div>
+
+          {isReplyingHere && user && (
+            <form
+              onSubmit={handleReplyFormSubmit}
+              className="mt-2.5 flex flex-col gap-2"
+            >
+              <p className="text-[11px] text-accent">
+                {tComments("replyingTo", { username: comment.author.username })}
+              </p>
+              <SharedTextarea
+                rows={2}
+                required
+                value={replyText}
+                onChange={(e) => setReplyText(e.target.value)}
+                placeholder={tComments("replyPlaceholder")}
+              />
+              {replyError && (
+                <p className="text-xs text-press">{replyError}</p>
+              )}
+              <div className="flex items-center gap-2">
+                <button
+                  type="submit"
+                  disabled={submittingReply || !replyText.trim()}
+                  className="h-8 rounded-full bg-accent px-4 text-xs text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60 cursor-pointer"
+                >
+                  {submittingReply
+                    ? tComments("posting")
+                    : tComments("replyButton")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onToggleReply(comment.id)}
+                  className="h-8 rounded-full border border-border bg-surface px-3.5 text-xs text-muted transition-colors hover:text-foreground cursor-pointer"
+                >
+                  {tComments("cancelAction")}
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+      </div>
+
+      {hasReplies && (
+        <div
+          className={
+            depth < MAX_VISUAL_DEPTH
+              ? "relative ml-4 flex flex-col gap-2 pt-1 pl-4 sm:ml-4 sm:pl-5"
+              : "relative mt-1 flex flex-col gap-2 pl-3 sm:pl-4"
+          }
+        >
+          {visibleReplies.map((reply, index) => {
+            const isLastRendered =
+              index === visibleReplies.length - 1 && hiddenRepliesCount === 0;
+            return (
+              <div key={reply.id} className="relative">
+                {depth < MAX_VISUAL_DEPTH && (
+                  <>
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -left-4 top-0 h-4 w-4 rounded-bl-xl border-b-[1.5px] border-l-[1.5px] border-border sm:-left-5 sm:w-5"
+                    />
+                    {!isLastRendered && (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -left-4 top-3 bottom-0 w-[1.5px] bg-border sm:-left-5"
+                      />
+                    )}
+                  </>
+                )}
+
+                <CommentNode
+                  comment={reply}
+                  depth={depth + 1}
+                  parentUsername={comment.author.username}
+                  activeReplyId={activeReplyId}
+                  onToggleReply={onToggleReply}
+                  onSubmitReply={onSubmitReply}
+                  onDelete={onDelete}
+                  deletingId={deletingId}
+                />
+              </div>
+            );
+          })}
+
