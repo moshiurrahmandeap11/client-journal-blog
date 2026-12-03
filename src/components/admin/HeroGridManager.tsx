@@ -47,14 +47,16 @@ export function HeroGridManager() {
 
   const handleUpload = useCallback(
     async (slotKey: HeroSlotKey, files: File[]) => {
-      const images = files.filter((f) => f.type.startsWith("image/"));
-      if (images.length === 0) return;
+      const mediaFiles = files.filter(
+        (f) => f.type.startsWith("image/") || f.type.startsWith("video/")
+      );
+      if (mediaFiles.length === 0) return;
 
       setError("");
       setUploadingSlot(slotKey);
       try {
         const formData = new FormData();
-        images.forEach((file) => formData.append("images", file));
+        mediaFiles.forEach((file) => formData.append("media", file));
         const res = await apiUpload<{ images: HeroImageItem[] }>(
           `/hero/${slotKey}`,
           formData,
@@ -117,8 +119,8 @@ export function HeroGridManager() {
 
               <div className="mt-4">
                 <FileDropZone
-                  label={uploadingSlot === key ? tAdmin("uploading") : tAdmin("dropZone")}
-                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  label={uploadingSlot === key ? tAdmin("uploading") : tAdmin("dropHeroMedia")}
+                  accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
                   multiple
                   disabled={uploadingSlot === key}
                   onFilesSelected={(files) => void handleUpload(key, files)}
