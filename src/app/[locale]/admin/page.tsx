@@ -54,3 +54,59 @@ function SlotDropCard({
   const [error, setError] = useState("");
 
   const uploadFiles = async (fileList: FileList | File[]) => {
+    const files = Array.from(fileList).filter((file) =>
+      file.type.startsWith("image/")
+    );
+    if (files.length === 0) return;
+
+    setError("");
+    setUploading(true);
+
+    try {
+      const formData = new FormData();
+      files.forEach((file) => formData.append("images", file));
+
+      const res = await apiUpload<{ images: HeroImageItem[] }>(
+        `/hero/${slotKey}`,
+        formData,
+        "POST"
+      );
+
+      if (res.data?.images) {
+        onUploaded(slotKey, res.data.images);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : tCommon("errorGeneric"));
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragActive(false);
+    if (e.dataTransfer.files?.length) {
+      void uploadFiles(e.dataTransfer.files);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    setError("");
+    setDeletingId(id);
+    try {
+      await apiFetch(`/hero/${id}`, { method: "DELETE" });
+      onDeleted(slotKey, id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : tCommon("errorGeneric"));
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  return (
+    <div className="flex flex-col border border-border bg-surface p-5">
+      <div className="flex items-center justify-between border-b border-border pb-3">
+        <h2 className="font-serif text-lg text-foreground">{title}</h2>
