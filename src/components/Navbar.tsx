@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { BrandMark } from "./BrandMark";
 import { LanguageToggle } from "./LanguageToggle";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -39,9 +40,9 @@ export function Navbar() {
 
   const navItems: Array<{ key: NavKey; label: string; href: string }> = [
     { key: "home", label: t("home"), href: "/" },
-    { key: "articles", label: t("articles"), href: "/#articles" },
-    { key: "photos", label: t("photos"), href: "/#photos" },
-    { key: "videos", label: t("videos"), href: "/#videos" },
+    { key: "articles", label: t("articles"), href: "/articles" },
+    { key: "photos", label: t("photos"), href: "/photos" },
+    { key: "videos", label: t("videos"), href: "/videos" },
   ];
 
   const activeNavKey: NavKey | null = (() => {
@@ -139,7 +140,7 @@ export function Navbar() {
   }
 
   return (
-    <header className="relative z-40 border-b border-border bg-background">
+    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-md">
       <div className="mx-auto w-11/12 md:w-9/12">
         <div className="flex h-16 items-center justify-between gap-4">
           <Link
