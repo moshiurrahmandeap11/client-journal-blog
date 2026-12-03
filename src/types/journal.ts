@@ -119,3 +119,36 @@ export interface SiteSettingsItem {
   websiteUrl: string | null;
 }
 
+export interface NewsletterSubscriberItem {
+  id: string;
+  email: string;
+  locale: string;
+  createdAt: string;
+}
+
+export type CommentTargetType = "ARTICLE" | "PHOTO" | "VIDEO";
+
+export interface CommentAuthor {
+  id: string;
+  name: string;
+  username: string;
+  avatar: string | null;
+  role: "user" | "admin";
+}
+
+export interface CommentItem {
+  id: string;
+  content: string;
+  targetType: CommentTargetType;
+  targetId: string;
+  parentId: string | null;
+  createdAt: string;
+  updatedAt: string;
+  author: CommentAuthor;
+  replies: CommentItem[];
+}
+
+export const LOGO_TYPE_OPTIONS: Array<{ value: LogoType; label: string }> = [
+  { value: "TEXT", label: "Text Logo" },
+  { value: "IMAGE", label: "Image Logo" },
+];
