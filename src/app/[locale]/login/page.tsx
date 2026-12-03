@@ -50,3 +50,29 @@ export default function LoginPage() {
           <h1 className="font-serif text-3xl text-foreground">{t("loginTitle")}</h1>
           <p className="mt-2 font-sans text-sm text-muted">{t("loginSubtitle")}</p>
 
+          <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
+            <label className="flex flex-col gap-1.5">
+              <span className="font-mono text-xs text-muted">{t("identifierLabel")}</span>
+              <input
+                type="text"
+                required
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
+                className="h-10 border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-accent"
+              />
+            </label>
+
+            <label className="flex flex-col gap-1.5">
+              <span className="font-mono text-xs text-muted">{t("passwordLabel")}</span>
+              <input
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="h-10 border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-accent"
+              />
+            </label>
+
+            {error && (
+              <p className="border border-press bg-background px-3 py-2 font-mono text-xs text-press">
+                {error}
