@@ -60,3 +60,34 @@ export default function RegisterPage() {
             </label>
 
             <label className="flex flex-col gap-1.5">
+              <span className="font-mono text-xs text-muted">{t("usernameLabel")}</span>
+              <input
+                type="text"
+                required
+                minLength={3}
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                className="h-10 border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-accent"
+              />
+            </label>
+
+            <label className="flex flex-col gap-1.5">
+              <span className="font-mono text-xs text-muted">{t("emailLabel")}</span>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="h-10 border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-accent"
+              />
+            </label>
+
+            <label className="flex flex-col gap-1.5">
+              <span className="font-mono text-xs text-muted">{t("passwordLabel")}</span>
+              <input
+                type="password"
+                required
+                minLength={6}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="h-10 border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-accent"
