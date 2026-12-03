@@ -190,3 +190,109 @@ export function PhotosManager() {
           onFilesSelected={(files) => setImageFile(files[0] ?? null)}
         />
 
+        {imagePreviewUrl && (
+          <div className="relative aspect-[16/10] w-full overflow-hidden border border-border bg-background">
+            <button
+              type="button"
+              onClick={() =>
+                setPreviewItem({
+                  kind: "image",
+                  src: imagePreviewUrl,
+                  title: imageFile?.name || title || "Photo preview",
+                })
+              }
+              aria-label="Preview photo"
+              className="h-full w-full cursor-pointer"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={imagePreviewUrl}
+                alt={imageFile?.name || "Preview"}
+                className="h-full w-full object-cover"
+              />
+            </button>
+            <button
+              type="button"
+              onClick={() => setImageFile(null)}
+              aria-label={tAdmin("deleteImage")}
+              className="absolute top-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-background/90 text-press cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" strokeWidth={1.5} />
+            </button>
+          </div>
+        )}
+
+        {error && (
+          <p className="border border-press bg-background px-3 py-2 font-mono text-xs text-press">
+            {error}
+          </p>
+        )}
+
+        <button
+          type="submit"
+          disabled={submitting || !imageFile}
+          className="h-10 rounded-full bg-accent px-5 font-mono text-xs text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60 cursor-pointer"
+        >
+          {submitting ? tAdmin("uploading") : tAdmin("uploadPhoto")}
+        </button>
+      </form>
+
+      <div className="border border-border bg-surface p-5 xl:col-span-7">
+        <div className="flex items-center justify-between border-b border-border pb-3">
+          <h2 className="font-serif text-lg text-foreground">{tAdmin("navPhotos")}</h2>
+          <span className="font-mono text-xs text-muted">{photos.length}</span>
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {photos.map((photo) => (
+            <div key={photo.id} className="border border-border bg-background">
+              <div className="relative aspect-[16/10] overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setPreviewItem({
+                      kind: "image",
+                      src: photo.imageUrl,
+                      title: photo.title,
+                      subtitle: `${photo.sport} • ${photo.venue}`,
+                    })
+                  }
+                  aria-label={`Preview ${photo.title}`}
+                  className="h-full w-full cursor-pointer"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={photo.imageUrl}
+                    alt={photo.title}
+                    className="h-full w-full object-cover"
+                  />
+                </button>
+                <button
+                  type="button"
+                  aria-label={tAdmin("deleteImage")}
+                  onClick={() => void handleDelete(photo.id)}
+                  className="absolute top-2 right-2 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-background/90 text-press cursor-pointer"
+                >
+                  <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+                </button>
+              </div>
+              <div className="p-3">
+                <p className="font-mono text-[10px] text-accent">
+                  {photo.sport} • {photo.venue}
+                </p>
+                <p className="mt-1 truncate font-serif text-sm text-foreground">
+                  {photo.title}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <MediaPreviewModal
+        item={previewItem}
+        onClose={() => setPreviewItem(null)}
+      />
+    </div>
+  );
+}
