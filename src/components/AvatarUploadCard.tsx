@@ -27,3 +27,32 @@ export function AvatarUploadCard() {
       const formData = new FormData();
       formData.append("avatar", file);
       const res = await apiUpload<{ user: AuthUser }>("/auth/avatar", formData, "PATCH");
+      if (res.data?.user) {
+        setUser(res.data.user);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : tCommon("errorGeneric"));
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    }
+  };
+
+  const handleRemove = async () => {
+    setError("");
+    setUploading(true);
+    try {
+      const res = await apiFetch<{ user: AuthUser }>("/auth/avatar", { method: "DELETE" });
+      if (res.data?.user) {
+        setUser(res.data.user);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : tCommon("errorGeneric"));
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  return (
