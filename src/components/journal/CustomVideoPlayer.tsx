@@ -326,3 +326,114 @@ export function CustomVideoPlayer({
     const nextRate = SPEED_OPTIONS[(currentIdx + 1) % SPEED_OPTIONS.length];
     setPlaybackRate(nextRate);
 
+    if (isYouTube) {
+      ytPlayerRef.current?.setPlaybackRate(nextRate);
+    } else if (htmlVideoRef.current) {
+      htmlVideoRef.current.playbackRate = nextRate;
+    }
+  };
+
+  const toggleFullscreen = async () => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    if (document.fullscreenElement === stage) {
+      await document.exitFullscreen().catch(() => undefined);
+    } else {
+      await stage.requestFullscreen().catch(() => undefined);
+    }
+  };
+
+  const handleScrub = (clientX: number) => {
+    const bar = scrubberRef.current;
+    if (!bar || duration <= 0) return;
+    const rect = bar.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+    seekTo(ratio * duration);
+  };
+
+  const progressPct =
+    duration > 0 ? Math.min(100, Math.max(0, (currentTime / duration) * 100)) : 0;
+
+  const showPosterCover =
+    !hasStarted || hasEnded || (isYouTube && !ytReady);
+
+  return (
+    <div
+      ref={stageRef}
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === " " || e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          togglePlay();
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          skipBy(-5);
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          skipBy(5);
+        } else if (e.key.toLowerCase() === "m") {
+          e.preventDefault();
+          toggleMute();
+        } else if (e.key.toLowerCase() === "f") {
+          e.preventDefault();
+          void toggleFullscreen();
+        }
+      }}
+      className="group relative aspect-video w-full overflow-hidden border border-border bg-[#0B0B0B] outline-none select-none"
+    >
+      {isYouTube ? (
+        <div
+          ref={ytMountRef}
+          className="pointer-events-none absolute -top-[10%] -bottom-[10%] right-0 left-0 h-[120%] w-full [&_iframe]:h-full [&_iframe]:w-full"
+        />
+      ) : (
+        <video
+          ref={htmlVideoRef}
+          src={video.videoUrl}
+          poster={video.thumbnailUrl ?? undefined}
+          autoPlay={autoPlay}
+          playsInline
+          onLoadedMetadata={(e) => {
+            const dur = e.currentTarget.duration;
+            if (Number.isFinite(dur) && dur > 0) setDuration(dur);
+          }}
+          onPlay={() => {
+            setHasStarted(true);
+            setHasEnded(false);
+            setIsPlaying(true);
+          }}
+          onPause={() => setIsPlaying(false)}
+          onEnded={() => {
+            setIsPlaying(false);
+            setHasEnded(true);
+          }}
+          onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+          className="h-full w-full object-contain"
+        />
+      )}
+
+      {showPosterCover && video.thumbnailUrl && (
+        /* eslint-disable-next-line @next/next/no-img-element */
+        <img
+          src={video.thumbnailUrl}
+          alt={video.title}
+          className="pointer-events-none absolute inset-0 z-10 h-full w-full object-cover"
+        />
+      )}
+
+      <div
+        onClick={togglePlay}
+        onDoubleClick={() => void toggleFullscreen()}
+        className="absolute inset-0 z-20 flex items-center justify-center cursor-pointer"
+      >
+        {(!isPlaying || showPosterCover) && (
+          <span className="inline-flex h-14 w-14 items-center justify-center rounded-full border border-[#F6F3EC]/25 bg-accent text-accent-foreground shadow-md transition-transform duration-150 hover:scale-105">
+            {isPlaying ? (
+              <Pause className="h-5 w-5" strokeWidth={1.6} />
+            ) : (
+              <Play className="ml-0.5 h-5 w-5" strokeWidth={1.6} />
+            )}
+          </span>
+        )}
+      </div>
+
