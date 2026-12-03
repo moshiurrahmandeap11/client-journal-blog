@@ -158,3 +158,43 @@ export function Navbar() {
                 <Link
                   key={item.key}
                   ref={(el) => {
+                    itemRefs.current[item.key] = el;
+                  }}
+                  href={item.href}
+                  onClick={() => setSelectedNav(item.key)}
+                  className={`relative z-10 rounded-full px-4 py-1.5 text-[13px] transition-colors duration-300 ${
+                    isActive
+                      ? "text-foreground"
+                      : "text-muted hover:text-foreground"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="hidden items-center gap-2.5 lg:flex">
+            <LanguageToggle />
+            <ThemeToggle />
+
+            {!isLoading && user ? (
+              <div ref={profileMenuRef} className="relative border-l border-border pl-2.5">
+                <button
+                  type="button"
+                  onClick={() => setProfileOpen((prev) => !prev)}
+                  aria-expanded={profileOpen}
+                  aria-label={user.name}
+                  className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full transition-opacity hover:opacity-80 cursor-pointer"
+                >
+                  {user.avatar ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={user.avatar}
+                      alt={user.name}
+                      className="h-full w-full rounded-full object-cover"
+                    />
+                  ) : (
+                    <User className="h-5 w-5 text-foreground" strokeWidth={1.5} />
+                  )}
+                </button>
