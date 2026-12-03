@@ -42,3 +42,38 @@ export interface ArticleItem {
   author: ArticleAuthor;
 }
 
+export interface PhotoEssayItem {
+  id: string;
+  title: string;
+  titleRu: string | null;
+  caption: string;
+  captionRu: string | null;
+  imageUrl: string;
+  sport: SportType;
+  venue: string;
+  takenAt: string;
+  credit: string;
+}
+
+export type VideoSourceType = "UPLOAD" | "YOUTUBE";
+
+export interface VideoDispatchItem {
+  id: string;
+  title: string;
+  titleRu: string | null;
+  summary: string;
+  summaryRu: string | null;
+  sourceType: VideoSourceType;
+  videoUrl: string;
+  youtubeId: string | null;
+  thumbnailUrl: string | null;
+  sport: SportType;
+  duration: string;
+  venue: string;
+}
+
+export const VIDEO_SOURCE_OPTIONS: Array<{ value: VideoSourceType; label: string }> = [
+  { value: "UPLOAD", label: "Upload Video (<= 100 MB)" },
+  { value: "YOUTUBE", label: "YouTube Link (Podcast)" },
+];
+
