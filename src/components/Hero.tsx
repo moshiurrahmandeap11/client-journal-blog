@@ -17,6 +17,39 @@ interface HeroSlotItem {
   alt: string;
 }
 
+function HeroSlideVideo({
+  src,
+  isActive,
+}: {
+  src: string;
+  isActive: boolean;
+}) {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    if (isActive) {
+      void el.play().catch(() => undefined);
+    } else {
+      el.pause();
+    }
+  }, [isActive]);
+
+  return (
+    <video
+      ref={videoRef}
+      src={src}
+      autoPlay={isActive}
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      className="pointer-events-none block h-full w-full object-cover"
+    />
+  );
+}
+
 interface HeroSlotsResponse {
   slots: {
     left: HeroSlotItem[];
