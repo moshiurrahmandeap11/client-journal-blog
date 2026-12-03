@@ -47,6 +47,7 @@ export function MediaPreviewModal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/80 p-4 backdrop-blur-sm"
     >
       <div
+        data-lenis-prevent
         onClick={(e) => e.stopPropagation()}
         className="max-h-[90vh] w-full max-w-4xl overflow-y-auto border border-border bg-background p-4 sm:p-6"
       >
