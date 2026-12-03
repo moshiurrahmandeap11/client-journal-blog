@@ -79,3 +79,29 @@
     "editorialQueue": "Модули публикаций",
     "articlesModule": "Отчёты и колонки",
     "photosModule": "Фоторепортажи",
+    "videosModule": "Видеорепортажи",
+    "modulePending": "Готов к подключению",
+    "accessDenied": "Требуются права администратора.",
+    "uploadPhoto": "Загрузить фото",
+    "changePhoto": "Изменить фото",
+    "uploadingPhoto": "Загрузка...",
+    "removePhoto": "Удалить"
+  },
+  "admin": {
+    "navHeroGrid": "Сетка Hero",
+    "navProfile": "Профиль",
+    "viewSite": "На сайт",
+    "slotLeft": "Левая панель",
+    "slotTopRight": "Верх справа",
+    "slotBottomLeft": "Низ слева",
+    "slotBottomRight": "Низ справа",
+    "dropZone": "Перетащите фото или выберите",
+    "uploading": "Загрузка...",
+    "deleteImage": "Удалить",
+    "defaultActive": "По умолчанию"
+  },
+  "common": {
+    "loading": "Загрузка...",
+    "errorGeneric": "Ошибка запроса."
+  }
+}
