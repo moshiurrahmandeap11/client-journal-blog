@@ -226,3 +226,80 @@ export function Footer() {
               {newsletterSubtitle}
             </p>
 
+            <form
+              onSubmit={handleSubscribe}
+              className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center"
+            >
+              <SharedInput
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder={tFooter("emailPlaceholder")}
+                containerClassName="flex-1"
+              />
+              <button
+                type="submit"
+                disabled={submitting}
+                className="h-10 shrink-0 rounded-full bg-accent px-5 font-mono text-xs text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60 cursor-pointer"
+              >
+                {submitting ? tFooter("subscribingBtn") : tFooter("subscribeBtn")}
+              </button>
+            </form>
+
+            {feedback && (
+              <p
+                className={`mt-2 font-mono text-xs ${
+                  feedback.type === "err" ? "text-press" : "text-[#86EFAC]"
+                }`}
+              >
+                {feedback.text}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-col items-start justify-between gap-4 border-t border-[#2C2A26] py-6 sm:flex-row sm:items-center">
+          <p className="text-xs text-[#A6A196]">
+            {copyrightText.startsWith("©")
+              ? copyrightText
+              : `© ${copyrightText}`}
+          </p>
+
+          {socials.length > 0 && (
+            <div className="flex flex-wrap items-center gap-4 text-[#A6A196]">
+              {socials.map((item) => (
+                <a
+                  key={item.key}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={item.label}
+                  title={item.label}
+                  className="transition-colors hover:text-[#F6F3EC]"
+                >
+                  {item.icon}
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="w-full overflow-hidden px-3 pt-2 sm:px-6 sm:pt-4">
+        <div
+          aria-hidden="true"
+          style={{
+            maskImage:
+              "linear-gradient(to bottom, rgba(0, 0, 0, 0.92) 12%, rgba(0, 0, 0, 0.06) 96%)",
+            WebkitMaskImage:
+              "linear-gradient(to bottom, rgba(0, 0, 0, 0.92) 12%, rgba(0, 0, 0, 0.06) 96%)",
+          }}
+          className="-mb-[0.14em] w-full select-none text-center font-sans text-[clamp(2.8rem,15.5vw,13.5rem)] leading-[0.82] tracking-[-0.03em] text-[#E5E2DA] whitespace-nowrap"
+        >
+          {settings.footerWordmark || settings.logoText}
+        </div>
+      </div>
+    </footer>
+  );
+}
