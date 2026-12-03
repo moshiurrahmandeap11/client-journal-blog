@@ -110,3 +110,59 @@ function SlotDropCard({
     <div className="flex flex-col border border-border bg-surface p-5">
       <div className="flex items-center justify-between border-b border-border pb-3">
         <h2 className="font-serif text-lg text-foreground">{title}</h2>
+        <span className="font-mono text-xs text-muted">
+          {items.length}
+        </span>
+      </div>
+
+      <input
+        ref={fileInputRef}
+        type="file"
+        multiple
+        accept="image/jpeg,image/png,image/webp,image/gif"
+        onChange={(e) => {
+          if (e.target.files?.length) {
+            void uploadFiles(e.target.files);
+          }
+        }}
+        className="hidden"
+      />
+
+      <div
+        role="button"
+        tabIndex={0}
+        onClick={() => fileInputRef.current?.click()}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            fileInputRef.current?.click();
+          }
+        }}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setIsDragActive(true);
+        }}
+        onDragLeave={() => setIsDragActive(false)}
+        onDrop={handleDrop}
+        className={`mt-4 flex min-h-24 flex-col items-center justify-center gap-2 border border-dashed p-4 text-center transition-colors cursor-pointer ${
+          isDragActive
+            ? "border-accent bg-background"
+            : "border-border bg-background/60 hover:border-foreground"
+        }`}
+      >
+        <Upload className="h-4 w-4 text-muted" strokeWidth={1.5} />
+        <span className="font-mono text-xs text-muted">
+          {uploading ? tAdmin("uploading") : tAdmin("dropZone")}
+        </span>
+      </div>
+
+      {error && (
+        <p className="mt-3 border border-press bg-background px-3 py-1.5 font-mono text-xs text-press">
+          {error}
+        </p>
+      )}
+
+      {items.length > 0 && (
+        <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4">
+          {items.map((item) => (
+            <div
