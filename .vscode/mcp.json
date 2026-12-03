@@ -1,0 +1,13 @@
+{
+  "servers": {
+    "whybase": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "whybase",
+        "serve"
+      ]
+    }
+  }
+}

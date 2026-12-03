@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "whybase": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "whybase",
+        "serve"
+      ]
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "generatedAt": "2026-12-03T18:26:45.391Z",
+  "reposScanned": 1,
+  "totalFilesIndexed": 56,
+  "totalCommitsScanned": 260,
+  "decisionCount": 0,
+  "topHotspots": [
+    {
+      "path": "src/app/[locale]/layout.tsx",
+      "fragileScore": 17.3,
+      "bugFixes": 3,
+      "reverts": 0,
+      "commits": 12
+    },
+    {
+      "path": "src/components/Navbar.tsx",
+      "fragileScore": 13.8,
+      "bugFixes": 1,
+      "reverts": 0,
+      "commits": 21
+    },
+    {
+      "path": "src/app/[locale]/admin/page.tsx",
+      "fragileScore": 10.8,
+      "bugFixes": 1,
+      "reverts": 0,
+      "commits": 14
+    },
+    {
+      "path": "src/components/journal/EditorialFeed.tsx",
+      "fragileScore": 8.8,
+      "bugFixes": 1,
+      "reverts": 0,
+      "commits": 10
+    },
+    {
+      "path": "src/app/[locale]/dashboard/page.tsx",
+      "fragileScore": 7.8,
+      "bugFixes": 1,
+      "reverts": 0,
+      "commits": 8
+    },
+    {
+      "path": "src/components/SmoothScroll.tsx",
+      "fragileScore": 6.3,
+      "bugFixes": 1,
+      "reverts": 0,
+      "commits": 5
+    },
+    {
+      "path": "src/components/journal/MediaModals.tsx",
+      "fragileScore": 6.3,
+      "bugFixes": 1,
+      "reverts": 0,
+      "commits": 5
+    },
+    {
+      "path": "src/components/AvatarUploadCard.tsx",
+      "fragileScore": 5.8,
+      "bugFixes": 1,
+      "reverts": 0,
+      "commits": 4
+    },
+    {
+      "path": "src/components/Hero.tsx",
+      "fragileScore": 5.5,
+      "bugFixes": 0,
+      "reverts": 0,
+      "commits": 11
+    },
+    {
+      "path": "src/components/shared/MediaPreviewModal.tsx",
+      "fragileScore": 5.3,
+      "bugFixes": 1,
+      "reverts": 0,
+      "commits": 3
+    }
+  ]
+}

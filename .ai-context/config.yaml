@@ -1,0 +1,11 @@
+version: "1.0"
+ignore:
+  - node_modules
+  - dist
+  - .git
+  - .ai-context
+maxGitCommits: 400
+ollama:
+  enabled: false
+  baseUrl: http://127.0.0.1:11434
+  model: qwen2.5-coder:7b

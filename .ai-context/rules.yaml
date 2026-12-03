@@ -1,0 +1,13 @@
+rules:
+  - id: preserve-defensive-guards
+    severity: must
+    paths:
+      - "**"
+    rule: Before removing null checks, retries, locks, or delays, verify why they
+      exist with WhyBase.
+  - id: check-blast-radius
+    severity: warn
+    paths:
+      - src/**
+    rule: Check blast radius before changing exported function signatures or shared
+      types.
