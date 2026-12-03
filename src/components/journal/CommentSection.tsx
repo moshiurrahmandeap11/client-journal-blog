@@ -426,3 +426,113 @@ export function CommentSection({
     }
   };
 
+  const handleSubmitReply = async (parentId: string, text: string) => {
+    const res = await apiFetch<{ comment: CommentItem }>("/comments", {
+      method: "POST",
+      body: JSON.stringify({
+        targetType,
+        targetId,
+        parentId,
+        content: text,
+      }),
+    });
+    if (res.data?.comment) {
+      setComments((prev) =>
+        appendReplyToTree(prev, parentId, res.data!.comment)
+      );
+    }
+  };
+
+  const handleDelete = async (commentId: string) => {
+    setDeletingId(commentId);
+    setError("");
+    try {
+      const res = await apiFetch<{ deletedIds: string[] }>(
+        `/comments/${commentId}`,
+        { method: "DELETE" }
+      );
+      const deleted = new Set(res.data?.deletedIds ?? [commentId]);
+      setComments((prev) => removeSubtreeFromTree(prev, deleted));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : tCommon("errorGeneric"));
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const handleToggleReply = (commentId: string) => {
+    setActiveReplyId((prev) => (prev === commentId ? null : commentId));
+  };
+
+  return (
+    <div className="mt-8 border-t border-border pt-6">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <MessageSquare className="h-4 w-4 text-accent" strokeWidth={1.6} />
+          <h3 className="text-lg text-foreground">
+            {tComments("heading")} ({totalCount})
+          </h3>
+        </div>
+      </div>
+
+      <div className="mt-4">
+        {!authLoading && user ? (
+          <form onSubmit={handlePostComment} className="flex flex-col gap-3">
+            <SharedTextarea
+              rows={2}
+              required
+              value={newComment}
+              onChange={(e) => setNewComment(e.target.value)}
+              placeholder={tComments("writePlaceholder")}
+            />
+            {error && (
+              <p className="border border-press bg-surface px-3 py-2 text-xs text-press">
+                {error}
+              </p>
+            )}
+            <div className="flex justify-end">
+              <button
+                type="submit"
+                disabled={submitting || !newComment.trim()}
+                className="h-9 rounded-full bg-accent px-5 text-xs text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60 cursor-pointer"
+              >
+                {submitting ? tComments("posting") : tComments("postButton")}
+              </button>
+            </div>
+          </form>
+        ) : !authLoading ? (
+          <div className="flex flex-col items-start justify-between gap-3 border border-border bg-surface p-4 sm:flex-row sm:items-center">
+            <p className="text-xs text-muted">{tComments("signInPrompt")}</p>
+            <Link
+              href="/login"
+              className="inline-flex h-8 shrink-0 items-center rounded-full bg-accent px-4 text-xs text-accent-foreground transition-opacity hover:opacity-90"
+            >
+              {tComments("signInButton")}
+            </Link>
+          </div>
+        ) : null}
+      </div>
+
+      <div className="mt-6 flex flex-col gap-4">
+        {loading ? (
+          <p className="text-xs text-muted">{tCommon("loading")}</p>
+        ) : comments.length === 0 ? (
+          <p className="text-xs text-muted">{tComments("empty")}</p>
+        ) : (
+          comments.map((comment) => (
+            <CommentNode
+              key={comment.id}
+              comment={comment}
+              depth={0}
+              activeReplyId={activeReplyId}
+              onToggleReply={handleToggleReply}
+              onSubmitReply={handleSubmitReply}
+              onDelete={handleDelete}
+              deletingId={deletingId}
+            />
+          ))
+        )}
+      </div>
+    </div>
+  );
+}
