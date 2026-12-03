@@ -166,3 +166,59 @@ function SlotDropCard({
         <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4">
           {items.map((item) => (
             <div
+              key={item.id}
+              className="group relative aspect-video overflow-hidden border border-border bg-background"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={item.imageUrl}
+                alt={item.alt || title}
+                className="h-full w-full object-cover"
+              />
+              <button
+                type="button"
+                disabled={deletingId === item.id}
+                aria-label={tAdmin("deleteImage")}
+                onClick={() => handleDelete(item.id)}
+                className="absolute top-1 right-1 flex h-6 w-6 items-center justify-center rounded-full bg-background/90 text-press transition-opacity hover:opacity-100 disabled:opacity-50 cursor-pointer"
+              >
+                <Trash2 className="h-3 w-3" strokeWidth={1.5} />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function AdminDashboardPage() {
+  const tNav = useTranslations("nav");
+  const tDash = useTranslations("dashboard");
+  const tAdmin = useTranslations("admin");
+  const tCommon = useTranslations("common");
+  const { user, isLoading, logout } = useAuth();
+  const router = useRouter();
+
+  const [activeTab, setActiveTab] = useState<AdminTab>("hero");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [slots, setSlots] = useState<HeroSlotsState>(EMPTY_SLOTS);
+
+  useEffect(() => {
+    if (!isLoading && !user) {
+      router.replace("/login");
+    }
+  }, [isLoading, user, router]);
+
+  useEffect(() => {
+    if (!user || user.role !== "admin") return;
+
+    apiFetch<{ slots: HeroSlotsState }>("/hero", { method: "GET" })
+      .then((res) => {
+        if (res.data?.slots) {
+          setSlots(res.data.slots);
+        }
+      })
+      .catch(() => undefined);
+  }, [user]);
+
