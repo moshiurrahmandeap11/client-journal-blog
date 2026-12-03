@@ -34,3 +34,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const refreshUser = useCallback(async () => {
     try {
+      const res = await apiFetch<{ user: AuthUser }>("/auth/me", { method: "GET" });
+      setUser(res.data?.user ?? null);
+    } catch {
+      setUser(null);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    apiFetch<{ user: AuthUser }>("/auth/me", { method: "GET" })
+      .then((res) => {
+        if (active) setUser(res.data?.user ?? null);
+      })
+      .catch(() => {
+        if (active) setUser(null);
