@@ -78,7 +78,7 @@ export async function apiFetch<T>(
 export async function apiUpload<T>(
   endpoint: string,
   formData: FormData,
-  method: "POST" | "PATCH" = "PATCH",
+  method: "POST" | "PATCH" | "PUT" = "PATCH",
   retryOnUnauthorized = true
 ): Promise<ApiResponse<T>> {
   return requestWithAuthRetry<T>(
