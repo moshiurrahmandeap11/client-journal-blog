@@ -248,3 +248,111 @@ export function EditorialFeed() {
             </div>
           )}
 
+          {visiblePhotos.length > 0 && (
+            <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {visiblePhotos.map((photo) => (
+                <button
+                  key={photo.id}
+                  type="button"
+                  onClick={() => setLightboxPhoto(photo)}
+                  className="group flex flex-col border border-border bg-background text-left transition-opacity hover:opacity-90 cursor-pointer"
+                >
+                  <div className="w-full overflow-hidden border-b border-border">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={photo.imageUrl}
+                      alt={getText(photo.title, photo.titleRu)}
+                      className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                  </div>
+                  <div className="flex w-full flex-col p-4">
+                    <span className="font-mono text-[10px] text-accent">
+                      {t(`sports.${photo.sport}`)} • {photo.venue}
+                    </span>
+                    <span className="mt-1.5 font-serif text-lg text-foreground">
+                      {getText(photo.title, photo.titleRu)}
+                    </span>
+                    <span className="mt-2 font-mono text-[10px] text-muted">
+                      {photo.takenAt} • {photo.credit}
+                    </span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {visibleVideos.length > 0 && (
+            <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
+              {visibleVideos.map((video) => (
+                <VideoPreviewCard
+                  key={video.id}
+                  video={video}
+                  cardBgClass="bg-background"
+                  onSelect={setActiveVideo}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {bio && (
+        <section className="bg-background py-12 sm:py-16">
+          <div className="mx-auto w-11/12 md:w-9/12">
+            <div className="grid grid-cols-1 gap-8 border border-border bg-surface p-6 sm:p-8 lg:grid-cols-12">
+              <div className="lg:col-span-7">
+                <h2 className="font-serif text-2xl text-foreground sm:text-3xl">
+                  {getText(bio.name, bio.nameRu)}
+                </h2>
+                <p className="mt-1 font-mono text-xs text-muted">
+                  {getText(bio.roleTitle, bio.roleTitleRu)}
+                </p>
+                <p className="mt-4 max-w-2xl text-sm leading-relaxed text-foreground">
+                  {getText(bio.bio, bio.bioRu)}
+                </p>
+              </div>
+
+              <div className="flex flex-col justify-between gap-5 border-t border-border pt-5 lg:col-span-5 lg:border-t-0 lg:border-l lg:pl-8 lg:pt-0">
+                <div>
+                  <p className="font-mono text-[10px] text-muted">{t("beatsLabel")}</p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {bio.beats.map((beat) => (
+                      <span
+                        key={beat}
+                        className="rounded-full border border-border bg-background px-3 py-1 font-mono text-[11px] text-foreground"
+                      >
+                        {beat}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <p className="font-mono text-[10px] text-muted">{t("credentialsLabel")}</p>
+                  <ul className="mt-2 flex flex-col gap-1 font-mono text-xs text-foreground">
+                    {bio.credentials.map((cred) => (
+                      <li key={cred}>{cred}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div>
+                  <p className="font-mono text-[10px] text-muted">{t("contactLabel")}</p>
+                  <a
+                    href={`mailto:${bio.email}`}
+                    className="mt-1 inline-block font-mono text-xs text-accent underline underline-offset-4"
+                  >
+                    {bio.email}
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <PhotoLightboxModal photo={lightboxPhoto} onClose={() => setLightboxPhoto(null)} />
+      <VideoPlayerModal video={activeVideo} onClose={() => setActiveVideo(null)} />
+    </>
+  );
+}
