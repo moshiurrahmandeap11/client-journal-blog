@@ -31,3 +31,36 @@ export default function UserDashboardPage() {
     if (!isLoading && !user) {
       router.replace("/login");
     }
+  }, [isLoading, user, router]);
+
+  useEffect(() => {
+    if (!user) return;
+    apiFetch<{ sessions: SessionItem[] }>("/auth/sessions", { method: "GET" })
+      .then((res) => setSessions(res.data?.sessions ?? []))
+      .catch(() => setSessions([]));
+  }, [user]);
+
+  const handlePasswordChange = async (e: FormEvent) => {
+    e.preventDefault();
+    setFeedback(null);
+    setUpdating(true);
+
+    try {
+      await apiFetch("/auth/change-password", {
+        method: "POST",
+        body: JSON.stringify({ currentPassword, newPassword }),
+      });
+      setCurrentPassword("");
+      setNewPassword("");
+      setFeedback({ type: "ok", text: t("passwordUpdated") });
+      setUser(null);
+      router.replace("/login");
+    } catch (err) {
+      setFeedback({
+        type: "err",
+        text: err instanceof Error ? err.message : tCommon("errorGeneric"),
+      });
+    } finally {
+      setUpdating(false);
+    }
+  };
