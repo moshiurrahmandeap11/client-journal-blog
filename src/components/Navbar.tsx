@@ -110,6 +110,23 @@ export function Navbar() {
     };
   }, [profileOpen]);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileOpen(false);
+    };
+
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [mobileOpen]);
+
   const handleLogout = async () => {
     await logout();
     setProfileOpen(false);
@@ -275,10 +292,52 @@ export function Navbar() {
           </button>
         </div>
 
-        {mobileOpen && (
-          <div className="border-t border-border py-4 lg:hidden">
-            <div className="flex flex-col gap-2 text-sm">
-              {navItems.map((item) => {
+      </div>
+
+      <div
+        aria-hidden={!mobileOpen}
+        className={`fixed inset-0 z-50 lg:hidden ${
+          mobileOpen ? "pointer-events-auto" : "pointer-events-none"
+        }`}
+      >
+        <div
+          onClick={() => setMobileOpen(false)}
+          className={`absolute inset-0 bg-foreground/25 backdrop-blur-sm transition-opacity duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            mobileOpen ? "opacity-100" : "opacity-0"
+          }`}
+        />
+
+        <aside
+          className={`relative flex h-full w-[90%] flex-col justify-between border-r border-foreground/15 bg-background/92 p-5 backdrop-blur-xl shadow-[8px_0_32px_rgba(17,17,17,0.12)] transition-[transform,border-radius] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] dark:bg-background/88 ${
+            mobileOpen
+              ? "translate-x-0 rounded-r-2xl"
+              : "-translate-x-full rounded-r-[40px]"
+          }`}
+        >
+          <div>
+            <div className="flex h-12 items-center justify-between border-b border-border pb-4">
+              <Link
+                href="/"
+                onClick={() => {
+                  setSelectedNav("home");
+                  setMobileOpen(false);
+                }}
+                className="font-masthead text-[22px] tracking-[0.1em] uppercase text-foreground"
+              >
+                {t("brand")}
+              </Link>
+              <button
+                type="button"
+                onClick={() => setMobileOpen(false)}
+                aria-label="Close menu"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-foreground transition-opacity hover:opacity-80 cursor-pointer"
+              >
+                <X className="h-4 w-4" strokeWidth={1.5} />
+              </button>
+            </div>
+
+            <nav aria-label="Mobile" className="mt-6 flex flex-col gap-1.5 text-sm">
+              {navItems.map((item, idx) => {
                 const isActive = activeNavKey === item.key;
                 return (
                   <Link
@@ -288,24 +347,66 @@ export function Navbar() {
                       setSelectedNav(item.key);
                       setMobileOpen(false);
                     }}
-                    className={`rounded-full px-3.5 py-2 transition-colors ${
+                    style={{
+                      transitionDelay: mobileOpen ? `${70 + idx * 45}ms` : "0ms",
+                    }}
+                    className={`rounded-full px-4 py-2.5 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                      mobileOpen
+                        ? "translate-x-0 opacity-100"
+                        : "-translate-x-4 opacity-0"
+                    } ${
                       isActive
-                        ? "border border-foreground/15 bg-surface/80 backdrop-blur-md text-foreground"
-                        : "text-muted"
+                        ? "border border-foreground/15 bg-surface/85 backdrop-blur-md text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]"
+                        : "text-muted hover:text-foreground"
                     }`}
                   >
                     {item.label}
                   </Link>
                 );
               })}
+            </nav>
 
-              <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
-                <LanguageToggle />
-                <ThemeToggle />
-              </div>
+            <div
+              style={{ transitionDelay: mobileOpen ? "250ms" : "0ms" }}
+              className={`mt-6 flex flex-wrap items-center gap-2.5 border-t border-border pt-5 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                mobileOpen ? "translate-x-0 opacity-100" : "-translate-x-4 opacity-0"
+              }`}
+            >
+              <LanguageToggle />
+              <ThemeToggle />
+            </div>
+          </div>
 
-              {!isLoading && user ? (
-                <div className="flex flex-wrap items-center gap-2 pt-1">
+          <div
+            style={{ transitionDelay: mobileOpen ? "300ms" : "0ms" }}
+            className={`border-t border-border pt-4 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              mobileOpen ? "translate-x-0 opacity-100" : "-translate-x-4 opacity-0"
+            }`}
+          >
+            {!isLoading && user ? (
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center gap-3 px-1">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface">
+                    {user.avatar ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={user.avatar}
+                        alt={user.name}
+                        className="h-full w-full rounded-full object-cover"
+                      />
+                    ) : (
+                      <User className="h-4 w-4 text-foreground" strokeWidth={1.5} />
+                    )}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm text-foreground">{user.name}</p>
+                    <p className="truncate font-mono text-[11px] text-muted">
+                      @{user.username}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
                   <Link
                     href="/dashboard"
                     onClick={() => setMobileOpen(false)}
@@ -330,27 +431,27 @@ export function Navbar() {
                     {t("logout")}
                   </button>
                 </div>
-              ) : !isLoading ? (
-                <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <Link
-                    href="/login"
-                    onClick={() => setMobileOpen(false)}
-                    className="inline-flex h-8 items-center rounded-full border border-border bg-surface px-3.5 font-mono text-xs text-foreground"
-                  >
-                    {t("login")}
-                  </Link>
-                  <Link
-                    href="/register"
-                    onClick={() => setMobileOpen(false)}
-                    className="inline-flex h-8 items-center rounded-full bg-accent px-3.5 font-mono text-xs text-accent-foreground"
-                  >
-                    {t("register")}
-                  </Link>
-                </div>
-              ) : null}
-            </div>
+              </div>
+            ) : !isLoading ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  href="/login"
+                  onClick={() => setMobileOpen(false)}
+                  className="inline-flex h-9 items-center rounded-full border border-border bg-surface px-4 font-mono text-xs text-foreground"
+                >
+                  {t("login")}
+                </Link>
+                <Link
+                  href="/register"
+                  onClick={() => setMobileOpen(false)}
+                  className="inline-flex h-9 items-center rounded-full bg-accent px-4 font-mono text-xs text-accent-foreground"
+                >
+                  {t("register")}
+                </Link>
+              </div>
+            ) : null}
           </div>
-        )}
+        </aside>
       </div>
     </header>
   );

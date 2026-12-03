@@ -347,17 +347,28 @@ export default function AdminDashboardPage() {
         {sidebarNav}
       </aside>
 
-      {sidebarOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
-          <aside className="h-full w-64 border-r border-border bg-surface">
-            {sidebarNav}
-          </aside>
-          <div
-            className="flex-1 bg-foreground/20"
-            onClick={() => setSidebarOpen(false)}
-          />
-        </div>
-      )}
+      <div
+        aria-hidden={!sidebarOpen}
+        className={`fixed inset-0 z-50 flex lg:hidden ${
+          sidebarOpen ? "pointer-events-auto" : "pointer-events-none"
+        }`}
+      >
+        <div
+          onClick={() => setSidebarOpen(false)}
+          className={`absolute inset-0 bg-foreground/25 backdrop-blur-sm transition-opacity duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            sidebarOpen ? "opacity-100" : "opacity-0"
+          }`}
+        />
+        <aside
+          className={`relative h-full w-[90%] border-r border-foreground/15 bg-surface/92 backdrop-blur-xl transition-[transform,border-radius] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            sidebarOpen
+              ? "translate-x-0 rounded-r-2xl"
+              : "-translate-x-full rounded-r-[40px]"
+          }`}
+        >
+          {sidebarNav}
+        </aside>
+      </div>
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-16 items-center justify-between border-b border-border bg-background px-4 sm:px-6">
