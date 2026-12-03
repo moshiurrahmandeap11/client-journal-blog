@@ -1,10 +1,12 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { Play, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { MediaPreviewModal, PreviewMediaItem } from "@/components/shared";
 import { apiFetch, apiUpload } from "@/lib/api";
+import { queryKeys } from "@/lib/queries";
 import { FileDropZone } from "./FileDropZone";
 
 type HeroSlotKey = "left" | "topRight" | "bottomLeft" | "bottomRight";
@@ -29,6 +31,7 @@ const EMPTY_SLOTS: HeroSlotsState = {
 };
 
 export function HeroGridManager() {
+  const queryClient = useQueryClient();
   const tAdmin = useTranslations("admin");
   const tCommon = useTranslations("common");
   const [slots, setSlots] = useState<HeroSlotsState>(EMPTY_SLOTS);
@@ -67,6 +70,7 @@ export function HeroGridManager() {
             ...prev,
             [slotKey]: [...prev[slotKey], ...res.data!.images],
           }));
+          void queryClient.invalidateQueries({ queryKey: queryKeys.hero });
         }
       } catch (err) {
         setError(err instanceof Error ? err.message : tCommon("errorGeneric"));
@@ -74,7 +78,7 @@ export function HeroGridManager() {
         setUploadingSlot(null);
       }
     },
-    [tCommon]
+    [queryClient, tCommon]
   );
 
   const handleDelete = async (slotKey: HeroSlotKey, id: string) => {
@@ -86,6 +90,7 @@ export function HeroGridManager() {
         ...prev,
         [slotKey]: prev[slotKey].filter((item) => item.id !== id),
       }));
+      void queryClient.invalidateQueries({ queryKey: queryKeys.hero });
     } catch (err) {
       setError(err instanceof Error ? err.message : tCommon("errorGeneric"));
     } finally {

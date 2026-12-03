@@ -16,7 +16,12 @@ export function SmoothScroll() {
   const [scrollable, setScrollable] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
 
+  const isDisabled =
+    pathname.startsWith("/admin") || pathname.startsWith("/dashboard");
+
   useEffect(() => {
+    if (isDisabled) return;
+
     const lenis = new Lenis({
       autoRaf: true,
       lerp: 0.085,
@@ -59,14 +64,15 @@ export function SmoothScroll() {
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, []);
+  }, [isDisabled]);
 
   useEffect(() => {
+    if (isDisabled) return;
     const rafId = requestAnimationFrame(() => {
       lenisRef.current?.resize();
     });
     return () => cancelAnimationFrame(rafId);
-  }, [pathname]);
+  }, [pathname, isDisabled]);
 
   const scrollToTrackClientY = (clientY: number, immediate = false) => {
     const track = trackRef.current;
@@ -81,7 +87,7 @@ export function SmoothScroll() {
     lenis.scrollTo(ratio * maxScroll, { immediate });
   };
 
-  if (!scrollable) {
+  if (isDisabled || !scrollable) {
     return null;
   }
 

@@ -43,7 +43,7 @@ export const SharedTextarea = forwardRef<
       {label && <span className="font-mono text-xs text-muted">{label}</span>}
 
       <div
-        className={`relative border transition-colors ${
+        className={`relative rounded-xl border transition-colors ${
           readOnly || disabled
             ? "border-border bg-surface/60"
             : effectiveError

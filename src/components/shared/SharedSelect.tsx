@@ -142,7 +142,7 @@ export function SharedSelect<T extends string = string>({
         <ul
           id={listboxId}
           role="listbox"
-          className="absolute top-full right-0 left-0 z-30 mt-1 max-h-60 overflow-y-auto border border-border bg-surface py-1 shadow-md"
+          className="absolute top-full right-0 left-0 z-30 mt-1 max-h-60 overflow-y-auto rounded-xl border border-border bg-surface p-1 shadow-md"
         >
           {options.map((option, index) => {
             const isSelected = option.value === value;
@@ -153,7 +153,7 @@ export function SharedSelect<T extends string = string>({
                   type="button"
                   onMouseEnter={() => setHighlightedIndex(index)}
                   onClick={() => handleSelect(option.value)}
-                  className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
+                  className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
                     isSelected
                       ? "bg-accent text-accent-foreground"
                       : isHighlighted

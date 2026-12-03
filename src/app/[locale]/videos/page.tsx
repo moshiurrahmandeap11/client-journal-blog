@@ -1,32 +1,30 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   SportFilter,
   SportFilterBar,
-  VideoPlayerModal,
 } from "@/components/journal/MediaModals";
 import { VideoPreviewCard } from "@/components/journal/VideoPreviewCard";
-import { apiFetch } from "@/lib/api";
+import { useVideosQuery } from "@/lib/queries";
 import { VideoDispatchItem } from "@/types/journal";
+
+const VideoPlayerModal = dynamic(
+  () => import("@/components/journal/MediaModals").then((m) => m.VideoPlayerModal),
+  { ssr: false }
+);
 
 export default function VideosPage() {
   const t = useTranslations("journal");
   const tNav = useTranslations("nav");
   const tCommon = useTranslations("common");
 
-  const [videos, setVideos] = useState<VideoDispatchItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data, isLoading: loading } = useVideosQuery();
+  const videos = useMemo(() => data ?? [], [data]);
   const [sportFilter, setSportFilter] = useState<SportFilter>("ALL");
   const [activeVideo, setActiveVideo] = useState<VideoDispatchItem | null>(null);
-
-  useEffect(() => {
-    apiFetch<{ videos: VideoDispatchItem[] }>("/videos", { method: "GET" }, false)
-      .then((res) => setVideos(res.data?.videos ?? []))
-      .catch(() => setVideos([]))
-      .finally(() => setLoading(false));
-  }, []);
 
   const filtered =
     sportFilter === "ALL" ? videos : videos.filter((v) => v.sport === sportFilter);
@@ -67,7 +65,12 @@ export default function VideosPage() {
         </div>
       </section>
 
-      <VideoPlayerModal video={activeVideo} onClose={() => setActiveVideo(null)} />
+      {activeVideo && (
+        <VideoPlayerModal
+          video={activeVideo}
+          onClose={() => setActiveVideo(null)}
+        />
+      )}
     </>
   );
 }

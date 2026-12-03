@@ -2,13 +2,18 @@
 
 import DOMPurify from "isomorphic-dompurify";
 import { ArrowLeft } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "@/i18n/navigation";
-import { apiFetch } from "@/lib/api";
-import { ArticleItem, PhotoEssayItem } from "@/types/journal";
+import { useArticleQuery } from "@/lib/queries";
+import { PhotoEssayItem } from "@/types/journal";
 import { CommentSection } from "./CommentSection";
-import { PhotoLightboxModal } from "./MediaModals";
+
+const PhotoLightboxModal = dynamic(
+  () => import("./MediaModals").then((m) => m.PhotoLightboxModal),
+  { ssr: false }
+);
 
 export function ArticleReader({ slug }: { slug: string }) {
   const locale = useLocale();
@@ -16,17 +21,8 @@ export function ArticleReader({ slug }: { slug: string }) {
   const tCommon = useTranslations("common");
   const isRu = locale === "ru";
 
-  const [article, setArticle] = useState<ArticleItem | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { data: article = null, isLoading: loading } = useArticleQuery(slug);
   const [zoomPhoto, setZoomPhoto] = useState<PhotoEssayItem | null>(null);
-
-  useEffect(() => {
-    if (!slug) return;
-    apiFetch<{ article: ArticleItem }>(`/articles/${slug}`, { method: "GET" }, false)
-      .then((res) => setArticle(res.data?.article ?? null))
-      .catch(() => setArticle(null))
-      .finally(() => setLoading(false));
-  }, [slug]);
 
   if (loading) {
     return (
@@ -90,7 +86,7 @@ export function ArticleReader({ slug }: { slug: string }) {
           </div>
 
           {article.coverImage && (
-            <div className="mt-6 overflow-hidden border border-border bg-surface">
+            <div className="mt-6 overflow-hidden rounded-2xl border border-border bg-surface">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={article.coverImage}
@@ -135,7 +131,7 @@ export function ArticleReader({ slug }: { slug: string }) {
                         credit: article.author.name,
                       })
                     }
-                    className="overflow-hidden border border-border bg-surface transition-opacity hover:opacity-90 cursor-pointer"
+                    className="overflow-hidden rounded-xl border border-border bg-surface transition-opacity hover:opacity-90 cursor-pointer"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -153,11 +149,13 @@ export function ArticleReader({ slug }: { slug: string }) {
         </div>
       </article>
 
-      <PhotoLightboxModal
-        photo={zoomPhoto}
-        disableComments
-        onClose={() => setZoomPhoto(null)}
-      />
+      {zoomPhoto && (
+        <PhotoLightboxModal
+          photo={zoomPhoto}
+          disableComments
+          onClose={() => setZoomPhoto(null)}
+        />
+      )}
     </>
   );
 }

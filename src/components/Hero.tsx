@@ -1,19 +1,13 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import { apiFetch } from "@/lib/api";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useNearViewport } from "@/hooks/useNearViewport";
+import { HeroSlotMediaItem, useHeroQuery } from "@/lib/queries";
 
 interface SlideMedia {
   id: string;
   mediaType: "IMAGE" | "VIDEO";
   src: string;
-  alt: string;
-}
-
-interface HeroSlotItem {
-  id: string;
-  mediaType?: "IMAGE" | "VIDEO";
-  imageUrl: string;
   alt: string;
 }
 
@@ -44,19 +38,10 @@ function HeroSlideVideo({
       muted
       loop
       playsInline
-      preload="metadata"
+      preload={isActive ? "metadata" : "none"}
       className="pointer-events-none block h-full w-full object-cover"
     />
   );
-}
-
-interface HeroSlotsResponse {
-  slots: {
-    left: HeroSlotItem[];
-    topRight: HeroSlotItem[];
-    bottomLeft: HeroSlotItem[];
-    bottomRight: HeroSlotItem[];
-  };
 }
 
 interface ImageCellSliderProps {
@@ -64,6 +49,7 @@ interface ImageCellSliderProps {
   intervalMs: number;
   initialDelayMs?: number;
   direction?: "horizontal" | "vertical";
+  heroInView?: boolean;
 }
 
 function ImageCellSlider({
@@ -71,6 +57,7 @@ function ImageCellSlider({
   intervalMs,
   initialDelayMs = 0,
   direction = "horizontal",
+  heroInView = true,
 }: ImageCellSliderProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
@@ -144,7 +131,7 @@ function ImageCellSlider({
       onPointerMove={handlePointerMove}
       onPointerUp={finishDrag}
       onPointerCancel={finishDrag}
-      className="relative h-full w-full overflow-hidden bg-surface select-none touch-none cursor-grab active:cursor-grabbing"
+      className="relative h-full w-full overflow-hidden rounded-2xl bg-surface select-none touch-none cursor-grab active:cursor-grabbing"
     >
       <div
         className={`flex h-full w-full ${
@@ -157,7 +144,10 @@ function ImageCellSlider({
         {images.map((item, idx) => (
           <div key={item.id} className="h-full w-full shrink-0">
             {item.mediaType === "VIDEO" ? (
-              <HeroSlideVideo src={item.src} isActive={idx === safeIndex} />
+              <HeroSlideVideo
+                src={item.src}
+                isActive={heroInView && idx === safeIndex}
+              />
             ) : (
               /* eslint-disable-next-line @next/next/no-img-element */
               <img
@@ -174,7 +164,7 @@ function ImageCellSlider({
   );
 }
 
-const mapSlot = (items: HeroSlotItem[] | undefined): SlideMedia[] =>
+const mapSlot = (items: HeroSlotMediaItem[] | undefined): SlideMedia[] =>
   (items ?? []).map((item) => ({
     id: item.id,
     mediaType: item.mediaType ?? "IMAGE",
@@ -183,68 +173,54 @@ const mapSlot = (items: HeroSlotItem[] | undefined): SlideMedia[] =>
   }));
 
 export function Hero() {
-  const [slots, setSlots] = useState<{
-    left: SlideMedia[];
-    topRight: SlideMedia[];
-    bottomLeft: SlideMedia[];
-    bottomRight: SlideMedia[];
-  }>({
-    left: [],
-    topRight: [],
-    bottomLeft: [],
-    bottomRight: [],
+  const { ref: heroRef, isNear: heroInView } = useNearViewport<HTMLElement>({
+    rootMargin: "200px 0px",
+    once: false,
   });
+  const { data: remoteSlots } = useHeroQuery();
 
-  useEffect(() => {
-    let active = true;
-
-    apiFetch<HeroSlotsResponse>("/hero", { method: "GET" }, false)
-      .then((res) => {
-        if (!active || !res.data?.slots) return;
-        const remote = res.data.slots;
-        setSlots({
-          left: mapSlot(remote.left),
-          topRight: mapSlot(remote.topRight),
-          bottomLeft: mapSlot(remote.bottomLeft),
-          bottomRight: mapSlot(remote.bottomRight),
-        });
-      })
-      .catch(() => undefined);
-
-    return () => {
-      active = false;
-    };
-  }, []);
+  const slots = useMemo(
+    () => ({
+      left: mapSlot(remoteSlots?.left),
+      topRight: mapSlot(remoteSlots?.topRight),
+      bottomLeft: mapSlot(remoteSlots?.bottomLeft),
+      bottomRight: mapSlot(remoteSlots?.bottomRight),
+    }),
+    [remoteSlots]
+  );
 
   return (
-    <section className="w-full bg-background">
-      <div className="grid h-[82vh] min-h-[540px] w-full grid-cols-1 grid-rows-2 gap-0 border-b border-border lg:h-[calc(100vh-4.05rem)] lg:grid-cols-12 lg:grid-rows-1">
+    <section ref={heroRef} className="w-full bg-background">
+      <div className="grid h-[82vh] min-h-[540px] w-full grid-cols-1 grid-rows-2 gap-2 border-b border-border p-2 lg:h-[calc(100vh-4.05rem)] lg:grid-cols-12 lg:grid-rows-1">
         <div className="min-h-0 min-w-0 h-full lg:col-span-7">
           <ImageCellSlider
             images={slots.left}
             intervalMs={4400}
             initialDelayMs={0}
             direction="horizontal"
+            heroInView={heroInView}
           />
         </div>
 
-        <div className="grid min-h-0 min-w-0 h-full grid-rows-2 gap-0 lg:col-span-5">
+        <div className="grid min-h-0 min-w-0 h-full grid-rows-2 gap-2 lg:col-span-5">
           <div className="min-h-0 min-w-0 h-full w-full">
             <ImageCellSlider
               images={slots.topRight}
               intervalMs={3600}
               initialDelayMs={900}
               direction="vertical"
+              heroInView={heroInView}
             />
           </div>
 
-          <div className="grid min-h-0 min-w-0 h-full w-full grid-cols-2 gap-0">
+          <div className="grid min-h-0 min-w-0 h-full w-full grid-cols-2 gap-2">
             <div className="min-h-0 min-w-0 h-full w-full">
               <ImageCellSlider
                 images={slots.bottomLeft}
                 intervalMs={4900}
                 initialDelayMs={1800}
                 direction="horizontal"
+                heroInView={heroInView}
               />
             </div>
             <div className="min-h-0 min-w-0 h-full w-full">
@@ -253,6 +229,7 @@ export function Hero() {
                 intervalMs={4100}
                 initialDelayMs={600}
                 direction="vertical"
+                heroInView={heroInView}
               />
             </div>
           </div>

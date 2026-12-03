@@ -379,7 +379,7 @@ export function CustomVideoPlayer({
           void toggleFullscreen();
         }
       }}
-      className="group relative aspect-video w-full overflow-hidden border border-border bg-[#0B0B0B] outline-none select-none"
+      className="group relative aspect-video w-full overflow-hidden rounded-2xl border border-border bg-[#0B0B0B] outline-none select-none"
     >
       {isYouTube ? (
         <div

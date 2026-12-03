@@ -39,37 +39,39 @@
   --font-mono: "Google Sans", system-ui, sans-serif;
 }
 
-* {
-  font-family: "Google Sans", system-ui, sans-serif;
-  font-weight: 400;
+@layer base {
+  * {
+    font-family: "Google Sans", system-ui, sans-serif;
+    font-weight: 400;
+  }
+
+  body,
+  input,
+  textarea,
+  select,
+  button,
+  code,
+  pre,
+  kbd,
+  samp {
+    font-family: "Google Sans", system-ui, sans-serif;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: "Google Sans", system-ui, sans-serif;
+    font-weight: 400;
+  }
 }
 
-body,
-input,
-textarea,
-select,
-button,
-code,
-pre,
-kbd,
-samp {
-  font-family: "Google Sans", system-ui, sans-serif;
-}
+  html.lenis {
+    scrollbar-width: none;
+  }
 
-body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: "Google Sans", system-ui, sans-serif;
-  font-weight: 400;
-}
-
-html {
-  scrollbar-width: none;
-}
-
-html::-webkit-scrollbar {
-  display: none;
-}
+  html.lenis::-webkit-scrollbar {
+    display: none;
+  }
 
 * {
   scrollbar-width: thin;

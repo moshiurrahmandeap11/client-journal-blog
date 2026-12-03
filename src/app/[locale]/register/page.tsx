@@ -43,7 +43,7 @@ export default function RegisterPage() {
   return (
     <section className="py-14 sm:py-20">
       <div className="mx-auto w-11/12 md:w-9/12">
-        <div className="mx-auto max-w-md border border-border bg-surface p-6 sm:p-8">
+        <div className="mx-auto max-w-md rounded-2xl border border-border bg-surface p-6 sm:p-8">
           <h1 className="font-serif text-3xl text-foreground">{t("registerTitle")}</h1>
           <p className="mt-2 font-sans text-sm text-muted">{t("registerSubtitle")}</p>
 
@@ -84,7 +84,7 @@ export default function RegisterPage() {
             />
 
             {error && (
-              <p className="border border-press bg-background px-3 py-2 font-mono text-xs text-press">
+              <p className="rounded-xl border border-press bg-background px-3 py-2 font-mono text-xs text-press">
                 {error}
               </p>
             )}

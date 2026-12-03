@@ -49,7 +49,7 @@ export const SharedInput = forwardRef<HTMLInputElement, SharedInputProps>(
         )}
 
         <div
-          className={`relative flex min-h-10 items-center border transition-colors ${
+          className={`relative flex min-h-10 items-center rounded-xl border transition-colors ${
             readOnly || disabled
               ? "border-border bg-surface/60 text-muted"
               : effectiveError

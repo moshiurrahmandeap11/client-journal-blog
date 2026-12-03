@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { Trash2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { FormEvent, useEffect, useMemo, useState } from "react";
@@ -11,10 +12,12 @@ import {
   SharedTextarea,
 } from "@/components/shared";
 import { apiFetch, apiUpload } from "@/lib/api";
+import { queryKeys } from "@/lib/queries";
 import { PhotoEssayItem, SPORT_OPTIONS, SportType } from "@/types/journal";
 import { FileDropZone } from "./FileDropZone";
 
 export function PhotosManager() {
+  const queryClient = useQueryClient();
   const tAdmin = useTranslations("admin");
   const tCommon = useTranslations("common");
   const [photos, setPhotos] = useState<PhotoEssayItem[]>([]);
@@ -69,6 +72,7 @@ export function PhotosManager() {
       const res = await apiUpload<{ photo: PhotoEssayItem }>("/photos", formData, "POST");
       if (res.data?.photo) {
         setPhotos((prev) => [res.data!.photo, ...prev]);
+        void queryClient.invalidateQueries({ queryKey: queryKeys.photos });
         setTitle("");
         setTitleRu("");
         setCaption("");
@@ -89,6 +93,7 @@ export function PhotosManager() {
     try {
       await apiFetch(`/photos/${id}`, { method: "DELETE" });
       setPhotos((prev) => prev.filter((item) => item.id !== id));
+      void queryClient.invalidateQueries({ queryKey: queryKeys.photos });
     } catch (err) {
       setError(err instanceof Error ? err.message : tCommon("errorGeneric"));
     }

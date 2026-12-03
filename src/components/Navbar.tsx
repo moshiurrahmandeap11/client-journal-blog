@@ -2,8 +2,9 @@
 
 import { LayoutDashboard, LogOut, Shield, User, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { useSlidingIndicator } from "@/hooks/useSlidingIndicator";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { BrandMark } from "./BrandMark";
 import { LanguageToggle } from "./LanguageToggle";
@@ -11,59 +12,6 @@ import { ThemeToggle } from "./ThemeToggle";
 
 type NavKey = "home" | "articles" | "photos" | "videos";
 type AuthKey = "login" | "register";
-
-interface SlidingBarState {
-  left: number;
-  width: number;
-  visible: boolean;
-}
-
-function useSlidingBar<K extends string>(
-  activeKey: K | null,
-  containerRef: React.RefObject<HTMLElement | null>,
-  itemRefs: React.RefObject<Record<K, HTMLAnchorElement | null>>,
-  deps: unknown[]
-) {
-  const [barStyle, setBarStyle] = useState<SlidingBarState>({
-    left: 0,
-    width: 0,
-    visible: false,
-  });
-
-  const updatePosition = useCallback(() => {
-    if (!activeKey) {
-      setBarStyle((prev) => (prev.visible ? { ...prev, visible: false } : prev));
-      return;
-    }
-    const activeEl = itemRefs.current[activeKey];
-    if (!activeEl) return;
-    setBarStyle({
-      left: activeEl.offsetLeft,
-      width: activeEl.offsetWidth,
-      visible: true,
-    });
-  }, [activeKey, itemRefs]);
-
-  useEffect(() => {
-    const rafId = requestAnimationFrame(updatePosition);
-    const container = containerRef.current;
-    if (!container) return () => cancelAnimationFrame(rafId);
-
-    const observer = new ResizeObserver(updatePosition);
-    observer.observe(container);
-    Object.values(itemRefs.current).forEach((el) => {
-      if (el instanceof Element) observer.observe(el);
-    });
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      observer.disconnect();
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [updatePosition, containerRef, itemRefs, ...deps]);
-
-  return barStyle;
-}
 
 export function Navbar() {
   const t = useTranslations("nav");
@@ -113,8 +61,8 @@ export function Navbar() {
     return null;
   })();
 
-  const barStyle = useSlidingBar(activeNavKey, navContainerRef, itemRefs, [locale]);
-  const authBarStyle = useSlidingBar(activeAuthKey, authContainerRef, authItemRefs, [
+  const barStyle = useSlidingIndicator(activeNavKey, navContainerRef, itemRefs, [locale]);
+  const authBarStyle = useSlidingIndicator(activeAuthKey, authContainerRef, authItemRefs, [
     locale,
     isLoading,
     Boolean(user),
@@ -251,7 +199,7 @@ export function Navbar() {
                 </button>
 
                 {profileOpen && (
-                  <div className="absolute right-0 mt-2 w-56 border border-border bg-surface p-1.5 shadow-sm">
+                  <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-border bg-surface p-1.5 shadow-sm">
                     <div className="border-b border-border px-3 py-2">
                       <p className="truncate text-sm text-foreground">{user.name}</p>
                       <p className="truncate font-mono text-[11px] text-muted">
@@ -263,7 +211,7 @@ export function Navbar() {
                       <Link
                         href="/dashboard"
                         onClick={() => setProfileOpen(false)}
-                        className="flex items-center gap-2.5 px-3 py-2 text-xs text-foreground transition-colors hover:bg-background"
+                        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs text-foreground transition-colors hover:bg-background"
                       >
                         <LayoutDashboard className="h-3.5 w-3.5 text-muted" strokeWidth={1.5} />
                         <span>{t("dashboard")}</span>
@@ -273,7 +221,7 @@ export function Navbar() {
                         <Link
                           href="/admin"
                           onClick={() => setProfileOpen(false)}
-                          className="flex items-center gap-2.5 px-3 py-2 text-xs text-accent transition-colors hover:bg-background"
+                          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs text-accent transition-colors hover:bg-background"
                         >
                           <Shield className="h-3.5 w-3.5" strokeWidth={1.5} />
                           <span>{t("admin")}</span>
@@ -285,7 +233,7 @@ export function Navbar() {
                       <button
                         type="button"
                         onClick={handleLogout}
-                        className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs text-press transition-colors hover:bg-background cursor-pointer"
+                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs text-press transition-colors hover:bg-background cursor-pointer"
                       >
                         <LogOut className="h-3.5 w-3.5" strokeWidth={1.5} />
                         <span>{t("logout")}</span>

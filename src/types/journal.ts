@@ -89,6 +89,7 @@ export interface JournalistBioItem {
   credentials: string[];
   email: string;
   portraitUrl: string | null;
+  introVideoUrl?: string | null;
 }
 
 export type LogoType = "TEXT" | "IMAGE";

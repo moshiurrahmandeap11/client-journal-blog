@@ -1,13 +1,14 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import {
   createContext,
   useCallback,
   useContext,
   useEffect,
-  useState,
+  useMemo,
 } from "react";
-import { apiFetch } from "@/lib/api";
+import { queryKeys, useSettingsQuery } from "@/lib/queries";
 import { SiteSettingsItem } from "@/types/journal";
 
 export const DEFAULT_SITE_SETTINGS: SiteSettingsItem = {
@@ -54,29 +55,24 @@ export function SiteSettingsProvider({
 }: {
   children: React.ReactNode;
 }) {
-  const [settings, setSettings] = useState<SiteSettingsItem>(
-    DEFAULT_SITE_SETTINGS
+  const queryClient = useQueryClient();
+  const { data } = useSettingsQuery();
+
+  const settings = useMemo(
+    () => data ?? DEFAULT_SITE_SETTINGS,
+    [data]
+  );
+
+  const setSettings = useCallback(
+    (next: SiteSettingsItem) => {
+      queryClient.setQueryData(queryKeys.settings, next);
+    },
+    [queryClient]
   );
 
   const refreshSettings = useCallback(async () => {
-    try {
-      const res = await apiFetch<{ settings: SiteSettingsItem }>("/settings", {
-        method: "GET",
-      });
-      if (res.data?.settings) {
-        setSettings(res.data.settings);
-      }
-    } catch {
-      // Keep default fallback when backend is unreachable
-    }
-  }, []);
-
-  useEffect(() => {
-    const id = requestAnimationFrame(() => {
-      void refreshSettings();
-    });
-    return () => cancelAnimationFrame(id);
-  }, [refreshSettings]);
+    await queryClient.invalidateQueries({ queryKey: queryKeys.settings });
+  }, [queryClient]);
 
   useEffect(() => {
     if (typeof document === "undefined") return;

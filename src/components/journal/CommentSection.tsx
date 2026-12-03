@@ -1,12 +1,14 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { CornerDownRight, MessageSquare, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useMemo, useState } from "react";
 import { SharedTextarea } from "@/components/shared";
 import { useAuth } from "@/context/AuthContext";
 import { Link } from "@/i18n/navigation";
 import { apiFetch } from "@/lib/api";
+import { queryKeys, useCommentsQuery } from "@/lib/queries";
 import { CommentItem, CommentTargetType } from "@/types/journal";
 
 const INITIAL_VISIBLE_REPLIES = 2;
@@ -357,46 +359,33 @@ export function CommentSection({
   targetType,
   targetId,
 }: CommentSectionProps) {
+  const queryClient = useQueryClient();
   const tComments = useTranslations("comments");
   const tCommon = useTranslations("common");
   const { user, isLoading: authLoading } = useAuth();
 
-  const [comments, setComments] = useState<CommentItem[]>([]);
-  const [loadedKey, setLoadedKey] = useState("");
+  const { data, isLoading: loading } = useCommentsQuery(targetType, targetId);
+  const comments = useMemo(() => data?.comments ?? [], [data]);
   const [newComment, setNewComment] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [activeReplyId, setActiveReplyId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  const itemKey = `${targetType}:${targetId}`;
-  const loading = loadedKey !== itemKey;
-
-  useEffect(() => {
-    let cancelled = false;
-    apiFetch<{ comments: CommentItem[]; totalCount: number }>(
-      `/comments?targetType=${targetType}&targetId=${encodeURIComponent(targetId)}`,
-      { method: "GET" },
-      false
-    )
-      .then((res) => {
-        if (cancelled) return;
-        setComments(res.data?.comments ?? []);
-      })
-      .catch(() => {
-        if (cancelled) return;
-        setComments([]);
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setLoadedKey(`${targetType}:${targetId}`);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [targetType, targetId]);
+  const updateCachedComments = (
+    updater: (prev: CommentItem[]) => CommentItem[]
+  ) => {
+    queryClient.setQueryData<{ comments: CommentItem[]; totalCount: number }>(
+      queryKeys.comments(targetType, targetId),
+      (old) => {
+        const nextComments = updater(old?.comments ?? []);
+        return {
+          comments: nextComments,
+          totalCount: countTreeNodes(nextComments),
+        };
+      }
+    );
+  };
 
   const totalCount = countTreeNodes(comments);
 
@@ -416,7 +405,7 @@ export function CommentSection({
         }),
       });
       if (res.data?.comment) {
-        setComments((prev) => [res.data!.comment, ...prev]);
+        updateCachedComments((prev) => [res.data!.comment, ...prev]);
         setNewComment("");
       }
     } catch (err) {
@@ -437,7 +426,7 @@ export function CommentSection({
       }),
     });
     if (res.data?.comment) {
-      setComments((prev) =>
+      updateCachedComments((prev) =>
         appendReplyToTree(prev, parentId, res.data!.comment)
       );
     }
@@ -452,7 +441,7 @@ export function CommentSection({
         { method: "DELETE" }
       );
       const deleted = new Set(res.data?.deletedIds ?? [commentId]);
-      setComments((prev) => removeSubtreeFromTree(prev, deleted));
+      updateCachedComments((prev) => removeSubtreeFromTree(prev, deleted));
     } catch (err) {
       setError(err instanceof Error ? err.message : tCommon("errorGeneric"));
     } finally {
@@ -486,7 +475,7 @@ export function CommentSection({
               placeholder={tComments("writePlaceholder")}
             />
             {error && (
-              <p className="border border-press bg-surface px-3 py-2 text-xs text-press">
+              <p className="rounded-xl border border-press bg-surface px-3 py-2 text-xs text-press">
                 {error}
               </p>
             )}
@@ -501,7 +490,7 @@ export function CommentSection({
             </div>
           </form>
         ) : !authLoading ? (
-          <div className="flex flex-col items-start justify-between gap-3 border border-border bg-surface p-4 sm:flex-row sm:items-center">
+          <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-border bg-surface p-4 sm:flex-row sm:items-center">
             <p className="text-xs text-muted">{tComments("signInPrompt")}</p>
             <Link
               href="/login"

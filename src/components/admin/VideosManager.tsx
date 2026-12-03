@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { Play, Trash2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
@@ -11,6 +12,7 @@ import {
   SharedTextarea,
 } from "@/components/shared";
 import { apiFetch, apiUpload } from "@/lib/api";
+import { queryKeys } from "@/lib/queries";
 import {
   SPORT_OPTIONS,
   SportType,
@@ -60,6 +62,7 @@ function readVideoDuration(file: File): Promise<string> {
 }
 
 export function VideosManager() {
+  const queryClient = useQueryClient();
   const tAdmin = useTranslations("admin");
   const tCommon = useTranslations("common");
   const [videos, setVideos] = useState<VideoDispatchItem[]>([]);
@@ -209,6 +212,7 @@ export function VideosManager() {
       const res = await apiUpload<{ video: VideoDispatchItem }>("/videos", formData, "POST");
       if (res.data?.video) {
         setVideos((prev) => [res.data!.video, ...prev]);
+        void queryClient.invalidateQueries({ queryKey: queryKeys.videos });
         setTitle("");
         setTitleRu("");
         setSummary("");
@@ -232,6 +236,7 @@ export function VideosManager() {
     try {
       await apiFetch(`/videos/${id}`, { method: "DELETE" });
       setVideos((prev) => prev.filter((item) => item.id !== id));
+      void queryClient.invalidateQueries({ queryKey: queryKeys.videos });
     } catch (err) {
       setError(err instanceof Error ? err.message : tCommon("errorGeneric"));
     }

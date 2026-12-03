@@ -173,13 +173,13 @@ export function VideoPreviewCard({
       className={
         isMinimal
           ? "group flex flex-col text-left cursor-pointer"
-          : `group flex flex-col border border-border ${cardBgClass} text-left cursor-pointer`
+          : `group flex flex-col overflow-hidden rounded-2xl border border-border ${cardBgClass} text-left cursor-pointer`
       }
     >
       <div
         className={
           isMinimal
-            ? "relative aspect-[16/10] w-full overflow-hidden rounded-lg bg-background"
+            ? "relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-background"
             : "relative aspect-video w-full overflow-hidden border-b border-border bg-background"
         }
       >
@@ -230,7 +230,7 @@ export function VideoPreviewCard({
           <Play className="h-4 w-4" strokeWidth={1.5} />
         </span>
 
-        <span className="absolute left-3 bottom-3 border border-border bg-background/95 px-2 py-0.5 font-mono text-[11px] text-foreground">
+        <span className="absolute left-3 bottom-3 rounded-lg border border-border bg-background/95 px-2 py-0.5 font-mono text-[11px] text-foreground">
           {!isYouTube && isHovered && isPlaying && currentStamp
             ? currentStamp
             : video.duration}

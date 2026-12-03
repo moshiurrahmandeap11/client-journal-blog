@@ -1,14 +1,19 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import {
-  PhotoLightboxModal,
   SportFilter,
   SportFilterBar,
 } from "@/components/journal/MediaModals";
-import { apiFetch } from "@/lib/api";
+import { usePhotosQuery } from "@/lib/queries";
 import { PhotoEssayItem } from "@/types/journal";
+
+const PhotoLightboxModal = dynamic(
+  () => import("@/components/journal/MediaModals").then((m) => m.PhotoLightboxModal),
+  { ssr: false }
+);
 
 export default function PhotosPage() {
   const locale = useLocale();
@@ -17,17 +22,10 @@ export default function PhotosPage() {
   const tCommon = useTranslations("common");
   const isRu = locale === "ru";
 
-  const [photos, setPhotos] = useState<PhotoEssayItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data, isLoading: loading } = usePhotosQuery();
+  const photos = useMemo(() => data ?? [], [data]);
   const [sportFilter, setSportFilter] = useState<SportFilter>("ALL");
   const [lightboxPhoto, setLightboxPhoto] = useState<PhotoEssayItem | null>(null);
-
-  useEffect(() => {
-    apiFetch<{ photos: PhotoEssayItem[] }>("/photos", { method: "GET" }, false)
-      .then((res) => setPhotos(res.data?.photos ?? []))
-      .catch(() => setPhotos([]))
-      .finally(() => setLoading(false));
-  }, []);
 
   const filtered =
     sportFilter === "ALL" ? photos : photos.filter((p) => p.sport === sportFilter);
@@ -62,7 +60,7 @@ export default function PhotosPage() {
                   key={photo.id}
                   type="button"
                   onClick={() => setLightboxPhoto(photo)}
-                  className="group flex flex-col border border-border bg-surface text-left transition-opacity hover:opacity-90 cursor-pointer"
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-surface text-left transition-opacity hover:opacity-90 cursor-pointer"
                 >
                   <div className="w-full overflow-hidden border-b border-border bg-background">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -93,7 +91,12 @@ export default function PhotosPage() {
         </div>
       </section>
 
-      <PhotoLightboxModal photo={lightboxPhoto} onClose={() => setLightboxPhoto(null)} />
+      {lightboxPhoto && (
+        <PhotoLightboxModal
+          photo={lightboxPhoto}
+          onClose={() => setLightboxPhoto(null)}
+        />
+      )}
     </>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { Trash2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { FormEvent, useEffect, useMemo, useState } from "react";
@@ -11,6 +12,7 @@ import {
   SharedTextarea,
 } from "@/components/shared";
 import { apiFetch, apiUpload } from "@/lib/api";
+import { queryKeys } from "@/lib/queries";
 import {
   ARTICLE_CATEGORY_OPTIONS,
   ArticleCategory,
@@ -25,6 +27,7 @@ const stripHtml = (html: string) =>
   html.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").trim();
 
 export function ArticlesManager() {
+  const queryClient = useQueryClient();
   const tAdmin = useTranslations("admin");
   const tCommon = useTranslations("common");
 
@@ -109,6 +112,7 @@ export function ArticlesManager() {
       const res = await apiUpload<{ article: ArticleItem }>("/articles", formData, "POST");
       if (res.data?.article) {
         setArticles((prev) => [res.data!.article, ...prev]);
+        void queryClient.invalidateQueries({ queryKey: queryKeys.articles });
         setTitle("");
         setTitleRu("");
         setSummary("");
@@ -131,6 +135,7 @@ export function ArticlesManager() {
     try {
       await apiFetch(`/articles/${id}`, { method: "DELETE" });
       setArticles((prev) => prev.filter((item) => item.id !== id));
+      void queryClient.invalidateQueries({ queryKey: queryKeys.articles });
     } catch (err) {
       setError(err instanceof Error ? err.message : tCommon("errorGeneric"));
     }

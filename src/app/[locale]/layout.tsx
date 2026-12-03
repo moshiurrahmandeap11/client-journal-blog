@@ -4,6 +4,7 @@ import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
+import { QueryProvider } from "@/components/QueryProvider";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { AuthProvider } from "@/context/AuthContext";
@@ -52,7 +53,7 @@ export default async function LocaleLayout({
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;600&display=swap"
         />
       </head>
       <body
@@ -61,16 +62,18 @@ export default async function LocaleLayout({
       >
         <ThemeProvider>
           <NextIntlClientProvider locale={locale} messages={messages}>
-            <AuthProvider>
-              <SiteSettingsProvider>
-                <SmoothScroll />
-                <div className="flex min-h-screen flex-col bg-background text-foreground">
-                  <Navbar />
-                  <main className="flex-1">{children}</main>
-                  <Footer />
-                </div>
-              </SiteSettingsProvider>
-            </AuthProvider>
+            <QueryProvider>
+              <AuthProvider>
+                <SiteSettingsProvider>
+                  <SmoothScroll />
+                  <div className="flex min-h-screen flex-col bg-background text-foreground">
+                    <Navbar />
+                    <main className="flex-1">{children}</main>
+                    <Footer />
+                  </div>
+                </SiteSettingsProvider>
+              </AuthProvider>
+            </QueryProvider>
           </NextIntlClientProvider>
         </ThemeProvider>
       </body>

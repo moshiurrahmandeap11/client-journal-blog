@@ -75,7 +75,7 @@ export function PhotoLightboxModal({
       <div
         data-lenis-prevent
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[90vh] w-full max-w-4xl overflow-y-auto border border-border bg-background p-4 sm:p-6"
+        className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-border bg-background p-4 sm:p-6"
       >
         <div className="flex items-center justify-between border-b border-border pb-3">
           <span className="font-mono text-xs text-accent">
@@ -93,7 +93,7 @@ export function PhotoLightboxModal({
           </button>
         </div>
 
-        <div className="mt-4 overflow-hidden border border-border bg-surface">
+        <div className="mt-4 overflow-hidden rounded-xl border border-border bg-surface">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={photo.imageUrl}
@@ -149,7 +149,7 @@ export function VideoPlayerModal({
       <div
         data-lenis-prevent
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[90vh] w-full max-w-4xl overflow-y-auto border border-border bg-background p-4 sm:p-6"
+        className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-border bg-background p-4 sm:p-6"
       >
         <div className="flex items-center justify-between border-b border-border pb-3">
           <span className="font-mono text-xs text-accent">
