@@ -18,3 +18,13 @@ export function proxy(request: NextRequest) {
     : pathname;
 
   const isProtected = PROTECTED_SEGMENTS.some(
+    (route) => pathWithoutLocale === route || pathWithoutLocale.startsWith(`${route}/`)
+  );
+
+  if (isProtected) {
+    const hasAccessToken = Boolean(request.cookies.get("accessToken")?.value);
+    const hasRefreshToken = Boolean(request.cookies.get("refreshToken")?.value);
+
+    if (!hasAccessToken && !hasRefreshToken) {
+      const loginUrl = new URL(`/${locale}/login`, request.url);
+      return NextResponse.redirect(loginUrl);
