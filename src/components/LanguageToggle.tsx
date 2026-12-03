@@ -46,3 +46,15 @@ export function LanguageToggle() {
       >
         EN
       </button>
+      <button
+        type="button"
+        onClick={() => switchLocale("ru")}
+        className={`relative z-10 flex h-full items-center justify-center rounded-full transition-colors duration-300 cursor-pointer ${
+          activeLocale === "ru" ? "text-accent-foreground" : "text-foreground"
+        }`}
+      >
+        RU
+      </button>
+    </div>
+  );
+}
