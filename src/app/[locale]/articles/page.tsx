@@ -51,3 +51,71 @@ export default function ArticlesPage() {
         <div className="mt-6 flex flex-col justify-between gap-4 md:flex-row md:items-center">
           <SportFilterBar value={sportFilter} onChange={setSportFilter} />
 
+          <div className="flex flex-wrap items-center gap-2">
+            {(["ALL", "MATCH_REPORT", "TACTICAL", "PROFILE", "COLUMN"] as const).map(
+              (cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setCategoryFilter(cat)}
+                  className={`rounded-full border px-3 py-1 font-mono text-[11px] transition-colors cursor-pointer ${
+                    categoryFilter === cat
+                      ? "border-accent bg-accent text-accent-foreground"
+                      : "border-border bg-surface text-muted hover:text-foreground"
+                  }`}
+                >
+                  {cat === "ALL" ? t("allCategories") : t(`categories.${cat}`)}
+                </button>
+              )
+            )}
+          </div>
+        </div>
+
+        {loading ? (
+          <p className="mt-10 font-mono text-xs text-muted">{tCommon("loading")}</p>
+        ) : filtered.length === 0 ? (
+          <p className="mt-10 font-mono text-xs text-muted">{t("emptyItems")}</p>
+        ) : (
+          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {filtered.map((article) => (
+              <Link
+                key={article.id}
+                href={`/articles/${article.slug}`}
+                className="flex flex-col justify-between border border-border bg-surface p-5 transition-opacity hover:opacity-85"
+              >
+                <div>
+                  {article.coverImage && (
+                    <div className="mb-4 overflow-hidden border border-border bg-background">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={article.coverImage}
+                        alt={getText(article.title, article.titleRu)}
+                        className="aspect-[16/10] w-full object-cover"
+                      />
+                    </div>
+                  )}
+                  <p className="font-mono text-[10px] text-accent">
+                    {t(`sports.${article.sport}`)} • {t(`categories.${article.category}`)}
+                  </p>
+                  <h2 className="mt-2 font-serif text-xl leading-snug text-foreground">
+                    {getText(article.title, article.titleRu)}
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-muted">
+                    {getText(article.summary, article.summaryRu)}
+                  </p>
+                </div>
+
+                <div className="mt-5 flex items-center justify-between border-t border-border pt-3 font-mono text-[11px] text-muted">
+                  <span>{article.dateline}</span>
+                  <span>
+                    {article.readMinutes} {t("minRead")}
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
