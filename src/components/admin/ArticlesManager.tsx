@@ -106,3 +106,127 @@ export function ArticlesManager() {
         formData.append("extraImages", file);
       });
 
+      const res = await apiUpload<{ article: ArticleItem }>("/articles", formData, "POST");
+      if (res.data?.article) {
+        setArticles((prev) => [res.data!.article, ...prev]);
+        setTitle("");
+        setTitleRu("");
+        setSummary("");
+        setSummaryRu("");
+        setContent("");
+        setContentRu("");
+        setDateline("");
+        setThumbnailFile(null);
+        setExtraFiles([]);
+        setFeatured(false);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : tCommon("errorGeneric"));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    try {
+      await apiFetch(`/articles/${id}`, { method: "DELETE" });
+      setArticles((prev) => prev.filter((item) => item.id !== id));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : tCommon("errorGeneric"));
+    }
+  };
+
+  return (
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+      <form
+        onSubmit={handleCreate}
+        className="flex flex-col gap-4 border border-border bg-surface p-5 xl:col-span-7"
+      >
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <SharedInput
+            label={tAdmin("titleEn")}
+            required
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            translateFrom={{
+              sourceText: titleRu,
+              sourceLang: "ru",
+              targetLang: "en",
+              onTranslated: setTitle,
+            }}
+          />
+          <SharedInput
+            label={tAdmin("titleRu")}
+            value={titleRu}
+            onChange={(e) => setTitleRu(e.target.value)}
+            translateFrom={{
+              sourceText: title,
+              sourceLang: "en",
+              targetLang: "ru",
+              onTranslated: setTitleRu,
+            }}
+          />
+        </div>
+
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <SharedSelect
+            label={tAdmin("sport")}
+            value={sport}
+            onChange={setSport}
+            options={SPORT_OPTIONS}
+          />
+
+          <SharedSelect
+            label={tAdmin("category")}
+            value={category}
+            onChange={setCategory}
+            options={ARTICLE_CATEGORY_OPTIONS}
+          />
+
+          <SharedInput
+            label={tAdmin("dateline")}
+            required
+            value={dateline}
+            onChange={(e) => setDateline(e.target.value)}
+            className="text-xs"
+          />
+
+          <SharedInput
+            label={tAdmin("readMinutes")}
+            type="number"
+            min={1}
+            max={60}
+            value={readMinutes}
+            onChange={(e) => setReadMinutes(e.target.value)}
+            className="text-xs"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <SharedTextarea
+            label={tAdmin("summaryEn")}
+            required
+            rows={2}
+            value={summary}
+            onChange={(e) => setSummary(e.target.value)}
+            translateFrom={{
+              sourceText: summaryRu,
+              sourceLang: "ru",
+              targetLang: "en",
+              onTranslated: setSummary,
+            }}
+          />
+          <SharedTextarea
+            label={tAdmin("summaryRu")}
+            rows={2}
+            value={summaryRu}
+            onChange={(e) => setSummaryRu(e.target.value)}
+            translateFrom={{
+              sourceText: summary,
+              sourceLang: "en",
+              targetLang: "ru",
+              onTranslated: setSummaryRu,
+            }}
+          />
+        </div>
+
