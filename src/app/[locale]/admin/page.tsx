@@ -278,3 +278,59 @@ export default function AdminDashboardPage() {
           </Link>
           <button
             type="button"
+            onClick={() => setSidebarOpen(false)}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border lg:hidden cursor-pointer"
+            aria-label="Close"
+          >
+            <X className="h-4 w-4" strokeWidth={1.5} />
+          </button>
+        </div>
+
+        <nav className="mt-5 flex flex-col gap-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab("hero");
+              setSidebarOpen(false);
+            }}
+            className={`flex items-center gap-2.5 rounded-full px-4 py-2 text-left text-xs transition-colors cursor-pointer ${
+              activeTab === "hero"
+                ? "bg-accent text-accent-foreground"
+                : "text-foreground hover:bg-background"
+            }`}
+          >
+            <Images className="h-4 w-4" strokeWidth={1.5} />
+            <span>{tAdmin("navHeroGrid")}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab("profile");
+              setSidebarOpen(false);
+            }}
+            className={`flex items-center gap-2.5 rounded-full px-4 py-2 text-left text-xs transition-colors cursor-pointer ${
+              activeTab === "profile"
+                ? "bg-accent text-accent-foreground"
+                : "text-foreground hover:bg-background"
+            }`}
+          >
+            <User className="h-4 w-4" strokeWidth={1.5} />
+            <span>{tAdmin("navProfile")}</span>
+          </button>
+        </nav>
+      </div>
+
+      <div className="flex flex-col gap-1.5 border-t border-border pt-4">
+        <Link
+          href="/"
+          className="flex items-center justify-between rounded-full border border-border bg-background px-4 py-2 font-mono text-xs text-foreground transition-opacity hover:opacity-80"
+        >
+          <span>{tAdmin("viewSite")}</span>
+          <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
+        </Link>
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="flex items-center gap-2.5 rounded-full px-4 py-2 text-left font-mono text-xs text-press transition-colors hover:bg-background cursor-pointer"
+        >
