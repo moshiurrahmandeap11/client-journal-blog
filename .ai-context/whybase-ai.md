@@ -7,7 +7,7 @@
 - **Summary:** This is a Next.js project bootstrapped with `create-next-app`.
 - **Stack / Manifests:** Node.js / JavaScript, TypeScript
 - **Indexed Languages:** typescript (55), javascript (1)
-- **Graph Stats:** 56 code files | 260 commits across 1 git repo(s) | Updated 2026-12-03T18:26:45.391Z
+- **Graph Stats:** 56 code files | 261 commits across 1 git repo(s) | Updated 2026-12-03T18:27:36.370Z
 - **npm Scripts:** `dev`, `build`, `start`, `lint`
 - **Key Dependencies:** `@tanstack/react-query`, `isomorphic-dompurify`, `lenis`, `lucide-react`, `next`, `next-intl`, `next-themes`, `react`, `react-dom`, `react-quill-new`, `@tailwindcss/turbopack`, `@types/node`, `@types/react`, `@types/react-dom`, `babel-plugin-react-compiler`, `eslint`, `eslint-config-next`, `tailwindcss`
 
@@ -97,6 +97,7 @@
 - **[WARN]** [src/**] Check blast radius before changing exported function signatures or shared types.
 
 ## 6. Recent Git Activity
+- `2026-12-04` `6a486ffe` feat: add WhyBase project guardrails and context documentation
 - `2026-12-03` `2fdac02f` feat: enhance video player and editorial feed components
 - `2026-12-03` `a25cb65f` fix(layout): replace html h-full with min-h-screen body for accurate Lenis height
 - `2026-12-03` `4e28873d` fix(layout): remove Suspense boundaries around Navbar and Footer to fix hydration mismatch
@@ -106,4 +107,3 @@
 - `2026-12-03` `28d2cb08` feat(scroll): render minimal 3px floating right-edge scroll thumb
 - `2026-12-03` `72c71ae1` style(navbar): apply opaque square drawer styling and active mobile auth indicator
 - `2026-12-03` `7c522441` fix(navbar): move mobile drawer overlay outside sticky backdrop-blur header context
-- `2026-12-03` `83d29237` feat(navbar): extract useSlidingBar hook and animate Sign in/Register active indicator
