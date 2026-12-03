@@ -222,3 +222,59 @@ export default function AdminDashboardPage() {
       .catch(() => undefined);
   }, [user]);
 
+  const handleUploaded = useCallback((slot: HeroSlotKey, added: HeroImageItem[]) => {
+    setSlots((prev) => ({
+      ...prev,
+      [slot]: [...prev[slot], ...added],
+    }));
+  }, []);
+
+  const handleDeleted = useCallback((slot: HeroSlotKey, id: string) => {
+    setSlots((prev) => ({
+      ...prev,
+      [slot]: prev[slot].filter((item) => item.id !== id),
+    }));
+  }, []);
+
+  const handleLogout = async () => {
+    await logout();
+    router.push("/");
+  };
+
+  if (isLoading || !user) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background font-mono text-xs text-muted">
+        {tCommon("loading")}
+      </div>
+    );
+  }
+
+  if (user.role !== "admin") {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background p-6">
+        <div className="border border-press bg-surface p-6 font-mono text-xs text-press">
+          {tDash("accessDenied")}
+        </div>
+      </div>
+    );
+  }
+
+  const slotConfigs: Array<{ key: HeroSlotKey; title: string }> = [
+    { key: "left", title: tAdmin("slotLeft") },
+    { key: "topRight", title: tAdmin("slotTopRight") },
+    { key: "bottomLeft", title: tAdmin("slotBottomLeft") },
+    { key: "bottomRight", title: tAdmin("slotBottomRight") },
+  ];
+
+  const sidebarNav = (
+    <div className="flex h-full flex-col justify-between p-4">
+      <div>
+        <div className="flex h-10 items-center justify-between border-b border-border pb-3">
+          <Link
+            href="/"
+            className="font-masthead text-xl tracking-[0.1em] uppercase text-foreground"
+          >
+            {tNav("brand")}
+          </Link>
+          <button
+            type="button"
