@@ -56,3 +56,32 @@ export function AvatarUploadCard() {
   };
 
   return (
+    <div className="mt-4 flex flex-col gap-3 border-b border-border pb-4">
+      <div className="flex items-center gap-4">
+        <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-background">
+          {user.avatar ? (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              src={user.avatar}
+              alt={user.name}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <User className="h-6 w-6 text-muted" strokeWidth={1.5} />
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            onChange={handleFileChange}
+            className="hidden"
+          />
+          <button
+            type="button"
+            disabled={uploading}
+            onClick={() => fileInputRef.current?.click()}
+            className="inline-flex h-8 items-center rounded-full bg-accent px-4 font-mono text-xs text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60 cursor-pointer"
+          >
