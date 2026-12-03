@@ -126,3 +126,35 @@ function ImageCellSlider({
               src={image.src}
               alt={image.alt}
               draggable={false}
+              className="pointer-events-none block h-full w-full object-cover"
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const mapSlot = (items: HeroSlotItem[] | undefined): SlideImage[] =>
+  (items ?? []).map((item) => ({
+    id: item.id,
+    src: item.imageUrl,
+    alt: item.alt || "Sport",
+  }));
+
+export function Hero() {
+  const [slots, setSlots] = useState<{
+    left: SlideImage[];
+    topRight: SlideImage[];
+    bottomLeft: SlideImage[];
+    bottomRight: SlideImage[];
+  }>({
+    left: [],
+    topRight: [],
+    bottomLeft: [],
+    bottomRight: [],
+  });
+
+  useEffect(() => {
+    let active = true;
+
