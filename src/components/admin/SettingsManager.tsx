@@ -422,3 +422,122 @@ export function SettingsManager() {
             {tAdmin("settingsSocialHeading")}
           </h2>
 
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <SharedInput
+              label="GitHub URL"
+              type="url"
+              placeholder="https://github.com/..."
+              value={githubUrl}
+              onChange={(e) => setGithubUrl(e.target.value)}
+            />
+            <SharedInput
+              label="LinkedIn URL"
+              type="url"
+              placeholder="https://linkedin.com/in/..."
+              value={linkedinUrl}
+              onChange={(e) => setLinkedinUrl(e.target.value)}
+            />
+            <SharedInput
+              label="X / Twitter URL"
+              type="url"
+              placeholder="https://x.com/..."
+              value={twitterUrl}
+              onChange={(e) => setTwitterUrl(e.target.value)}
+            />
+            <SharedInput
+              label="Facebook URL"
+              type="url"
+              placeholder="https://facebook.com/..."
+              value={facebookUrl}
+              onChange={(e) => setFacebookUrl(e.target.value)}
+            />
+            <SharedInput
+              label="Instagram URL"
+              type="url"
+              placeholder="https://instagram.com/..."
+              value={instagramUrl}
+              onChange={(e) => setInstagramUrl(e.target.value)}
+            />
+            <SharedInput
+              label="YouTube URL"
+              type="url"
+              placeholder="https://youtube.com/..."
+              value={youtubeUrl}
+              onChange={(e) => setYoutubeUrl(e.target.value)}
+            />
+            <SharedInput
+              label="Website / Feed URL"
+              type="url"
+              placeholder="https://..."
+              value={websiteUrl}
+              onChange={(e) => setWebsiteUrl(e.target.value)}
+            />
+          </div>
+        </div>
+
+        {feedback && (
+          <p
+            className={`border bg-background px-3 py-2 font-mono text-xs ${
+              feedback.type === "err"
+                ? "border-press text-press"
+                : "border-accent text-accent"
+            }`}
+          >
+            {feedback.text}
+          </p>
+        )}
+
+        <div>
+          <button
+            type="submit"
+            disabled={saving}
+            className="h-10 rounded-full bg-accent px-5 font-mono text-xs text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60 cursor-pointer"
+          >
+            {saving ? tAdmin("saving") : tAdmin("saveSettings")}
+          </button>
+        </div>
+      </form>
+
+      <div className="flex flex-col gap-3 border border-border bg-surface p-5 xl:col-span-4">
+        <div className="flex items-center justify-between border-b border-border pb-3">
+          <h2 className="font-serif text-lg text-foreground">
+            {tAdmin("subscribersHeading")}
+          </h2>
+          <span className="font-mono text-xs text-muted">
+            {subscribers.length}
+          </span>
+        </div>
+
+        {subscribers.length === 0 ? (
+          <p className="py-4 font-mono text-xs text-muted">—</p>
+        ) : (
+          <div className="divide-y divide-border">
+            {subscribers.map((sub) => (
+              <div
+                key={sub.id}
+                className="flex items-center justify-between gap-3 py-2.5"
+              >
+                <div className="min-w-0">
+                  <p className="truncate font-mono text-xs text-foreground">
+                    {sub.email}
+                  </p>
+                  <p className="font-mono text-[10px] text-muted">
+                    {sub.locale} • {new Date(sub.createdAt).toLocaleDateString()}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  aria-label={tAdmin("deleteImage")}
+                  onClick={() => void handleDeleteSubscriber(sub.id)}
+                  className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border bg-background text-press transition-opacity hover:opacity-80 cursor-pointer"
+                >
+                  <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
