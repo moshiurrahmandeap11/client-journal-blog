@@ -190,28 +190,29 @@ export function Navbar() {
             })}
           </nav>
 
-          <div className="hidden items-center gap-2.5 lg:flex">
+          <div className="hidden items-center gap-4 lg:flex">
             <LanguageToggle />
+            <span aria-hidden="true" className="h-4 w-px bg-border" />
             <ThemeToggle />
 
             {!isLoading && user ? (
-              <div ref={profileMenuRef} className="relative border-l border-border pl-2.5">
+              <div ref={profileMenuRef} className="relative border-l border-border pl-4">
                 <button
                   type="button"
                   onClick={() => setProfileOpen((prev) => !prev)}
                   aria-expanded={profileOpen}
                   aria-label={user.name}
-                  className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full transition-opacity hover:opacity-80 cursor-pointer"
+                  className="flex h-8 w-8 items-center justify-center overflow-hidden text-foreground transition-opacity hover:opacity-70 cursor-pointer"
                 >
                   {user.avatar ? (
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img
                       src={user.avatar}
                       alt={user.name}
-                      className="h-full w-full rounded-full object-cover"
+                      className="h-7 w-7 rounded-full object-cover"
                     />
                   ) : (
-                    <User className="h-5 w-5 text-foreground" strokeWidth={1.5} />
+                    <User className="h-[18px] w-[18px] text-foreground" strokeWidth={1.6} />
                   )}
                 </button>
 
@@ -282,7 +283,7 @@ export function Navbar() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label="Menu"
             aria-expanded={mobileOpen}
-            className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-foreground transition-transform duration-200 active:scale-95 lg:hidden cursor-pointer"
+            className="relative inline-flex h-9 w-9 items-center justify-center text-foreground transition-transform duration-200 active:scale-95 lg:hidden cursor-pointer"
           >
             <span className="relative flex h-3.5 w-4 flex-col justify-between">
               <span
@@ -341,7 +342,7 @@ export function Navbar() {
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 aria-label="Close menu"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-foreground transition-transform duration-300 hover:rotate-90 active:scale-90 cursor-pointer"
+                className="inline-flex h-9 w-9 items-center justify-center border border-border bg-surface text-foreground transition-transform duration-300 hover:rotate-90 active:scale-90 cursor-pointer"
               >
                 <X className="h-4 w-4" strokeWidth={1.5} />
               </button>
