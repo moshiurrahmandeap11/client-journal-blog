@@ -73,7 +73,7 @@ export function EditorialFeed() {
             </h2>
 
             <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex rounded-full border border-border bg-background p-1 font-mono text-xs">
+              <div className="inline-flex border border-border bg-background p-1 font-mono text-xs">
                 {(
                   [
                     { key: "all", label: t("filterAll") },
@@ -86,7 +86,7 @@ export function EditorialFeed() {
                     key={tab.key}
                     type="button"
                     onClick={() => setMediaFilter(tab.key)}
-                    className={`rounded-full px-3.5 py-1 transition-colors cursor-pointer ${
+                    className={`px-3.5 py-1 transition-colors cursor-pointer ${
                       mediaFilter === tab.key
                         ? "bg-accent text-accent-foreground"
                         : "text-muted hover:text-foreground"
