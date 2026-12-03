@@ -1,6 +1,6 @@
 "use client";
 
-import { Trash2 } from "lucide-react";
+import { Play, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { MediaPreviewModal, PreviewMediaItem } from "@/components/shared";
@@ -8,10 +8,12 @@ import { apiFetch, apiUpload } from "@/lib/api";
 import { FileDropZone } from "./FileDropZone";
 
 type HeroSlotKey = "left" | "topRight" | "bottomLeft" | "bottomRight";
+type HeroMediaType = "IMAGE" | "VIDEO";
 
 interface HeroImageItem {
   id: string;
   slot: HeroSlotKey;
+  mediaType?: HeroMediaType;
   imageUrl: string;
   alt: string;
   order: number;
