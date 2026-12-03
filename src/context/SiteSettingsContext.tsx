@@ -42,3 +42,50 @@ interface SiteSettingsContextValue {
   refreshSettings: () => Promise<void>;
 }
 
+const SiteSettingsContext = createContext<SiteSettingsContextValue>({
+  settings: DEFAULT_SITE_SETTINGS,
+  setSettings: () => undefined,
+  refreshSettings: async () => undefined,
+});
+
+export function SiteSettingsProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const [settings, setSettings] = useState<SiteSettingsItem>(
+    DEFAULT_SITE_SETTINGS
+  );
+
+  const refreshSettings = useCallback(async () => {
+    try {
+      const res = await apiFetch<{ settings: SiteSettingsItem }>("/settings", {
+        method: "GET",
+      });
+      if (res.data?.settings) {
+        setSettings(res.data.settings);
+      }
+    } catch {
+      // Keep default fallback when backend is unreachable
+    }
+  }, []);
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      void refreshSettings();
+    });
+    return () => cancelAnimationFrame(id);
+  }, [refreshSettings]);
+
+  return (
+    <SiteSettingsContext.Provider
+      value={{ settings, setSettings, refreshSettings }}
+    >
+      {children}
+    </SiteSettingsContext.Provider>
+  );
+}
+
+export function useSiteSettings() {
+  return useContext(SiteSettingsContext);
+}
