@@ -28,3 +28,9 @@ export function ThemeToggle() {
       onClick={() => setTheme(isDark ? "light" : "dark")}
       aria-label={isDark ? t("themeLight") : t("themeDark")}
       className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-surface px-3 font-mono text-xs text-foreground transition-opacity hover:opacity-80 cursor-pointer"
+    >
+      {isDark ? <Sun className="h-3.5 w-3.5" strokeWidth={1.5} /> : <Moon className="h-3.5 w-3.5" strokeWidth={1.5} />}
+      <span>{isDark ? t("themeLight") : t("themeDark")}</span>
+    </button>
+  );
+}
