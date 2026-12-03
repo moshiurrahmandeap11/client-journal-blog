@@ -113,3 +113,73 @@ export function SharedSelect<T extends string = string>({
     <div ref={rootRef} className={`relative flex flex-col gap-1.5 ${containerClassName}`}>
       {label && <span className="font-mono text-xs text-muted">{label}</span>}
 
+      <button
+        type="button"
+        disabled={disabled}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={listboxId}
+        onClick={toggleOpen}
+        onKeyDown={handleKeyDown}
+        className={`flex h-10 w-full items-center justify-between gap-2 border px-3 text-left text-xs text-foreground outline-none transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 ${
+          open
+            ? "border-accent bg-background"
+            : "border-border bg-background hover:border-accent/60 focus-visible:border-accent"
+        } ${className}`}
+      >
+        <span className={selectedOption ? "truncate text-foreground" : "truncate text-muted"}>
+          {selectedOption ? selectedOption.label : placeholder}
+        </span>
+        <ChevronDown
+          className={`h-3.5 w-3.5 shrink-0 text-muted transition-transform duration-150 ${
+            open ? "rotate-180 text-accent" : ""
+          }`}
+          strokeWidth={1.6}
+        />
+      </button>
+
+      {open && (
+        <ul
+          id={listboxId}
+          role="listbox"
+          className="absolute top-full right-0 left-0 z-30 mt-1 max-h-60 overflow-y-auto border border-border bg-surface py-1 shadow-md"
+        >
+          {options.map((option, index) => {
+            const isSelected = option.value === value;
+            const isHighlighted = index === highlightedIndex;
+            return (
+              <li key={option.value} role="option" aria-selected={isSelected}>
+                <button
+                  type="button"
+                  onMouseEnter={() => setHighlightedIndex(index)}
+                  onClick={() => handleSelect(option.value)}
+                  className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
+                    isSelected
+                      ? "bg-accent text-accent-foreground"
+                      : isHighlighted
+                        ? "bg-background text-foreground"
+                        : "text-foreground hover:bg-background"
+                  }`}
+                >
+                  <span className="flex flex-col">
+                    <span>{option.label}</span>
+                    {option.description && (
+                      <span
+                        className={`font-mono text-[10px] ${
+                          isSelected ? "text-accent-foreground/80" : "text-muted"
+                        }`}
+                      >
+                        {option.description}
+                      </span>
+                    )}
+                  </span>
+                  {isSelected && <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={1.8} />}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
