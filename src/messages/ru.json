@@ -59,7 +59,7 @@
   "dashboard": {
     "userLabel": "Аккаунт читателя",
     "userTitle": "Личный кабинет",
-    "adminLabel": "РЕДАКЦИЯ",
+    "adminLabel": "Редакция",
     "adminTitle": "Панель администратора",
     "profileHeading": "Профиль",
     "sessionsHeading": "Активные сессии",
@@ -89,6 +89,10 @@
   },
   "admin": {
     "navHeroGrid": "Сетка Hero",
+    "navArticles": "Статьи",
+    "navPhotos": "Фото",
+    "navVideos": "Видео",
+    "navBio": "Пресс-ложа",
     "navProfile": "Профиль",
     "viewSite": "На сайт",
     "slotLeft": "Левая панель",
