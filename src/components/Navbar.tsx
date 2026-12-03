@@ -198,3 +198,43 @@ export function Navbar() {
                     <User className="h-5 w-5 text-foreground" strokeWidth={1.5} />
                   )}
                 </button>
+
+                {profileOpen && (
+                  <div className="absolute right-0 mt-2 w-56 border border-border bg-surface p-1.5 shadow-sm">
+                    <div className="border-b border-border px-3 py-2">
+                      <p className="truncate text-sm text-foreground">{user.name}</p>
+                      <p className="truncate font-mono text-[11px] text-muted">
+                        @{user.username}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-col gap-0.5 py-1.5">
+                      <Link
+                        href="/dashboard"
+                        onClick={() => setProfileOpen(false)}
+                        className="flex items-center gap-2.5 px-3 py-2 text-xs text-foreground transition-colors hover:bg-background"
+                      >
+                        <LayoutDashboard className="h-3.5 w-3.5 text-muted" strokeWidth={1.5} />
+                        <span>{t("dashboard")}</span>
+                      </Link>
+
+                      {user.role === "admin" && (
+                        <Link
+                          href="/admin"
+                          onClick={() => setProfileOpen(false)}
+                          className="flex items-center gap-2.5 px-3 py-2 text-xs text-accent transition-colors hover:bg-background"
+                        >
+                          <Shield className="h-3.5 w-3.5" strokeWidth={1.5} />
+                          <span>{t("admin")}</span>
+                        </Link>
+                      )}
+                    </div>
+
+                    <div className="border-t border-border pt-1.5">
+                      <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs text-press transition-colors hover:bg-background cursor-pointer"
+                      >
+                        <LogOut className="h-3.5 w-3.5" strokeWidth={1.5} />
+                        <span>{t("logout")}</span>
