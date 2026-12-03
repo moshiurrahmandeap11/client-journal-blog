@@ -47,3 +47,53 @@ export default function PhotosPage() {
             </p>
           </div>
 
+          <div className="mt-6">
+            <SportFilterBar value={sportFilter} onChange={setSportFilter} />
+          </div>
+
+          {loading ? (
+            <p className="mt-10 font-mono text-xs text-muted">{tCommon("loading")}</p>
+          ) : filtered.length === 0 ? (
+            <p className="mt-10 font-mono text-xs text-muted">{t("emptyItems")}</p>
+          ) : (
+            <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {filtered.map((photo) => (
+                <button
+                  key={photo.id}
+                  type="button"
+                  onClick={() => setLightboxPhoto(photo)}
+                  className="group flex flex-col border border-border bg-surface text-left transition-opacity hover:opacity-90 cursor-pointer"
+                >
+                  <div className="w-full overflow-hidden border-b border-border bg-background">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={photo.imageUrl}
+                      alt={getText(photo.title, photo.titleRu)}
+                      className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                  </div>
+                  <div className="flex w-full flex-col p-4">
+                    <span className="font-mono text-[10px] text-accent">
+                      {t(`sports.${photo.sport}`)} • {photo.venue}
+                    </span>
+                    <h2 className="mt-1.5 font-serif text-xl text-foreground">
+                      {getText(photo.title, photo.titleRu)}
+                    </h2>
+                    <p className="mt-2 text-sm text-muted">
+                      {getText(photo.caption, photo.captionRu)}
+                    </p>
+                    <span className="mt-3 font-mono text-[10px] text-muted">
+                      {photo.takenAt} • {photo.credit}
+                    </span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <PhotoLightboxModal photo={lightboxPhoto} onClose={() => setLightboxPhoto(null)} />
+    </>
+  );
+}
