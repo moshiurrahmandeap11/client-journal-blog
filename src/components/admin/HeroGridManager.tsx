@@ -129,42 +129,61 @@ export function HeroGridManager() {
 
               {items.length > 0 && (
                 <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4">
-                  {items.map((item) => (
-                    <div
-                      key={item.id}
-                      className="relative aspect-video overflow-hidden border border-border bg-background"
-                    >
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setPreviewItem({
-                            kind: "image",
-                            src: item.imageUrl,
-                            title: item.alt || title,
-                            subtitle: title,
-                          })
-                        }
-                        aria-label={`Preview ${title}`}
-                        className="h-full w-full cursor-pointer"
+                  {items.map((item) => {
+                    const isVideo = item.mediaType === "VIDEO";
+                    return (
+                      <div
+                        key={item.id}
+                        className="relative aspect-video overflow-hidden border border-border bg-background"
                       >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={item.imageUrl}
-                          alt={item.alt || title}
-                          className="h-full w-full object-cover"
-                        />
-                      </button>
-                      <button
-                        type="button"
-                        disabled={deletingId === item.id}
-                        aria-label={tAdmin("deleteImage")}
-                        onClick={() => void handleDelete(key, item.id)}
-                        className="absolute top-1 right-1 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-background/90 text-press transition-opacity hover:opacity-100 disabled:opacity-50 cursor-pointer"
-                      >
-                        <Trash2 className="h-3 w-3" strokeWidth={1.5} />
-                      </button>
-                    </div>
-                  ))}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPreviewItem({
+                              kind: "image",
+                              src: item.imageUrl,
+                              title: item.alt || title,
+                              subtitle: title,
+                            })
+                          }
+                          aria-label={`Preview ${title}`}
+                          className="group relative h-full w-full cursor-pointer"
+                        >
+                          {isVideo ? (
+                            <>
+                              <video
+                                src={item.imageUrl}
+                                muted
+                                preload="metadata"
+                                className="h-full w-full object-cover"
+                              />
+                              <span className="absolute inset-0 flex items-center justify-center bg-foreground/20 transition-colors group-hover:bg-foreground/35">
+                                <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-accent text-accent-foreground">
+                                  <Play className="ml-0.5 h-3 w-3" strokeWidth={1.8} />
+                                </span>
+                              </span>
+                            </>
+                          ) : (
+                            /* eslint-disable-next-line @next/next/no-img-element */
+                            <img
+                              src={item.imageUrl}
+                              alt={item.alt || title}
+                              className="h-full w-full object-cover"
+                            />
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={deletingId === item.id}
+                          aria-label={tAdmin("deleteImage")}
+                          onClick={() => void handleDelete(key, item.id)}
+                          className="absolute top-1 right-1 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-background/90 text-press transition-opacity hover:opacity-100 disabled:opacity-50 cursor-pointer"
+                        >
+                          <Trash2 className="h-3 w-3" strokeWidth={1.5} />
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </div>
