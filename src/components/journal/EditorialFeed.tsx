@@ -9,13 +9,10 @@ import {
   ArticleItem,
   JournalistBioItem,
   PhotoEssayItem,
-  SportType,
   VideoDispatchItem,
 } from "@/types/journal";
 import {
   PhotoLightboxModal,
-  SportFilter,
-  SportFilterBar,
   VideoPlayerModal,
 } from "./MediaModals";
 import { VideoPreviewCard } from "./VideoPreviewCard";
@@ -33,7 +30,6 @@ export function EditorialFeed() {
   const [bio, setBio] = useState<JournalistBioItem | null>(null);
 
   const [mediaFilter, setMediaFilter] = useState<MediaFilter>("all");
-  const [sportFilter, setSportFilter] = useState<SportFilter>("ALL");
   const [lightboxPhoto, setLightboxPhoto] = useState<PhotoEssayItem | null>(null);
   const [activeVideo, setActiveVideo] = useState<VideoDispatchItem | null>(null);
 
@@ -58,23 +54,20 @@ export function EditorialFeed() {
     .filter((a) => a.id !== leadArticle?.id)
     .slice(0, 3);
 
-  const filterBySport = <T extends { sport: SportType }>(list: T[]) =>
-    sportFilter === "ALL" ? list : list.filter((item) => item.sport === sportFilter);
-
   const visibleArticles =
-    mediaFilter === "all" || mediaFilter === "articles" ? filterBySport(articles) : [];
+    mediaFilter === "all" || mediaFilter === "articles" ? articles : [];
   const visiblePhotos =
-    mediaFilter === "all" || mediaFilter === "photos" ? filterBySport(photos) : [];
+    mediaFilter === "all" || mediaFilter === "photos" ? photos : [];
   const visibleVideos =
-    mediaFilter === "all" || mediaFilter === "videos" ? filterBySport(videos) : [];
+    mediaFilter === "all" || mediaFilter === "videos" ? videos : [];
 
   const getText = (en: string, ru: string | null) => (isRu && ru ? ru : en);
 
   return (
     <>
-      <section id="photos" className="border-b border-border bg-surface py-12 sm:py-16">
+      <section id="photos" className="border-b border-border bg-background py-12 sm:py-16">
         <div id="videos" className="mx-auto w-11/12 md:w-9/12">
-          <div className="flex flex-col justify-between gap-4 border-b border-border pb-6 md:flex-row md:items-end">
+          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <h2 className="font-serif text-2xl text-foreground sm:text-4xl">
               {t("archiveTitle")}
             </h2>
@@ -103,21 +96,6 @@ export function EditorialFeed() {
                   </button>
                 ))}
               </div>
-            </div>
-          </div>
-
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-            <SportFilterBar value={sportFilter} onChange={setSportFilter} />
-            <div className="flex items-center gap-4 font-mono text-xs text-accent">
-              <Link href="/articles" className="hover:underline underline-offset-4">
-                {t("filterArticles")}
-              </Link>
-              <Link href="/photos" className="hover:underline underline-offset-4">
-                {t("filterPhotos")}
-              </Link>
-              <Link href="/videos" className="hover:underline underline-offset-4">
-                {t("filterVideos")}
-              </Link>
             </div>
           </div>
 
