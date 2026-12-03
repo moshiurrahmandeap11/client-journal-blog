@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { FormEvent, useEffect, useState } from "react";
 import { AvatarUploadCard } from "@/components/AvatarUploadCard";
+import { SharedInput } from "@/components/shared";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "@/i18n/navigation";
 import { apiFetch } from "@/lib/api";
@@ -79,8 +80,7 @@ export default function UserDashboardPage() {
     <section className="py-12 sm:py-16">
       <div className="mx-auto w-11/12 md:w-9/12">
         <div className="border-b border-border pb-6">
-          <p className="font-mono text-xs tracking-wider text-accent">{t("userLabel")}</p>
-          <h1 className="mt-2 font-serif text-3xl text-foreground sm:text-4xl">
+          <h1 className="font-serif text-3xl text-foreground sm:text-4xl">
             {t("userTitle")}
           </h1>
         </div>
@@ -102,7 +102,7 @@ export default function UserDashboardPage() {
               </div>
               <div className="flex justify-between gap-4 border-b border-border pb-2">
                 <dt className="font-mono text-xs text-muted">{t("roleLabel")}</dt>
-                <dd className="font-mono text-xs uppercase text-accent">{user.role}</dd>
+                <dd className="font-mono text-xs text-accent">{user.role}</dd>
               </div>
               <div className="flex justify-between gap-4">
                 <dt className="font-mono text-xs text-muted">{t("statusLabel")}</dt>
