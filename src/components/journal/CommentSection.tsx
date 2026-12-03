@@ -318,3 +318,111 @@ function CommentNode({
             );
           })}
 
+          {hiddenRepliesCount > 0 && (
+            <div className="relative pt-1">
+              {depth < MAX_VISUAL_DEPTH && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -left-4 top-0 h-4 w-4 rounded-bl-xl border-b-[1.5px] border-l-[1.5px] border-border sm:-left-5 sm:w-5"
+                />
+              )}
+              <button
+                type="button"
+                onClick={() => setExpanded((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1 text-xs text-accent transition-colors hover:border-accent cursor-pointer"
+              >
+                <CornerDownRight className="h-3.5 w-3.5" strokeWidth={1.6} />
+                <span>
+                  {expanded
+                    ? tComments("hideReplies")
+                    : hiddenRepliesCount === 1
+                      ? tComments("viewSingleReply")
+                      : tComments("viewReplies", { count: hiddenRepliesCount })}
+                </span>
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+interface CommentSectionProps {
+  targetType: CommentTargetType;
+  targetId: string;
+}
+
+export function CommentSection({
+  targetType,
+  targetId,
+}: CommentSectionProps) {
+  const tComments = useTranslations("comments");
+  const tCommon = useTranslations("common");
+  const { user, isLoading: authLoading } = useAuth();
+
+  const [comments, setComments] = useState<CommentItem[]>([]);
+  const [loadedKey, setLoadedKey] = useState("");
+  const [newComment, setNewComment] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  const [activeReplyId, setActiveReplyId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const itemKey = `${targetType}:${targetId}`;
+  const loading = loadedKey !== itemKey;
+
+  useEffect(() => {
+    let cancelled = false;
+    apiFetch<{ comments: CommentItem[]; totalCount: number }>(
+      `/comments?targetType=${targetType}&targetId=${encodeURIComponent(targetId)}`,
+      { method: "GET" },
+      false
+    )
+      .then((res) => {
+        if (cancelled) return;
+        setComments(res.data?.comments ?? []);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setComments([]);
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoadedKey(`${targetType}:${targetId}`);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [targetType, targetId]);
+
+  const totalCount = countTreeNodes(comments);
+
+  const handlePostComment = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!user || !newComment.trim() || submitting) return;
+
+    setError("");
+    setSubmitting(true);
+    try {
+      const res = await apiFetch<{ comment: CommentItem }>("/comments", {
+        method: "POST",
+        body: JSON.stringify({
+          targetType,
+          targetId,
+          content: newComment.trim(),
+        }),
+      });
+      if (res.data?.comment) {
+        setComments((prev) => [res.data!.comment, ...prev]);
+        setNewComment("");
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : tCommon("errorGeneric"));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
