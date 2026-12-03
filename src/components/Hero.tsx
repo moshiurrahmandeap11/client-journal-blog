@@ -190,3 +190,34 @@ export function Hero() {
 
         <div className="grid min-h-0 min-w-0 h-full grid-rows-2 gap-0 lg:col-span-5">
           <div className="min-h-0 min-w-0 h-full w-full">
+            <ImageCellSlider
+              images={slots.topRight}
+              intervalMs={3600}
+              initialDelayMs={900}
+              direction="vertical"
+            />
+          </div>
+
+          <div className="grid min-h-0 min-w-0 h-full w-full grid-cols-2 gap-0">
+            <div className="min-h-0 min-w-0 h-full w-full">
+              <ImageCellSlider
+                images={slots.bottomLeft}
+                intervalMs={4900}
+                initialDelayMs={1800}
+                direction="horizontal"
+              />
+            </div>
+            <div className="min-h-0 min-w-0 h-full w-full">
+              <ImageCellSlider
+                images={slots.bottomRight}
+                intervalMs={4100}
+                initialDelayMs={600}
+                direction="vertical"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
