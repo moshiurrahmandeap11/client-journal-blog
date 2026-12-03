@@ -12,3 +12,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       disableTransitionOnChange
       scriptProps={{ type: "application/json" }}
     >
+      {children}
+    </NextThemesProvider>
+  );
+}
