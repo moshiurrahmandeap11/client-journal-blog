@@ -101,6 +101,7 @@
     "slotBottomLeft": "Bottom Left",
     "slotBottomRight": "Bottom Right",
     "dropZone": "Drop images or click",
+    "dropHeroMedia": "Drop images or videos (.mp4/.webm) or click",
     "dropSingleImage": "Drop thumbnail (.gif, .jpg, .png, .webp) or click",
     "dropExtraImages": "Drop extra images or click",
     "dropVideo": "Drop video (.mp4/.webm, max 100MB) or click",
