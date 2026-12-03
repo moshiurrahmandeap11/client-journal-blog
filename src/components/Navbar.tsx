@@ -159,11 +159,11 @@ export function Navbar() {
             <span
               aria-hidden="true"
               style={{
-                transform: `translateX(${pillStyle.left - 4}px)`,
+                transform: `translateX(${pillStyle.left}px)`,
                 width: `${pillStyle.width}px`,
                 opacity: pillStyle.visible ? 1 : 0,
               }}
-              className="pointer-events-none absolute top-1 bottom-1 left-1 rounded-full border border-foreground/15 bg-background/75 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_2px_8px_rgba(17,17,17,0.06)] transition-[transform,width,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] dark:border-foreground/20 dark:bg-foreground/12 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_2px_10px_rgba(0,0,0,0.4)]"
+              className="pointer-events-none absolute bottom-0 left-0 h-[3px] bg-foreground transition-[transform,width,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
             />
             {navItems.map((item) => {
               const isActive = activeNavKey === item.key;
