@@ -55,3 +55,22 @@ async function requestWithAuthRetry<T>(
   }
 
   return payload;
+}
+
+export async function apiFetch<T>(
+  endpoint: string,
+  options: RequestInit = {},
+  retryOnUnauthorized = true
+): Promise<ApiResponse<T>> {
+  return requestWithAuthRetry<T>(
+    endpoint,
+    {
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...(options.headers || {}),
+      },
+    },
+    retryOnUnauthorized
+  );
+}
