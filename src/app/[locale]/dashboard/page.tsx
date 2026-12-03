@@ -97,3 +97,36 @@ export default function UserDashboardPage() {
                 <dd className="font-mono text-xs text-foreground">@{user.username}</dd>
               </div>
               <div className="flex justify-between gap-4 border-b border-border pb-2">
+                <dt className="font-mono text-xs text-muted">{t("emailLabel")}</dt>
+                <dd className="text-foreground">{user.email}</dd>
+              </div>
+              <div className="flex justify-between gap-4 border-b border-border pb-2">
+                <dt className="font-mono text-xs text-muted">{t("roleLabel")}</dt>
+                <dd className="font-mono text-xs uppercase text-accent">{user.role}</dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="font-mono text-xs text-muted">{t("statusLabel")}</dt>
+                <dd className="font-mono text-xs text-foreground">{user.status}</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div className="border border-border bg-surface p-6 lg:col-span-7">
+            <h2 className="border-b border-border pb-3 font-serif text-xl text-foreground">
+              {t("securityHeading")}
+            </h2>
+            <form onSubmit={handlePasswordChange} className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <label className="flex flex-col gap-1.5">
+                <span className="font-mono text-xs text-muted">{t("currentPassword")}</span>
+                <input
+                  type="password"
+                  required
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  className="h-10 border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-accent"
+                />
+              </label>
+
+              <label className="flex flex-col gap-1.5">
+                <span className="font-mono text-xs text-muted">{t("newPassword")}</span>
+                <input
