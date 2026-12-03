@@ -42,6 +42,19 @@ export default async function LocaleLayout({
       suppressHydrationWarning
       className="h-full antialiased"
     >
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400&display=swap"
+        />
+      </head>
       <body
         suppressHydrationWarning
         className="min-h-full bg-background text-foreground font-sans"
@@ -49,10 +62,17 @@ export default async function LocaleLayout({
         <ThemeProvider>
           <NextIntlClientProvider locale={locale} messages={messages}>
             <AuthProvider>
-              <div className="flex min-h-screen flex-col bg-background text-foreground">
-                <Navbar />
-                <main className="flex-1">{children}</main>
-              </div>
+              <SiteSettingsProvider>
+                <div className="flex min-h-screen flex-col bg-background text-foreground">
+                  <Suspense fallback={<div className="h-16 border-b border-border bg-background" />}>
+                    <Navbar />
+                  </Suspense>
+                  <main className="flex-1">{children}</main>
+                  <Suspense fallback={null}>
+                    <Footer />
+                  </Suspense>
+                </div>
+              </SiteSettingsProvider>
             </AuthProvider>
           </NextIntlClientProvider>
         </ThemeProvider>
