@@ -91,3 +91,32 @@ export default function RegisterPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="h-10 border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-accent"
+              />
+            </label>
+
+            {error && (
+              <p className="border border-press bg-background px-3 py-2 font-mono text-xs text-press">
+                {error}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="mt-2 h-11 rounded-full bg-accent px-5 font-mono text-xs tracking-wide text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60 cursor-pointer"
+            >
+              {submitting ? t("submitting") : t("registerButton")}
+            </button>
+          </form>
+
+          <div className="mt-6 border-t border-border pt-4 font-sans text-xs text-muted">
+            {t("hasAccount")}{" "}
+            <Link href="/login" className="text-accent underline underline-offset-4">
+              {t("goLogin")}
+            </Link>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
