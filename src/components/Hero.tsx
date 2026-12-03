@@ -30,3 +30,35 @@ interface ImageCellSliderProps {
   initialDelayMs?: number;
   direction?: "horizontal" | "vertical";
 }
+
+function ImageCellSlider({
+  images,
+  intervalMs,
+  initialDelayMs = 0,
+  direction = "horizontal",
+}: ImageCellSliderProps) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragOffset, setDragOffset] = useState(0);
+  const startCoordRef = useRef<number | null>(null);
+
+  const safeIndex = images.length > 0 ? activeIndex % images.length : 0;
+
+  useEffect(() => {
+    if (images.length <= 1 || isHovered || isDragging) return;
+
+    let intervalId: ReturnType<typeof setInterval> | undefined;
+    const timeoutId = setTimeout(() => {
+      intervalId = setInterval(() => {
+        setActiveIndex((prev) => (prev + 1) % images.length);
+      }, intervalMs);
+    }, initialDelayMs);
+
+    return () => {
+      clearTimeout(timeoutId);
+      if (intervalId) clearInterval(intervalId);
+    };
+  }, [images.length, intervalMs, initialDelayMs, isHovered, isDragging]);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
