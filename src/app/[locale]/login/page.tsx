@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { FormEvent, useState } from "react";
+import { SharedInput } from "@/components/shared";
 import { AuthUser, useAuth } from "@/context/AuthContext";
 import { Link, useRouter } from "@/i18n/navigation";
 import { apiFetch } from "@/lib/api";
@@ -51,16 +52,13 @@ export default function LoginPage() {
           <p className="mt-2 font-sans text-sm text-muted">{t("loginSubtitle")}</p>
 
           <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
-            <label className="flex flex-col gap-1.5">
-              <span className="font-mono text-xs text-muted">{t("identifierLabel")}</span>
-              <input
-                type="text"
-                required
-                value={identifier}
-                onChange={(e) => setIdentifier(e.target.value)}
-                className="h-10 border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-accent"
-              />
-            </label>
+            <SharedInput
+              label={t("identifierLabel")}
+              type="text"
+              required
+              value={identifier}
+              onChange={(e) => setIdentifier(e.target.value)}
+            />
 
             <label className="flex flex-col gap-1.5">
               <span className="font-mono text-xs text-muted">{t("passwordLabel")}</span>
