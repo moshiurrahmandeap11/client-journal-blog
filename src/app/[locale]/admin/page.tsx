@@ -106,22 +106,25 @@ export default function AdminDashboardPage() {
     );
   }
 
-  const slotConfigs: Array<{ key: HeroSlotKey; title: string }> = [
-    { key: "left", title: tAdmin("slotLeft") },
-    { key: "topRight", title: tAdmin("slotTopRight") },
-    { key: "bottomLeft", title: tAdmin("slotBottomLeft") },
-    { key: "bottomRight", title: tAdmin("slotBottomRight") },
+  const navItems: Array<{ key: AdminTab; label: string; icon: typeof Images }> = [
+    { key: "hero", label: tAdmin("navHeroGrid"), icon: Images },
+    { key: "articles", label: tAdmin("navArticles"), icon: FileText },
+    { key: "photos", label: tAdmin("navPhotos"), icon: Camera },
+    { key: "videos", label: tAdmin("navVideos"), icon: Film },
+    { key: "bio", label: tAdmin("navBio"), icon: BadgeInfo },
+    { key: "settings", label: tAdmin("navSettings"), icon: Settings },
+    { key: "profile", label: tAdmin("navProfile"), icon: User },
   ];
+
+  const activeTitle =
+    navItems.find((item) => item.key === activeTab)?.label ?? tAdmin("navHeroGrid");
 
   const sidebarNav = (
     <div className="flex h-full flex-col justify-between p-4">
       <div>
         <div className="flex h-10 items-center justify-between border-b border-border pb-3">
-          <Link
-            href="/"
-            className="font-masthead text-xl tracking-[0.1em] uppercase text-foreground"
-          >
-            {tNav("brand")}
+          <Link href="/">
+            <BrandMark />
           </Link>
           <button
             type="button"
@@ -134,37 +137,28 @@ export default function AdminDashboardPage() {
         </div>
 
         <nav className="mt-5 flex flex-col gap-1.5">
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab("hero");
-              setSidebarOpen(false);
-            }}
-            className={`flex items-center gap-2.5 rounded-full px-4 py-2 text-left text-xs transition-colors cursor-pointer ${
-              activeTab === "hero"
-                ? "bg-accent text-accent-foreground"
-                : "text-foreground hover:bg-background"
-            }`}
-          >
-            <Images className="h-4 w-4" strokeWidth={1.5} />
-            <span>{tAdmin("navHeroGrid")}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab("profile");
-              setSidebarOpen(false);
-            }}
-            className={`flex items-center gap-2.5 rounded-full px-4 py-2 text-left text-xs transition-colors cursor-pointer ${
-              activeTab === "profile"
-                ? "bg-accent text-accent-foreground"
-                : "text-foreground hover:bg-background"
-            }`}
-          >
-            <User className="h-4 w-4" strokeWidth={1.5} />
-            <span>{tAdmin("navProfile")}</span>
-          </button>
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.key;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => {
+                  selectTab(item.key);
+                  setSidebarOpen(false);
+                }}
+                className={`flex items-center gap-2.5 rounded-full px-4 py-2 text-left text-xs transition-colors cursor-pointer ${
+                  isActive
+                    ? "bg-accent text-accent-foreground"
+                    : "text-foreground hover:bg-background"
+                }`}
+              >
+                <Icon className="h-4 w-4" strokeWidth={1.5} />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
         </nav>
       </div>
 
