@@ -62,3 +62,35 @@ function ImageCellSlider({
   }, [images.length, intervalMs, initialDelayMs, isHovered, isDragging]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    startCoordRef.current = direction === "vertical" ? e.clientY : e.clientX;
+    setIsDragging(true);
+    setDragOffset(0);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDragging || startCoordRef.current === null) return;
+    const currentCoord = direction === "vertical" ? e.clientY : e.clientX;
+    setDragOffset(currentCoord - startCoordRef.current);
+  };
+
+  const finishDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDragging) return;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+
+    const threshold = 40;
+    if (images.length > 1) {
+      if (dragOffset < -threshold) {
+        setActiveIndex((prev) => (prev + 1) % images.length);
+      } else if (dragOffset > threshold) {
+        setActiveIndex((prev) => (prev - 1 + images.length) % images.length);
+      }
+    }
+
+    startCoordRef.current = null;
+    setIsDragging(false);
+    setDragOffset(0);
+  };
