@@ -116,28 +116,22 @@ export default function UserDashboardPage() {
               {t("securityHeading")}
             </h2>
             <form onSubmit={handlePasswordChange} className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <label className="flex flex-col gap-1.5">
-                <span className="font-mono text-xs text-muted">{t("currentPassword")}</span>
-                <input
-                  type="password"
-                  required
-                  value={currentPassword}
-                  onChange={(e) => setCurrentPassword(e.target.value)}
-                  className="h-10 border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-accent"
-                />
-              </label>
+              <SharedInput
+                label={t("currentPassword")}
+                type="password"
+                required
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+              />
 
-              <label className="flex flex-col gap-1.5">
-                <span className="font-mono text-xs text-muted">{t("newPassword")}</span>
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  className="h-10 border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-accent"
-                />
-              </label>
+              <SharedInput
+                label={t("newPassword")}
+                type="password"
+                required
+                minLength={6}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+              />
 
               {feedback && (
                 <p
