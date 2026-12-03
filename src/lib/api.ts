@@ -17,3 +17,22 @@ async function attemptTokenRefresh(): Promise<boolean> {
       credentials: "include",
     })
       .then((res) => res.ok)
+      .catch(() => false)
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+}
+
+async function requestWithAuthRetry<T>(
+  endpoint: string,
+  init: RequestInit,
+  retryOnUnauthorized: boolean
+): Promise<ApiResponse<T>> {
+  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    ...init,
+    credentials: "include",
+  });
+
+  if (
