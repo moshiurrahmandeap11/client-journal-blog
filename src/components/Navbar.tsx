@@ -336,9 +336,8 @@ export function Navbar() {
                   setSelectedNav("home");
                   setMobileOpen(false);
                 }}
-                className="font-masthead text-[22px] tracking-[0.1em] uppercase text-foreground"
               >
-                {t("brand")}
+                <BrandMark />
               </Link>
               <button
                 type="button"
@@ -359,6 +358,9 @@ export function Navbar() {
                     href={item.href}
                     onClick={() => {
                       setSelectedNav(item.key);
+                      if (item.key !== "home") {
+                        window.dispatchEvent(new CustomEvent("journal:filter", { detail: item.key }));
+                      }
                       setMobileOpen(false);
                     }}
                     style={{
