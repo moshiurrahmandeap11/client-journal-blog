@@ -1,10 +1,20 @@
+import { prepareUploadFormData } from "./imageToWebp";
+
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:6052/api/v1";
+
+export interface PaginationMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
 
 export interface ApiResponse<T> {
   success: boolean;
   message: string;
   data?: T;
+  meta?: PaginationMeta;
   errorSources?: Array<{ path: string; message: string }>;
 }
 
