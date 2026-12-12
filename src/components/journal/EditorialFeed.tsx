@@ -8,8 +8,10 @@ import { useNearViewport } from "@/hooks/useNearViewport";
 import { useSlidingIndicator } from "@/hooks/useSlidingIndicator";
 import { Link } from "@/i18n/navigation";
 import {
+  getCategoryLabel,
   useArticlesQuery,
   useBioQuery,
+  useCategoriesQuery,
   usePhotosQuery,
   useVideosQuery,
 } from "@/lib/queries";
@@ -45,6 +47,7 @@ export function EditorialFeed() {
     rootMargin: "60px 0px",
     once: true,
   });
+  const { data: categories = [] } = useCategoriesQuery();
   const { ref: bioRef, isNear: bioNear } = useNearViewport<HTMLDivElement>({
     rootMargin: "320px 0px",
     once: true,
