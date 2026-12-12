@@ -291,7 +291,6 @@ export function SettingsManager() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <SharedInput
               label={tAdmin("taglineEn")}
-              required
               value={tagline}
               onChange={(e) => setTagline(e.target.value)}
               translateFrom={{

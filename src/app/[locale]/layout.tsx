@@ -12,7 +12,7 @@ import { routing } from "@/i18n/routing";
 import "../globals.css";
 
 export const metadata: Metadata = {
-  title: "The Touchline — Sports Journal",
+  title: "STNN Sports",
   description: "Match reports, photo essays, and sideline video.",
 };
 
