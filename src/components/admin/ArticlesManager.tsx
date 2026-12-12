@@ -12,7 +12,7 @@ import {
   SharedTextarea,
 } from "@/components/shared";
 import { apiFetch, apiUpload } from "@/lib/api";
-import { queryKeys } from "@/lib/queries";
+import { queryKeys, useCategoriesQuery } from "@/lib/queries";
 import {
   ARTICLE_CATEGORY_OPTIONS,
   ArticleCategory,
@@ -28,8 +28,33 @@ const stripHtml = (html: string) =>
 
 export function ArticlesManager() {
   const queryClient = useQueryClient();
+  const locale = useLocale();
   const tAdmin = useTranslations("admin");
   const tCommon = useTranslations("common");
+  const { data: sportCategories = [] } = useCategoriesQuery("SPORT");
+  const { data: articleCategories = [] } = useCategoriesQuery("ARTICLE");
+
+  const sportOptions = useMemo(
+    () =>
+      sportCategories.length > 0
+        ? sportCategories.map((c) => ({
+            value: c.slug,
+            label: locale === "ru" ? c.nameRu || c.name : c.name,
+          }))
+        : SPORT_OPTIONS,
+    [sportCategories, locale]
+  );
+
+  const categoryOptions = useMemo(
+    () =>
+      articleCategories.length > 0
+        ? articleCategories.map((c) => ({
+            value: c.slug,
+            label: locale === "ru" ? c.nameRu || c.name : c.name,
+          }))
+        : ARTICLE_CATEGORY_OPTIONS,
+    [articleCategories, locale]
+  );
 
   const [articles, setArticles] = useState<ArticleItem[]>([]);
   const [title, setTitle] = useState("");
