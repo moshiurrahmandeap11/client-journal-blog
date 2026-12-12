@@ -8,7 +8,8 @@ import {
   SportFilterBar,
 } from "@/components/journal/MediaModals";
 import { VideoPreviewCard } from "@/components/journal/VideoPreviewCard";
-import { useVideosQuery } from "@/lib/queries";
+import { InfiniteScrollTrigger } from "@/components/shared";
+import { useInfiniteVideosQuery } from "@/lib/queries";
 import { VideoDispatchItem } from "@/types/journal";
 
 const VideoPlayerModal = dynamic(
@@ -21,13 +22,19 @@ export default function VideosPage() {
   const tNav = useTranslations("nav");
   const tCommon = useTranslations("common");
 
-  const { data, isLoading: loading } = useVideosQuery();
-  const videos = useMemo(() => data ?? [], [data]);
   const [sportFilter, setSportFilter] = useState<SportFilter>("ALL");
+  const {
+    data,
+    isLoading: loading,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  } = useInfiniteVideosQuery(sportFilter, 10);
+  const filtered = useMemo(
+    () => data?.pages.flatMap((page) => page.items) ?? [],
+    [data]
+  );
   const [activeVideo, setActiveVideo] = useState<VideoDispatchItem | null>(null);
-
-  const filtered =
-    sportFilter === "ALL" ? videos : videos.filter((v) => v.sport === sportFilter);
 
   return (
     <>
