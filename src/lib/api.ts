@@ -91,11 +91,12 @@ export async function apiUpload<T>(
   method: "POST" | "PATCH" | "PUT" = "PATCH",
   retryOnUnauthorized = true
 ): Promise<ApiResponse<T>> {
+  const preparedBody = await prepareUploadFormData(formData);
   return requestWithAuthRetry<T>(
     endpoint,
     {
       method,
-      body: formData,
+      body: preparedBody,
     },
     retryOnUnauthorized
   );
