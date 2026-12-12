@@ -2,7 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { Trash2, X } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import {
   MediaPreviewModal,
@@ -148,7 +148,7 @@ export function PhotosManager() {
             label={tAdmin("sport")}
             value={sport}
             onChange={setSport}
-            options={SPORT_OPTIONS}
+            options={sportOptions}
           />
           <SharedInput
             label={tAdmin("venue")}
