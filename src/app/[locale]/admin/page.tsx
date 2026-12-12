@@ -9,6 +9,7 @@ import {
   Images,
   LogOut,
   Settings,
+  Tags,
   User,
   X,
 } from "lucide-react";
@@ -20,6 +21,7 @@ import { LanguageToggle } from "@/components/LanguageToggle";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ArticlesManager } from "@/components/admin/ArticlesManager";
 import { BioManager } from "@/components/admin/BioManager";
+import { CategoriesManager } from "@/components/admin/CategoriesManager";
 import { HeroGridManager } from "@/components/admin/HeroGridManager";
 import { PhotosManager } from "@/components/admin/PhotosManager";
 import { SettingsManager } from "@/components/admin/SettingsManager";
@@ -111,6 +113,7 @@ export default function AdminDashboardPage() {
     { key: "articles", label: tAdmin("navArticles"), icon: FileText },
     { key: "photos", label: tAdmin("navPhotos"), icon: Camera },
     { key: "videos", label: tAdmin("navVideos"), icon: Film },
+    { key: "categories", label: tAdmin("navCategories"), icon: Tags },
     { key: "bio", label: tAdmin("navBio"), icon: BadgeInfo },
     { key: "settings", label: tAdmin("navSettings"), icon: Settings },
     { key: "profile", label: tAdmin("navProfile"), icon: User },
@@ -270,6 +273,7 @@ export default function AdminDashboardPage() {
           {activeTab === "articles" && <ArticlesManager />}
           {activeTab === "photos" && <PhotosManager />}
           {activeTab === "videos" && <VideosManager />}
+          {activeTab === "categories" && <CategoriesManager />}
           {activeTab === "bio" && <BioManager />}
           {activeTab === "settings" && <SettingsManager />}
           {activeTab === "profile" && (
