@@ -16,26 +16,42 @@ export function SportFilterBar({
   value: SportFilter;
   onChange: (next: SportFilter) => void;
 }) {
+  const locale = useLocale();
   const t = useTranslations("journal");
+  const { data: sportCategories = [] } = useCategoriesQuery("SPORT");
+  const isRu = locale === "ru";
+
+  const items: Array<{ key: SportFilter; label: string }> = [
+    { key: "ALL", label: t("sports.ALL") },
+    ...(sportCategories.length > 0
+      ? sportCategories.map((c) => ({
+          key: c.slug,
+          label: isRu ? c.nameRu || c.name : c.name,
+        }))
+      : (["FOOTBALL", "TENNIS", "BASKETBALL", "ATHLETICS"] as const).map(
+          (sportKey) => ({
+            key: sportKey,
+            label: t(`sports.${sportKey}`),
+          })
+        )),
+  ];
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {(["ALL", "FOOTBALL", "TENNIS", "BASKETBALL", "ATHLETICS"] as const).map(
-        (sportKey) => (
-          <button
-            key={sportKey}
-            type="button"
-            onClick={() => onChange(sportKey)}
-            className={`rounded-full border px-3 py-1 font-mono text-[11px] transition-colors cursor-pointer ${
-              value === sportKey
-                ? "border-foreground bg-foreground text-background"
-                : "border-border bg-background text-muted hover:text-foreground"
-            }`}
-          >
-            {t(`sports.${sportKey}`)}
-          </button>
-        )
-      )}
+      {items.map((item) => (
+        <button
+          key={item.key}
+          type="button"
+          onClick={() => onChange(item.key)}
+          className={`rounded-full border px-3 py-1 font-mono text-[11px] transition-colors cursor-pointer ${
+            value === item.key
+              ? "border-foreground bg-foreground text-background"
+              : "border-border bg-background text-muted hover:text-foreground"
+          }`}
+        >
+          {item.label}
+        </button>
+      ))}
     </div>
   );
 }
