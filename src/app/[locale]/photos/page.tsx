@@ -7,7 +7,8 @@ import {
   SportFilter,
   SportFilterBar,
 } from "@/components/journal/MediaModals";
-import { usePhotosQuery } from "@/lib/queries";
+import { InfiniteScrollTrigger } from "@/components/shared";
+import { getCategoryLabel, useCategoriesQuery, useInfinitePhotosQuery } from "@/lib/queries";
 import { PhotoEssayItem } from "@/types/journal";
 
 const PhotoLightboxModal = dynamic(
@@ -22,13 +23,20 @@ export default function PhotosPage() {
   const tCommon = useTranslations("common");
   const isRu = locale === "ru";
 
-  const { data, isLoading: loading } = usePhotosQuery();
-  const photos = useMemo(() => data ?? [], [data]);
   const [sportFilter, setSportFilter] = useState<SportFilter>("ALL");
+  const {
+    data,
+    isLoading: loading,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  } = useInfinitePhotosQuery(sportFilter, 10);
+  const { data: sportCategories = [] } = useCategoriesQuery("SPORT");
+  const filtered = useMemo(
+    () => data?.pages.flatMap((page) => page.items) ?? [],
+    [data]
+  );
   const [lightboxPhoto, setLightboxPhoto] = useState<PhotoEssayItem | null>(null);
-
-  const filtered =
-    sportFilter === "ALL" ? photos : photos.filter((p) => p.sport === sportFilter);
 
   const getText = (en: string, ru: string | null) => (isRu && ru ? ru : en);
 
