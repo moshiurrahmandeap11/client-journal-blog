@@ -58,7 +58,8 @@ export default function VideosPage() {
           ) : filtered.length === 0 ? (
             <p className="mt-10 font-mono text-xs text-muted">{t("emptyItems")}</p>
           ) : (
-            <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
+            <>
+              <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
               {filtered.map((video) => (
                 <VideoPreviewCard
                   key={video.id}
@@ -68,6 +69,15 @@ export default function VideosPage() {
                 />
               ))}
             </div>
+            <InfiniteScrollTrigger
+              hasMore={Boolean(hasNextPage)}
+              isLoadingMore={isFetchingNextPage}
+              onLoadMore={() => {
+                if (hasNextPage && !isFetchingNextPage) fetchNextPage();
+              }}
+              loadingLabel={tCommon("loading")}
+            />
+            </>
           )}
         </div>
       </section>
