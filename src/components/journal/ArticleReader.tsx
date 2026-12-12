@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Link } from "@/i18n/navigation";
-import { useArticleQuery } from "@/lib/queries";
+import { getCategoryLabel, useArticleQuery, useCategoriesQuery } from "@/lib/queries";
 import { PhotoEssayItem } from "@/types/journal";
 import { CommentSection } from "./CommentSection";
 
@@ -22,6 +22,7 @@ export function ArticleReader({ slug }: { slug: string }) {
   const isRu = locale === "ru";
 
   const { data: article = null, isLoading: loading } = useArticleQuery(slug);
+  const { data: sportCategories = [] } = useCategoriesQuery("SPORT");
   const [zoomPhoto, setZoomPhoto] = useState<PhotoEssayItem | null>(null);
 
   if (loading) {
@@ -69,8 +70,8 @@ export function ArticleReader({ slug }: { slug: string }) {
           </Link>
 
           <p className="mt-8 font-mono text-xs tracking-wider text-accent">
-            {article.dateline} • {t(`sports.${article.sport}`)} • {article.readMinutes}{" "}
-            {t("minRead")}
+            {article.dateline} • {getCategoryLabel(sportCategories, article.sport, locale)} •{" "}
+            {article.readMinutes} {t("minRead")}
           </p>
 
           <h1 className="mt-3 font-serif text-3xl leading-[1.15] tracking-tight text-foreground sm:text-5xl">
