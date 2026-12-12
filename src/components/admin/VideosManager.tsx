@@ -12,7 +12,7 @@ import {
   SharedTextarea,
 } from "@/components/shared";
 import { apiFetch, apiUpload } from "@/lib/api";
-import { queryKeys } from "@/lib/queries";
+import { queryKeys, useCategoriesQuery } from "@/lib/queries";
 import {
   SPORT_OPTIONS,
   SportType,
@@ -63,8 +63,20 @@ function readVideoDuration(file: File): Promise<string> {
 
 export function VideosManager() {
   const queryClient = useQueryClient();
+  const locale = useLocale();
   const tAdmin = useTranslations("admin");
   const tCommon = useTranslations("common");
+  const { data: sportCategories = [] } = useCategoriesQuery("SPORT");
+  const sportOptions = useMemo(
+    () =>
+      sportCategories.length > 0
+        ? sportCategories.map((c) => ({
+            value: c.slug,
+            label: locale === "ru" ? c.nameRu || c.name : c.name,
+          }))
+        : SPORT_OPTIONS,
+    [sportCategories, locale]
+  );
   const [videos, setVideos] = useState<VideoDispatchItem[]>([]);
   const [title, setTitle] = useState("");
   const [titleRu, setTitleRu] = useState("");
