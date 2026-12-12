@@ -3,9 +3,9 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { SportFilter } from "@/components/journal/MediaModals";
-import { SharedSelect } from "@/components/shared";
+import { InfiniteScrollTrigger, SharedSelect } from "@/components/shared";
 import { Link } from "@/i18n/navigation";
-import { useArticlesQuery } from "@/lib/queries";
+import { getCategoryLabel, useCategoriesQuery, useInfiniteArticlesQuery } from "@/lib/queries";
 
 export default function ArticlesPage() {
   const locale = useLocale();
@@ -14,25 +14,47 @@ export default function ArticlesPage() {
   const tCommon = useTranslations("common");
   const isRu = locale === "ru";
 
-  const { data, isLoading: loading } = useArticlesQuery();
-  const articles = useMemo(() => data ?? [], [data]);
   const [sportFilter, setSportFilter] = useState<SportFilter>("ALL");
+  const {
+    data,
+    isLoading: loading,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  } = useInfiniteArticlesQuery(sportFilter, 10);
+  const { data: categories = [] } = useCategoriesQuery();
+  const sportCategories = useMemo(
+    () => categories.filter((c) => c.type === "SPORT"),
+    [categories]
+  );
+  const filtered = useMemo(
+    () => data?.pages.flatMap((page) => page.items) ?? [],
+    [data]
+  );
 
-  const sportOptions = useMemo(
-    () =>
-      (["ALL", "FOOTBALL", "TENNIS", "BASKETBALL", "ATHLETICS"] as const).map(
+  const sportOptions = useMemo(() => {
+    const base: Array<{ value: SportFilter; label: string }> = [
+      { value: "ALL", label: t("sports.ALL") },
+    ];
+    if (sportCategories.length > 0) {
+      return [
+        ...base,
+        ...sportCategories.map((c) => ({
+          value: c.slug,
+          label: isRu ? c.nameRu || c.name : c.name,
+        })),
+      ];
+    }
+    return [
+      ...base,
+      ...(["FOOTBALL", "TENNIS", "BASKETBALL", "ATHLETICS"] as const).map(
         (sportKey) => ({
           value: sportKey as SportFilter,
           label: t(`sports.${sportKey}`),
         })
       ),
-    [t]
-  );
-
-  const filtered =
-    sportFilter === "ALL"
-      ? articles
-      : articles.filter((item) => item.sport === sportFilter);
+    ];
+  }, [sportCategories, isRu, t]);
 
   const getText = (en: string, ru: string | null) => (isRu && ru ? ru : en);
 
