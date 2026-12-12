@@ -1,3 +1,4 @@
+export { InfiniteScrollTrigger } from "./InfiniteScrollTrigger";
 export {
   MediaPreviewModal,
   type PreviewMediaItem,
