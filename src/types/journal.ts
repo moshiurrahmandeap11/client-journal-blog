@@ -1,5 +1,17 @@
-export type SportType = "FOOTBALL" | "TENNIS" | "BASKETBALL" | "ATHLETICS";
-export type ArticleCategory = "MATCH_REPORT" | "TACTICAL" | "PROFILE" | "COLUMN";
+export type SportType = string;
+export type ArticleCategory = string;
+export type CategoryType = "SPORT" | "ARTICLE";
+
+export interface CategoryItem {
+  id: string;
+  slug: string;
+  name: string;
+  nameRu: string | null;
+  type: CategoryType;
+  order: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
 
 export const SPORT_OPTIONS: Array<{ value: SportType; label: string }> = [
   { value: "FOOTBALL", label: "Football" },
