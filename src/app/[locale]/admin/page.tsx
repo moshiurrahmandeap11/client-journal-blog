@@ -29,13 +29,22 @@ import { VideosManager } from "@/components/admin/VideosManager";
 import { useAuth } from "@/context/AuthContext";
 import { Link, useRouter } from "@/i18n/navigation";
 
-type AdminTab = "hero" | "articles" | "photos" | "videos" | "bio" | "settings" | "profile";
+type AdminTab =
+  | "hero"
+  | "articles"
+  | "photos"
+  | "videos"
+  | "categories"
+  | "bio"
+  | "settings"
+  | "profile";
 
 const VALID_ADMIN_TABS: AdminTab[] = [
   "hero",
   "articles",
   "photos",
   "videos",
+  "categories",
   "bio",
   "settings",
   "profile",
