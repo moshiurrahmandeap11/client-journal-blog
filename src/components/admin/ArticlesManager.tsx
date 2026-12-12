@@ -2,7 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { Trash2, X } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import {
   MediaPreviewModal,
@@ -203,14 +203,14 @@ export function ArticlesManager() {
             label={tAdmin("sport")}
             value={sport}
             onChange={setSport}
-            options={SPORT_OPTIONS}
+            options={sportOptions}
           />
 
           <SharedSelect
             label={tAdmin("category")}
             value={category}
             onChange={setCategory}
-            options={ARTICLE_CATEGORY_OPTIONS}
+            options={categoryOptions}
           />
 
           <SharedInput
