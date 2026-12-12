@@ -296,7 +296,8 @@ export function EditorialFeed() {
               <article className="lg:col-span-7">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3 font-mono text-[11px] text-accent">
                   <span>
-                    {t(`sports.${leadArticle.sport}`)} • {t(`categories.${leadArticle.category}`)}
+                    {getCategoryLabel(categories, leadArticle.sport, locale)} •{" "}
+                    {getCategoryLabel(categories, leadArticle.category, locale)}
                   </span>
                   <span className="text-muted">
                     {leadArticle.readMinutes} {t("minRead")}
@@ -356,7 +357,8 @@ export function EditorialFeed() {
                     <article key={item.id} className="py-5 first:pt-4">
                       <div className="flex items-center justify-between font-mono text-[10px] text-accent">
                         <span>
-                          {t(`sports.${item.sport}`)} • {t(`categories.${item.category}`)}
+                          {getCategoryLabel(categories, item.sport, locale)} •{" "}
+                          {getCategoryLabel(categories, item.category, locale)}
                         </span>
                         <span className="text-muted">
                           {item.readMinutes} {t("minRead")}
