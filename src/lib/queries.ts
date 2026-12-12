@@ -1,9 +1,11 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { apiFetch } from "@/lib/api";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { apiFetch, PaginationMeta } from "@/lib/api";
 import {
   ArticleItem,
+  CategoryItem,
+  CategoryType,
   CommentItem,
   JournalistBioItem,
   PhotoEssayItem,
