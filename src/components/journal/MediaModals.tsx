@@ -3,6 +3,7 @@
 import { X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect } from "react";
+import { getCategoryLabel, useCategoriesQuery } from "@/lib/queries";
 import { PhotoEssayItem, SportType, VideoDispatchItem } from "@/types/journal";
 import { CommentSection } from "./CommentSection";
 import { CustomVideoPlayer } from "./CustomVideoPlayer";
@@ -66,7 +67,7 @@ export function PhotoLightboxModal({
   disableComments?: boolean;
 }) {
   const locale = useLocale();
-  const t = useTranslations("journal");
+  const { data: sportCategories = [] } = useCategoriesQuery("SPORT");
   const isRu = locale === "ru";
 
   useEffect(() => {
@@ -95,7 +96,7 @@ export function PhotoLightboxModal({
       >
         <div className="flex items-center justify-between border-b border-border pb-3">
           <span className="font-mono text-xs text-accent">
-            {t(`sports.${photo.sport}`)}
+            {getCategoryLabel(sportCategories, photo.sport, locale)}
             {photo.venue ? ` • ${photo.venue}` : ""}
             {photo.takenAt ? ` • ${photo.takenAt}` : ""}
           </span>
@@ -140,7 +141,7 @@ export function VideoPlayerModal({
   onClose: () => void;
 }) {
   const locale = useLocale();
-  const t = useTranslations("journal");
+  const { data: sportCategories = [] } = useCategoriesQuery("SPORT");
   const isRu = locale === "ru";
 
   useEffect(() => {
@@ -169,7 +170,7 @@ export function VideoPlayerModal({
       >
         <div className="flex items-center justify-between border-b border-border pb-3">
           <span className="font-mono text-xs text-accent">
-            {t(`sports.${video.sport}`)} • {video.venue} • {video.duration}
+            {getCategoryLabel(sportCategories, video.sport, locale)} • {video.venue} • {video.duration}
           </span>
           <button
             type="button"
