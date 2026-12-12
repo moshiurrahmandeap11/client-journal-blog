@@ -1,8 +1,9 @@
 "use client";
 
 import { Play } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useLocale } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { getCategoryLabel, useCategoriesQuery } from "@/lib/queries";
 import { VideoDispatchItem } from "@/types/journal";
 
 const HIGHLIGHT_ANCHORS = [0.12, 0.46, 0.78] as const;
@@ -28,7 +29,7 @@ export function VideoPreviewCard({
   onSelect: (video: VideoDispatchItem) => void;
 }) {
   const locale = useLocale();
-  const t = useTranslations("journal");
+  const { data: sportCategories = [] } = useCategoriesQuery("SPORT");
   const isRu = locale === "ru";
   const isYouTube =
     video.sourceType === "YOUTUBE" && Boolean(video.youtubeId);
@@ -264,7 +265,7 @@ export function VideoPreviewCard({
       ) : (
         <div className="p-5">
           <span className="font-mono text-[10px] text-accent">
-            {t(`sports.${video.sport}`)} • {video.venue}
+            {getCategoryLabel(sportCategories, video.sport, locale)} • {video.venue}
           </span>
           <h2 className="mt-1.5 font-serif text-xl text-foreground">{title}</h2>
           <p className="mt-2 text-sm text-muted">{summary}</p>
