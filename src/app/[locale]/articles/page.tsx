@@ -80,7 +80,8 @@ export default function ArticlesPage() {
         ) : filtered.length === 0 ? (
           <p className="mt-10 font-mono text-xs text-muted">{t("emptyItems")}</p>
         ) : (
-          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <>
+            <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((article) => (
               <Link
                 key={article.id}
@@ -99,7 +100,8 @@ export default function ArticlesPage() {
                     </div>
                   )}
                   <p className="font-mono text-[10px] text-accent">
-                    {t(`sports.${article.sport}`)} • {t(`categories.${article.category}`)}
+                    {getCategoryLabel(categories, article.sport, locale)} •{" "}
+                    {getCategoryLabel(categories, article.category, locale)}
                   </p>
                   <h2 className="mt-2 font-serif text-xl leading-snug text-foreground">
                     {getText(article.title, article.titleRu)}
@@ -118,6 +120,15 @@ export default function ArticlesPage() {
               </Link>
             ))}
           </div>
+          <InfiniteScrollTrigger
+            hasMore={Boolean(hasNextPage)}
+            isLoadingMore={isFetchingNextPage}
+            onLoadMore={() => {
+              if (hasNextPage && !isFetchingNextPage) fetchNextPage();
+            }}
+            loadingLabel={tCommon("loading")}
+          />
+          </>
         )}
       </div>
     </section>
