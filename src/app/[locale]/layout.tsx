@@ -64,7 +64,6 @@ export default async function LocaleLayout({
             <QueryProvider>
               <AuthProvider>
                 <SiteSettingsProvider>
-                  <SmoothScroll />
                   <div className="flex min-h-screen flex-col bg-background text-foreground">
                     <Navbar />
                     <main className="flex-1">{children}</main>
