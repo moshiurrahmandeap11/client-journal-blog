@@ -62,7 +62,8 @@ export default function PhotosPage() {
           ) : filtered.length === 0 ? (
             <p className="mt-10 font-mono text-xs text-muted">{t("emptyItems")}</p>
           ) : (
-            <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <>
+              <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {filtered.map((photo) => (
                 <button
                   key={photo.id}
@@ -80,7 +81,7 @@ export default function PhotosPage() {
                   </div>
                   <div className="flex w-full flex-col p-4">
                     <span className="font-mono text-[10px] text-accent">
-                      {t(`sports.${photo.sport}`)} • {photo.venue}
+                      {getCategoryLabel(sportCategories, photo.sport, locale)} • {photo.venue}
                     </span>
                     <h2 className="mt-1.5 font-serif text-xl text-foreground">
                       {getText(photo.title, photo.titleRu)}
@@ -95,6 +96,15 @@ export default function PhotosPage() {
                 </button>
               ))}
             </div>
+            <InfiniteScrollTrigger
+              hasMore={Boolean(hasNextPage)}
+              isLoadingMore={isFetchingNextPage}
+              onLoadMore={() => {
+                if (hasNextPage && !isFetchingNextPage) fetchNextPage();
+              }}
+              loadingLabel={tCommon("loading")}
+            />
+            </>
           )}
         </div>
       </section>
