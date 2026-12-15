@@ -287,6 +287,20 @@
     "quickLinks": "Quick Navigation",
     "escHint": "ESC to close"
   },
+  "subnav": {
+    "home": "Home",
+    "football": "Football",
+    "sports": "Sports",
+    "photoAlbum": "Photo Album",
+    "magazine": "Magazine",
+    "videos": "Videos",
+    "editorial": "Editorial",
+    "aboutUs": "About Us"
+  },
+  "heroSection": {
+    "readMore": "Read More",
+    "noStories": "No stories published yet."
+  },
   "common": {
     "loading": "Loading...",
     "errorGeneric": "Request failed."

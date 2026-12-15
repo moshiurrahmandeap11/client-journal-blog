@@ -16,6 +16,7 @@ import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { BrandMark } from "./BrandMark";
 import { LanguageToggle } from "./LanguageToggle";
 import { SearchModal } from "./SearchModal";
+import { SubNavbar } from "./SubNavbar";
 import { ThemeToggle } from "./ThemeToggle";
 
 type NavKey = "home" | "articles" | "photos" | "videos";
@@ -144,6 +145,7 @@ export function Navbar() {
             </div>
           </div>
         </div>
+        <SubNavbar />
       </header>
 
       {/* Left-to-right animated drawer */}

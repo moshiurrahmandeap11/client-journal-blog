@@ -1,20 +1,21 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useMemo, useState } from "react";
 import { SportFilter } from "@/components/journal/MediaModals";
 import { InfiniteScrollTrigger, SharedSelect } from "@/components/shared";
 import { Link } from "@/i18n/navigation";
 import { getCategoryLabel, useCategoriesQuery, useInfiniteArticlesQuery } from "@/lib/queries";
 
-export default function ArticlesPage() {
+function ArticlesPageInner({ initialSport }: { initialSport: SportFilter }) {
   const locale = useLocale();
   const t = useTranslations("journal");
   const tNav = useTranslations("nav");
   const tCommon = useTranslations("common");
   const isRu = locale === "ru";
 
-  const [sportFilter, setSportFilter] = useState<SportFilter>("ALL");
+  const [sportFilter, setSportFilter] = useState<SportFilter>(initialSport);
   const {
     data,
     isLoading: loading,
@@ -132,5 +133,19 @@ export default function ArticlesPage() {
         )}
       </div>
     </section>
+  );
+}
+
+function ArticlesPageWithSearch() {
+  const searchParams = useSearchParams();
+  const urlSport = searchParams.get("sport")?.trim() || "ALL";
+  return <ArticlesPageInner key={urlSport} initialSport={urlSport} />;
+}
+
+export default function ArticlesPage() {
+  return (
+    <Suspense fallback={null}>
+      <ArticlesPageWithSearch />
+    </Suspense>
   );
 }

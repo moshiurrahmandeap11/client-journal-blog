@@ -2,7 +2,8 @@
 
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useMemo, useState } from "react";
 import {
   SportFilter,
   SportFilterBar,
@@ -17,12 +18,12 @@ const VideoPlayerModal = dynamic(
   { ssr: false }
 );
 
-export default function VideosPage() {
+function VideosPageInner({ initialSport }: { initialSport: SportFilter }) {
   const t = useTranslations("journal");
   const tNav = useTranslations("nav");
   const tCommon = useTranslations("common");
 
-  const [sportFilter, setSportFilter] = useState<SportFilter>("ALL");
+  const [sportFilter, setSportFilter] = useState<SportFilter>(initialSport);
   const {
     data,
     isLoading: loading,
@@ -89,5 +90,19 @@ export default function VideosPage() {
         />
       )}
     </>
+  );
+}
+
+function VideosPageWithSearch() {
+  const searchParams = useSearchParams();
+  const urlSport = searchParams.get("sport")?.trim() || "ALL";
+  return <VideosPageInner key={urlSport} initialSport={urlSport} />;
+}
+
+export default function VideosPage() {
+  return (
+    <Suspense fallback={null}>
+      <VideosPageWithSearch />
+    </Suspense>
   );
 }

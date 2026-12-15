@@ -286,6 +286,20 @@
     "quickLinks": "Navegación rápida",
     "escHint": "ESC para cerrar"
   },
+  "subnav": {
+    "home": "Inicio",
+    "football": "Fútbol",
+    "sports": "Deportes",
+    "photoAlbum": "Álbum",
+    "magazine": "Revista",
+    "videos": "Videos",
+    "editorial": "Editorial",
+    "aboutUs": "Nosotros"
+  },
+  "heroSection": {
+    "readMore": "Leer más",
+    "noStories": "Aún no hay historias."
+  },
   "common": {
     "loading": "Cargando...",
     "errorGeneric": "Error en la solicitud."

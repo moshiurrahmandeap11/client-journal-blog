@@ -287,6 +287,20 @@
     "quickLinks": "Быстрый переход",
     "escHint": "ESC — закрыть"
   },
+  "subnav": {
+    "home": "Главная",
+    "football": "Футбол",
+    "sports": "Спорт",
+    "photoAlbum": "Фотоальбом",
+    "magazine": "Журнал",
+    "videos": "Видео",
+    "editorial": "Редакция",
+    "aboutUs": "О нас"
+  },
+  "heroSection": {
+    "readMore": "Читать далее",
+    "noStories": "Истории пока не опубликованы."
+  },
   "common": {
     "loading": "Загрузка...",
     "errorGeneric": "Ошибка запроса."

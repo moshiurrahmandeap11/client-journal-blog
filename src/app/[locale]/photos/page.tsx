@@ -2,7 +2,8 @@
 
 import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useMemo, useState } from "react";
 import {
   SportFilter,
   SportFilterBar,
@@ -16,14 +17,14 @@ const PhotoLightboxModal = dynamic(
   { ssr: false }
 );
 
-export default function PhotosPage() {
+function PhotosPageInner({ initialSport }: { initialSport: SportFilter }) {
   const locale = useLocale();
   const t = useTranslations("journal");
   const tNav = useTranslations("nav");
   const tCommon = useTranslations("common");
   const isRu = locale === "ru";
 
-  const [sportFilter, setSportFilter] = useState<SportFilter>("ALL");
+  const [sportFilter, setSportFilter] = useState<SportFilter>(initialSport);
   const {
     data,
     isLoading: loading,
@@ -116,5 +117,19 @@ export default function PhotosPage() {
         />
       )}
     </>
+  );
+}
+
+function PhotosPageWithSearch() {
+  const searchParams = useSearchParams();
+  const urlSport = searchParams.get("sport")?.trim() || "ALL";
+  return <PhotosPageInner key={urlSport} initialSport={urlSport} />;
+}
+
+export default function PhotosPage() {
+  return (
+    <Suspense fallback={null}>
+      <PhotosPageWithSearch />
+    </Suspense>
   );
 }

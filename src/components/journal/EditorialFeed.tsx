@@ -385,7 +385,7 @@ export function EditorialFeed() {
       )}
 
       {bio && (
-        <section className="bg-background py-12 sm:py-16">
+        <section id="bio" className="bg-background py-12 sm:py-16">
           <div className="mx-auto w-11/12 md:w-9/12">
             <div className="grid grid-cols-1 gap-8 rounded-2xl border border-border bg-surface p-6 sm:p-8 lg:grid-cols-12">
               <div className="lg:col-span-7">
