@@ -40,7 +40,7 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       suppressHydrationWarning
-      className="antialiased"
+      className="bg-background antialiased"
     >
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />

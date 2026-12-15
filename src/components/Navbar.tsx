@@ -1,44 +1,34 @@
 "use client";
 
-import { LayoutDashboard, LogOut, Shield, User, X } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import {
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Search,
+  Shield,
+  User,
+  X,
+} from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { useSlidingIndicator } from "@/hooks/useSlidingIndicator";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { BrandMark } from "./BrandMark";
 import { LanguageToggle } from "./LanguageToggle";
+import { SearchModal } from "./SearchModal";
 import { ThemeToggle } from "./ThemeToggle";
 
 type NavKey = "home" | "articles" | "photos" | "videos";
-type AuthKey = "login" | "register";
 
 export function Navbar() {
   const t = useTranslations("nav");
-  const locale = useLocale();
+  const tSearch = useTranslations("search");
   const pathname = usePathname();
   const router = useRouter();
   const { user, isLoading, logout } = useAuth();
 
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
-  const [selectedNav, setSelectedNav] = useState<NavKey | null>(() =>
-    pathname === "/" ? "home" : null
-  );
-
-  const navContainerRef = useRef<HTMLElement | null>(null);
-  const authContainerRef = useRef<HTMLDivElement | null>(null);
-  const profileMenuRef = useRef<HTMLDivElement | null>(null);
-  const itemRefs = useRef<Record<NavKey, HTMLAnchorElement | null>>({
-    home: null,
-    articles: null,
-    photos: null,
-    videos: null,
-  });
-  const authItemRefs = useRef<Record<AuthKey, HTMLAnchorElement | null>>({
-    login: null,
-    register: null,
-  });
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   const navItems: Array<{ key: NavKey; label: string; href: string }> = [
     { key: "home", label: t("home"), href: "/" },
@@ -51,55 +41,31 @@ export function Navbar() {
     if (pathname.startsWith("/articles")) return "articles";
     if (pathname.startsWith("/photos")) return "photos";
     if (pathname.startsWith("/videos")) return "videos";
-    if (pathname === "/") return selectedNav ?? "home";
+    if (pathname === "/") return "home";
     return null;
   })();
-
-  const activeAuthKey: AuthKey | null = (() => {
-    if (pathname.startsWith("/login")) return "login";
-    if (pathname.startsWith("/register")) return "register";
-    return null;
-  })();
-
-  const barStyle = useSlidingIndicator(activeNavKey, navContainerRef, itemRefs, [locale]);
-  const authBarStyle = useSlidingIndicator(activeAuthKey, authContainerRef, authItemRefs, [
-    locale,
-    isLoading,
-    Boolean(user),
-  ]);
 
   useEffect(() => {
-    if (!profileOpen) return;
-
-    const handleOutsideClick = (event: MouseEvent) => {
-      if (
-        profileMenuRef.current &&
-        !profileMenuRef.current.contains(event.target as Node)
-      ) {
-        setProfileOpen(false);
+    const handleGlobalShortcut = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setMenuOpen(false);
+        setSearchOpen((prev) => !prev);
       }
     };
 
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setProfileOpen(false);
-    };
-
-    document.addEventListener("mousedown", handleOutsideClick);
-    document.addEventListener("keydown", handleEscape);
-    return () => {
-      document.removeEventListener("mousedown", handleOutsideClick);
-      document.removeEventListener("keydown", handleEscape);
-    };
-  }, [profileOpen]);
+    document.addEventListener("keydown", handleGlobalShortcut);
+    return () => document.removeEventListener("keydown", handleGlobalShortcut);
+  }, []);
 
   useEffect(() => {
-    if (!mobileOpen) return;
+    if (!menuOpen) return;
 
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
     const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMobileOpen(false);
+      if (event.key === "Escape") setMenuOpen(false);
     };
 
     document.addEventListener("keydown", handleEscape);
@@ -107,12 +73,11 @@ export function Navbar() {
       document.body.style.overflow = prevOverflow;
       document.removeEventListener("keydown", handleEscape);
     };
-  }, [mobileOpen]);
+  }, [menuOpen]);
 
   const handleLogout = async () => {
     await logout();
-    setProfileOpen(false);
-    setMobileOpen(false);
+    setMenuOpen(false);
     router.push("/");
   };
 
@@ -123,360 +88,212 @@ export function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-md">
-      <div className="mx-auto w-11/12 md:w-9/12">
-        <div className="flex h-16 items-center justify-between gap-4">
-          <Link
-            href="/"
-            onClick={() => setSelectedNav("home")}
-            className="flex shrink-0 items-center"
-          >
-            <BrandMark showTagline />
-          </Link>
+        <div className="mx-auto w-11/12 max-w-[1440px]">
+          <div className="flex h-16 items-center justify-between gap-3 sm:gap-4">
+            {/* Left: Logo + Divider + Tagline */}
+            <div className="flex min-w-0 items-center gap-3.5 sm:gap-5">
+              <Link href="/" className="flex shrink-0 items-center">
+                <BrandMark />
+              </Link>
 
-          <nav
-            ref={navContainerRef}
-            aria-label="Primary"
-            className="relative hidden items-center gap-7 whitespace-nowrap lg:flex"
-          >
-            <span
-              aria-hidden="true"
-              style={{
-                transform: `translateX(${barStyle.left}px)`,
-                width: `${barStyle.width}px`,
-                opacity: barStyle.visible ? 1 : 0,
-              }}
-              className="pointer-events-none absolute bottom-0 left-0 h-[3px] bg-foreground transition-[transform,width,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
-            />
-            {navItems.map((item) => {
-              const isActive = activeNavKey === item.key;
-              return (
-                <Link
-                  key={item.key}
-                  ref={(el) => {
-                    itemRefs.current[item.key] = el;
-                  }}
-                  href={item.href}
-                  onClick={() => {
-                    setSelectedNav(item.key);
-                    if (item.key !== "home") {
-                      window.dispatchEvent(new CustomEvent("journal:filter", { detail: item.key }));
-                    }
-                  }}
-                  className={`py-1.5 text-base text-foreground transition-opacity duration-300 hover:opacity-70 ${
-                    isActive ? "opacity-100" : "opacity-80"
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
+              <span
+                aria-hidden="true"
+                className="hidden h-7 w-px shrink-0 bg-border md:inline-block"
+              />
 
-          <div className="hidden items-center gap-4 lg:flex">
-            <LanguageToggle />
-            <span aria-hidden="true" className="h-4 w-px bg-border" />
-            <ThemeToggle />
+              <p className="hidden truncate font-mono text-[11px] uppercase tracking-[0.16em] text-muted md:block lg:text-xs">
+                {t("tagline")}
+              </p>
+            </div>
 
-            {!isLoading && user ? (
-              <div ref={profileMenuRef} className="relative border-l border-border pl-4">
-                <button
-                  type="button"
-                  onClick={() => setProfileOpen((prev) => !prev)}
-                  aria-expanded={profileOpen}
-                  aria-label={user.name}
-                  className="flex h-8 w-8 items-center justify-center overflow-hidden text-foreground transition-opacity hover:opacity-70 cursor-pointer"
-                >
-                  {user.avatar ? (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img
-                      src={user.avatar}
-                      alt={user.name}
-                      className="h-7 w-7 rounded-full object-cover"
-                    />
-                  ) : (
-                    <User className="h-[18px] w-[18px] text-foreground" strokeWidth={1.6} />
-                  )}
-                </button>
+            {/* Right: Languages | Search | Hamburger */}
+            <div className="flex shrink-0 items-center gap-2 sm:gap-4">
+              <LanguageToggle />
 
-                {profileOpen && (
-                  <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-border bg-surface p-1.5 shadow-sm">
-                    <div className="border-b border-border px-3 py-2">
-                      <p className="truncate text-sm text-foreground">{user.name}</p>
-                      <p className="truncate font-mono text-[11px] text-muted">
-                        @{user.username}
-                      </p>
-                    </div>
+              <span
+                aria-hidden="true"
+                className="h-5 w-px shrink-0 bg-border"
+              />
 
-                    <div className="flex flex-col gap-0.5 py-1.5">
-                      <Link
-                        href="/dashboard"
-                        onClick={() => setProfileOpen(false)}
-                        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs text-foreground transition-colors hover:bg-background"
-                      >
-                        <LayoutDashboard className="h-3.5 w-3.5 text-muted" strokeWidth={1.5} />
-                        <span>{t("dashboard")}</span>
-                      </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setSearchOpen(true);
+                }}
+                aria-label={`${tSearch("openSearch")} (Ctrl+K)`}
+                title={`${tSearch("openSearch")} (Ctrl+K)`}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full text-foreground transition-opacity hover:opacity-75 cursor-pointer"
+              >
+                <Search className="h-[18px] w-[18px]" strokeWidth={1.7} />
+              </button>
 
-                      {user.role === "admin" && (
-                        <Link
-                          href="/admin"
-                          onClick={() => setProfileOpen(false)}
-                          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs text-accent transition-colors hover:bg-background"
-                        >
-                          <Shield className="h-3.5 w-3.5" strokeWidth={1.5} />
-                          <span>{t("admin")}</span>
-                        </Link>
-                      )}
-                    </div>
-
-                    <div className="border-t border-border pt-1.5">
-                      <button
-                        type="button"
-                        onClick={handleLogout}
-                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs text-press transition-colors hover:bg-background cursor-pointer"
-                      >
-                        <LogOut className="h-3.5 w-3.5" strokeWidth={1.5} />
-                        <span>{t("logout")}</span>
-                      </button>
-                    </div>
-                  </div>
+              <button
+                type="button"
+                onClick={() => setMenuOpen((prev) => !prev)}
+                aria-label="Menu"
+                aria-expanded={menuOpen}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full text-foreground transition-opacity hover:opacity-75 cursor-pointer"
+              >
+                {menuOpen ? (
+                  <X className="h-5 w-5" strokeWidth={1.7} />
+                ) : (
+                  <Menu className="h-5 w-5" strokeWidth={1.7} />
                 )}
-              </div>
-            ) : !isLoading ? (
-              <div className="border-l border-border pl-4">
-                <div
-                  ref={authContainerRef}
-                  className="relative flex items-center gap-4 text-sm text-foreground"
-                >
-                  <span
-                    aria-hidden="true"
-                    style={{
-                      transform: `translateX(${authBarStyle.left}px)`,
-                      width: `${authBarStyle.width}px`,
-                      opacity: authBarStyle.visible ? 1 : 0,
-                    }}
-                    className="pointer-events-none absolute bottom-0 left-0 h-[2.5px] bg-foreground transition-[transform,width,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                  />
-                  <Link
-                    ref={(el) => {
-                      authItemRefs.current.login = el;
-                    }}
-                    href="/login"
-                    className={`py-1.5 transition-opacity duration-300 hover:opacity-70 ${
-                      activeAuthKey === "login" ? "opacity-100" : "opacity-80"
-                    }`}
-                  >
-                    {t("login")}
-                  </Link>
-                  <Link
-                    ref={(el) => {
-                      authItemRefs.current.register = el;
-                    }}
-                    href="/register"
-                    className={`py-1.5 transition-opacity duration-300 hover:opacity-70 ${
-                      activeAuthKey === "register" ? "opacity-100" : "opacity-80"
-                    }`}
-                  >
-                    {t("register")}
-                  </Link>
-                </div>
-              </div>
-            ) : null}
+              </button>
+            </div>
           </div>
-
-          <button
-            type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            aria-label="Menu"
-            aria-expanded={mobileOpen}
-            className="relative inline-flex h-9 w-9 items-center justify-center text-foreground transition-transform duration-200 active:scale-95 lg:hidden cursor-pointer"
-          >
-            <span className="relative flex h-3.5 w-4 flex-col justify-between">
-              <span
-                className={`block h-[1.5px] w-full bg-current transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                  mobileOpen ? "translate-y-[6px] rotate-45" : ""
-                }`}
-              />
-              <span
-                className={`block h-[1.5px] w-full bg-current transition-all duration-200 ease-out ${
-                  mobileOpen ? "scale-x-0 opacity-0" : "scale-x-100 opacity-100"
-                }`}
-              />
-              <span
-                className={`block h-[1.5px] w-full bg-current transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                  mobileOpen ? "-translate-y-[6px] -rotate-45" : ""
-                }`}
-              />
-            </span>
-          </button>
         </div>
+      </header>
 
-      </div>
-    </header>
-
+      {/* Left-to-right animated drawer */}
       <div
-        aria-hidden={!mobileOpen}
-        className={`fixed inset-0 z-50 lg:hidden ${
-          mobileOpen ? "pointer-events-auto" : "pointer-events-none"
+        aria-hidden={!menuOpen}
+        className={`fixed inset-0 z-50 transition-opacity duration-300 ease-out ${
+          menuOpen
+            ? "pointer-events-auto opacity-100"
+            : "pointer-events-none opacity-0"
         }`}
       >
         <div
-          onClick={() => setMobileOpen(false)}
-          className={`absolute inset-0 bg-black/50 backdrop-blur-[2px] transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-            mobileOpen ? "opacity-100" : "opacity-0"
-          }`}
+          onClick={() => setMenuOpen(false)}
+          className="absolute inset-0 bg-black/60 backdrop-blur-sm"
         />
 
         <aside
-          className={`relative flex h-full w-[86%] max-w-sm flex-col justify-between overflow-y-auto border-r border-border bg-background p-6 shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-            mobileOpen ? "translate-x-0" : "-translate-x-full"
+          aria-label="Navigation drawer"
+          className={`relative flex h-full w-[min(86vw,340px)] flex-col justify-between border-r border-border bg-surface p-5 shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            menuOpen ? "translate-x-0" : "-translate-x-full"
           }`}
         >
           <div>
-            <div className="flex h-12 items-center justify-between border-b border-border pb-4">
-              <Link
-                href="/"
-                onClick={() => {
-                  setSelectedNav("home");
-                  setMobileOpen(false);
-                }}
-              >
+            <div className="flex items-center justify-between border-b border-border pb-4">
+              <Link href="/" onClick={() => setMenuOpen(false)}>
                 <BrandMark />
               </Link>
               <button
                 type="button"
-                onClick={() => setMobileOpen(false)}
-                aria-label="Close menu"
-                className="inline-flex h-9 w-9 items-center justify-center border border-border bg-surface text-foreground transition-transform duration-300 hover:rotate-90 active:scale-90 cursor-pointer"
+                onClick={() => setMenuOpen(false)}
+                aria-label="Close"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border text-foreground transition-colors hover:border-foreground cursor-pointer"
               >
-                <X className="h-4 w-4" strokeWidth={1.5} />
+                <X className="h-4 w-4" strokeWidth={1.6} />
               </button>
             </div>
 
-            <nav aria-label="Mobile" className="mt-6 flex flex-col gap-2 text-base">
-              {navItems.map((item, idx) => {
+            <p className="mt-3 border-b border-border pb-3 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+              {t("tagline")}
+            </p>
+
+            <nav aria-label="Drawer navigation" className="mt-4 flex flex-col gap-1">
+              {navItems.map((item) => {
                 const isActive = activeNavKey === item.key;
                 return (
                   <Link
                     key={item.key}
                     href={item.href}
-                    onClick={() => {
-                      setSelectedNav(item.key);
-                      if (item.key !== "home") {
-                        window.dispatchEvent(new CustomEvent("journal:filter", { detail: item.key }));
-                      }
-                      setMobileOpen(false);
-                    }}
-                    style={{
-                      transitionDelay: mobileOpen ? `${70 + idx * 45}ms` : "0ms",
-                    }}
-                    className={`w-fit border-b-[3px] py-1 text-base text-foreground transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                      mobileOpen
-                        ? "translate-x-0 opacity-100"
-                        : "-translate-x-4 opacity-0"
-                    } ${isActive ? "border-foreground" : "border-transparent hover:opacity-70"}`}
+                    onClick={() => setMenuOpen(false)}
+                    className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm transition-colors ${
+                      isActive
+                        ? "bg-background font-semibold text-foreground"
+                        : "text-muted hover:bg-background/60 hover:text-foreground"
+                    }`}
                   >
-                    {item.label}
+                    <span>{item.label}</span>
+                    {isActive && (
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#6D9400] dark:bg-[#C8FF00]" />
+                    )}
                   </Link>
                 );
               })}
             </nav>
 
-            <div
-              style={{ transitionDelay: mobileOpen ? "250ms" : "0ms" }}
-              className={`mt-6 flex flex-wrap items-center gap-2.5 border-t border-border pt-5 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                mobileOpen ? "translate-x-0 opacity-100" : "-translate-x-4 opacity-0"
-              }`}
-            >
-              <LanguageToggle />
+            <div className="mt-4 flex items-center justify-between border-t border-border pt-4 px-1">
+              <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
+                Theme
+              </span>
               <ThemeToggle />
             </div>
           </div>
 
-          <div
-            style={{ transitionDelay: mobileOpen ? "300ms" : "0ms" }}
-            className={`border-t border-border pt-4 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-              mobileOpen ? "translate-x-0 opacity-100" : "-translate-x-4 opacity-0"
-            }`}
-          >
+          <div className="border-t border-border pt-4">
             {!isLoading && user ? (
-              <div className="flex flex-col gap-3">
-                <div className="flex items-center gap-3 px-1">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface">
-                    {user.avatar ? (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img
-                        src={user.avatar}
-                        alt={user.name}
-                        className="h-full w-full rounded-full object-cover"
-                      />
-                    ) : (
-                      <User className="h-4 w-4 text-foreground" strokeWidth={1.5} />
-                    )}
-                  </span>
+              <div className="flex flex-col gap-1.5">
+                <div className="flex items-center gap-2.5 px-2 py-1">
+                  {user.avatar ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={user.avatar}
+                      alt={user.name}
+                      className="h-8 w-8 rounded-full object-cover"
+                    />
+                  ) : (
+                    <User className="h-4 w-4 text-muted" strokeWidth={1.6} />
+                  )}
                   <div className="min-w-0">
-                    <p className="truncate text-sm text-foreground">{user.name}</p>
-                    <p className="truncate font-mono text-[11px] text-muted">
+                    <p className="truncate text-xs font-medium text-foreground">
+                      {user.name}
+                    </p>
+                    <p className="truncate font-mono text-[10px] text-muted">
                       @{user.username}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-4 text-sm text-foreground">
+                <Link
+                  href="/dashboard"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-foreground transition-colors hover:bg-background"
+                >
+                  <LayoutDashboard className="h-4 w-4 text-muted" strokeWidth={1.6} />
+                  <span>{t("dashboard")}</span>
+                </Link>
+
+                {user.role === "admin" && (
                   <Link
-                    href="/dashboard"
-                    onClick={() => setMobileOpen(false)}
-                    className="py-1 transition-opacity hover:opacity-65"
+                    href="/admin"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-foreground transition-colors hover:bg-background"
                   >
-                    {t("dashboard")}
+                    <Shield className="h-4 w-4 text-muted" strokeWidth={1.6} />
+                    <span>{t("admin")}</span>
                   </Link>
-                  {user.role === "admin" && (
-                    <Link
-                      href="/admin"
-                      onClick={() => setMobileOpen(false)}
-                      className="border-b-[2px] border-foreground py-1 transition-opacity hover:opacity-65"
-                    >
-                      {t("admin")}
-                    </Link>
-                  )}
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="py-1 text-press transition-opacity hover:opacity-65 cursor-pointer"
-                  >
-                    {t("logout")}
-                  </button>
-                </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm text-press transition-colors hover:bg-background cursor-pointer"
+                >
+                  <LogOut className="h-4 w-4" strokeWidth={1.6} />
+                  <span>{t("logout")}</span>
+                </button>
               </div>
-            ) : !isLoading ? (
-              <div className="flex flex-wrap items-center gap-5 text-sm text-foreground">
+            ) : (
+              <div className="grid grid-cols-2 gap-2.5">
                 <Link
                   href="/login"
-                  onClick={() => setMobileOpen(false)}
-                  className={`border-b-[2.5px] py-1 transition-all duration-300 hover:opacity-70 ${
-                    activeAuthKey === "login"
-                      ? "border-foreground opacity-100"
-                      : "border-transparent opacity-80"
-                  }`}
+                  onClick={() => setMenuOpen(false)}
+                  className="inline-flex h-10 items-center justify-center rounded-xl border border-border bg-background text-xs font-medium text-foreground transition-colors hover:border-foreground"
                 >
                   {t("login")}
                 </Link>
                 <Link
                   href="/register"
-                  onClick={() => setMobileOpen(false)}
-                  className={`border-b-[2.5px] py-1 transition-all duration-300 hover:opacity-70 ${
-                    activeAuthKey === "register"
-                      ? "border-foreground opacity-100"
-                      : "border-transparent opacity-80"
-                  }`}
+                  onClick={() => setMenuOpen(false)}
+                  className="inline-flex h-10 items-center justify-center rounded-xl bg-accent text-xs font-medium text-accent-foreground transition-opacity hover:opacity-90"
                 >
                   {t("register")}
                 </Link>
               </div>
-            ) : null}
+            )}
           </div>
         </aside>
       </div>
+
+      {searchOpen && (
+        <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
+      )}
     </>
   );
 }

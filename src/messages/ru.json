@@ -2,6 +2,7 @@
   "nav": {
     "brand": "The Touchline",
     "edition": "Спортивный журнал",
+    "tagline": "СПОРТ · СТИЛЬ · ЛЮДИ · КУЛЬТУРА",
     "home": "Главная",
     "articles": "Статьи",
     "photos": "Фото",
@@ -275,6 +276,16 @@
       "PROFILE": "Профиль",
       "COLUMN": "Колонка"
     }
+  },
+  "search": {
+    "placeholder": "Поиск статей, фото, видео, видов спорта...",
+    "openSearch": "Поиск",
+    "noResults": "Ничего не найдено.",
+    "articlesGroup": "Статьи",
+    "photosGroup": "Фото",
+    "videosGroup": "Видео",
+    "quickLinks": "Быстрый переход",
+    "escHint": "ESC — закрыть"
   },
   "common": {
     "loading": "Загрузка...",

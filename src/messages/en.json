@@ -2,6 +2,7 @@
   "nav": {
     "brand": "The Touchline",
     "edition": "Sports Journal",
+    "tagline": "SPORTS · STYLE · PEOPLE · CULTURE",
     "home": "Home",
     "articles": "Articles",
     "photos": "Photos",
@@ -275,6 +276,16 @@
       "PROFILE": "Profile",
       "COLUMN": "Column"
     }
+  },
+  "search": {
+    "placeholder": "Search articles, photos, videos, sports...",
+    "openSearch": "Search",
+    "noResults": "No matching results found.",
+    "articlesGroup": "Articles",
+    "photosGroup": "Photos",
+    "videosGroup": "Videos",
+    "quickLinks": "Quick Navigation",
+    "escHint": "ESC to close"
   },
   "common": {
     "loading": "Loading...",
