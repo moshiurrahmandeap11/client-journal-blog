@@ -301,6 +301,22 @@
     "readMore": "Read More",
     "noStories": "No stories published yet."
   },
+  "showcase": {
+    "photoAlbumTitle": "Photo Album",
+    "magazineTitle": "Magazine",
+    "viewAll": "View All",
+    "magazineBrand": "STNN Sports & Culture",
+    "magazineHeading": "STNN Sports & Culture",
+    "sportsAndCulture": "Sports & Culture",
+    "issueLabel": "Issue 01",
+    "issueDate": "Oct 2026",
+    "moreLabel": "More",
+    "line1": "Sports.",
+    "line2": "Style.",
+    "line3": "People.",
+    "line4": "Culture.",
+    "readMagazine": "Read the Magazine"
+  },
   "common": {
     "loading": "Loading...",
     "errorGeneric": "Request failed."

@@ -301,6 +301,22 @@
     "readMore": "Читать далее",
     "noStories": "Истории пока не опубликованы."
   },
+  "showcase": {
+    "photoAlbumTitle": "Фотоальбом",
+    "magazineTitle": "Журнал",
+    "viewAll": "Смотреть все",
+    "magazineBrand": "STNN Спорт и Культура",
+    "magazineHeading": "STNN Спорт и Культура",
+    "sportsAndCulture": "Спорт и Культура",
+    "issueLabel": "Выпуск 01",
+    "issueDate": "Окт 2026",
+    "moreLabel": "Ещё",
+    "line1": "Спорт.",
+    "line2": "Стиль.",
+    "line3": "Люди.",
+    "line4": "Культура.",
+    "readMagazine": "Читать журнал"
+  },
   "common": {
     "loading": "Загрузка...",
     "errorGeneric": "Ошибка запроса."

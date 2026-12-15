@@ -300,6 +300,22 @@
     "readMore": "Leer más",
     "noStories": "Aún no hay historias."
   },
+  "showcase": {
+    "photoAlbumTitle": "Álbum de Fotos",
+    "magazineTitle": "Revista",
+    "viewAll": "Ver todo",
+    "magazineBrand": "STNN Deportes y Cultura",
+    "magazineHeading": "STNN Deportes y Cultura",
+    "sportsAndCulture": "Deportes y Cultura",
+    "issueLabel": "Edición 01",
+    "issueDate": "Oct 2026",
+    "moreLabel": "Más",
+    "line1": "Deportes.",
+    "line2": "Estilo.",
+    "line3": "Gente.",
+    "line4": "Cultura.",
+    "readMagazine": "Leer la Revista"
+  },
   "common": {
     "loading": "Cargando...",
     "errorGeneric": "Error en la solicitud."
