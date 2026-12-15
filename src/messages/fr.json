@@ -7,6 +7,7 @@
     "articles": "Articles",
     "photos": "Photos",
     "videos": "Vidéos",
+    "about": "À propos",
     "login": "Connexion",
     "register": "S'inscrire",
     "dashboard": "Tableau de bord",
@@ -315,6 +316,21 @@
     "line3": "Gens.",
     "line4": "Culture.",
     "readMagazine": "Lire le Magazine"
+  },
+  "videosAbout": {
+    "latestVideosTitle": "Dernières Vidéos",
+    "aboutUsTitle": "À propos",
+    "viewAll": "Tout voir",
+    "ourTeam": "Notre Équipe",
+    "aboutFallback": "Un média sportif international indépendant.",
+    "emptyVideos": "Aucune vidéo publiée pour le moment."
+  },
+  "aboutPage": {
+    "title": "À propos",
+    "subtitle": "Journalisme sportif international indépendant, photographie et reportages sur le terrain.",
+    "exploreMagazine": "Lire le Magazine",
+    "explorePhotos": "Album Photo",
+    "fallbackText": "Informations rédactionnelles bientôt disponibles."
   },
   "common": {
     "loading": "Chargement...",

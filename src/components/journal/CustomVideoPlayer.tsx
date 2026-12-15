@@ -384,7 +384,7 @@ export function CustomVideoPlayer({
       {isYouTube ? (
         <div
           ref={ytMountRef}
-          className="pointer-events-none absolute -top-[10%] -bottom-[10%] right-0 left-0 h-[120%] w-full [&_iframe]:h-full [&_iframe]:w-full"
+          className="pointer-events-none absolute inset-0 h-full w-full [&_iframe]:h-full [&_iframe]:w-full"
         />
       ) : (
         <video

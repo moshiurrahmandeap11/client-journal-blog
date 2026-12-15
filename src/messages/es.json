@@ -7,6 +7,7 @@
     "articles": "Artículos",
     "photos": "Fotos",
     "videos": "Videos",
+    "about": "Nosotros",
     "login": "Iniciar sesión",
     "register": "Registrarse",
     "dashboard": "Panel",
@@ -315,6 +316,21 @@
     "line3": "Gente.",
     "line4": "Cultura.",
     "readMagazine": "Leer la Revista"
+  },
+  "videosAbout": {
+    "latestVideosTitle": "Últimos Videos",
+    "aboutUsTitle": "Nosotros",
+    "viewAll": "Ver todo",
+    "ourTeam": "Nuestro Equipo",
+    "aboutFallback": "Una organización independiente de medios deportivos internacionales.",
+    "emptyVideos": "Aún no hay videos publicados."
+  },
+  "aboutPage": {
+    "title": "Sobre Nosotros",
+    "subtitle": "Periodismo deportivo internacional independiente, fotografía y cobertura en campo.",
+    "exploreMagazine": "Leer Revista",
+    "explorePhotos": "Álbum de Fotos",
+    "fallbackText": "Información editorial disponible pronto."
   },
   "common": {
     "loading": "Cargando...",

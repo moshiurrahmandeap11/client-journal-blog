@@ -128,6 +128,7 @@ export function SearchModal({
       { label: tNav("articles"), href: "/articles" },
       { label: tNav("photos"), href: "/photos" },
       { label: tNav("videos"), href: "/videos" },
+      { label: tNav("about"), href: "/about" },
     ],
     [tNav]
   );

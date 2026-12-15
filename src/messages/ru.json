@@ -7,6 +7,7 @@
     "articles": "Статьи",
     "photos": "Фото",
     "videos": "Видео",
+    "about": "О нас",
     "login": "Войти",
     "register": "Регистрация",
     "dashboard": "Кабинет",
@@ -316,6 +317,21 @@
     "line3": "Люди.",
     "line4": "Культура.",
     "readMagazine": "Читать журнал"
+  },
+  "videosAbout": {
+    "latestVideosTitle": "Новые видео",
+    "aboutUsTitle": "О нас",
+    "viewAll": "Смотреть все",
+    "ourTeam": "Наша команда",
+    "aboutFallback": "Независимое международное спортивное медиа.",
+    "emptyVideos": "Видео пока не опубликованы."
+  },
+  "aboutPage": {
+    "title": "О нас",
+    "subtitle": "Независимая международная спортивная журналистика, фотография и репортажи с бровки.",
+    "exploreMagazine": "Читать журнал",
+    "explorePhotos": "Фотоальбом",
+    "fallbackText": "Информация о редакции скоро появится."
   },
   "common": {
     "loading": "Загрузка...",

@@ -215,6 +215,12 @@ export function Footer() {
               >
                 {tNav("videos")}
               </Link>
+              <Link
+                href="/about"
+                className="transition-colors hover:text-[#F6F3EC]"
+              >
+                {tNav("about")}
+              </Link>
             </nav>
           </div>
 

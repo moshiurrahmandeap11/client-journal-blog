@@ -7,6 +7,7 @@
     "articles": "Articles",
     "photos": "Photos",
     "videos": "Videos",
+    "about": "About Us",
     "login": "Sign in",
     "register": "Register",
     "dashboard": "Dashboard",
@@ -316,6 +317,21 @@
     "line3": "People.",
     "line4": "Culture.",
     "readMagazine": "Read the Magazine"
+  },
+  "videosAbout": {
+    "latestVideosTitle": "Latest Videos",
+    "aboutUsTitle": "About Us",
+    "viewAll": "View All",
+    "ourTeam": "Our Team",
+    "aboutFallback": "An independent international sports media organisation.",
+    "emptyVideos": "No videos published yet."
+  },
+  "aboutPage": {
+    "title": "About Us",
+    "subtitle": "Independent international sports journalism, photography, and sideline coverage.",
+    "exploreMagazine": "Read Magazine",
+    "explorePhotos": "Photo Album",
+    "fallbackText": "Editorial desk information coming soon."
   },
   "common": {
     "loading": "Loading...",

@@ -46,6 +46,7 @@ export function SubNavbar() {
     if (pathname.startsWith("/photos")) return "photoAlbum";
     if (pathname.startsWith("/articles")) return "magazine";
     if (pathname.startsWith("/videos")) return "videos";
+    if (pathname.startsWith("/about")) return "aboutUs";
     return null;
   })();
 
@@ -237,7 +238,7 @@ export function SubNavbar() {
           </Link>
 
           <Link
-            href="/#articles"
+            href="/articles"
             ref={(el) => {
               itemRefs.current.editorial = el;
             }}
@@ -253,7 +254,7 @@ export function SubNavbar() {
           </Link>
 
           <Link
-            href="/#bio"
+            href="/about"
             ref={(el) => {
               itemRefs.current.aboutUs = el;
             }}

@@ -19,7 +19,7 @@ import { SearchModal } from "./SearchModal";
 import { SubNavbar } from "./SubNavbar";
 import { ThemeToggle } from "./ThemeToggle";
 
-type NavKey = "home" | "articles" | "photos" | "videos";
+type NavKey = "home" | "articles" | "photos" | "videos" | "about";
 
 export function Navbar() {
   const t = useTranslations("nav");
@@ -36,12 +36,14 @@ export function Navbar() {
     { key: "articles", label: t("articles"), href: "/articles" },
     { key: "photos", label: t("photos"), href: "/photos" },
     { key: "videos", label: t("videos"), href: "/videos" },
+    { key: "about", label: t("about"), href: "/about" },
   ];
 
   const activeNavKey: NavKey | null = (() => {
     if (pathname.startsWith("/articles")) return "articles";
     if (pathname.startsWith("/photos")) return "photos";
     if (pathname.startsWith("/videos")) return "videos";
+    if (pathname.startsWith("/about")) return "about";
     if (pathname === "/") return "home";
     return null;
   })();
