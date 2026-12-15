@@ -33,10 +33,10 @@ export function BrandMark({
 
   const sizeClasses =
     size === "sm"
-      ? "text-[15px] leading-[0.86]"
+      ? "text-[18px] leading-[0.8]"
       : size === "lg"
-        ? "text-[22px] sm:text-[26px] leading-[0.84]"
-        : "text-[17px] sm:text-[19px] leading-[0.84]";
+        ? "text-[28px] sm:text-[32px] leading-[0.78]"
+        : "text-[22px] sm:text-[24px] leading-[0.78]";
 
   const parts = brandText.trim().split(/\s+/);
   const topLine = parts[0] || "STNN";
@@ -54,7 +54,12 @@ export function BrandMark({
       ) : (
         <span
           aria-label={brandText}
-          className={`inline-flex flex-col select-none font-sans font-black uppercase italic tracking-[-0.04em] ${sizeClasses}`}
+          style={{
+            fontFamily: "var(--font-masthead)",
+            fontWeight: 900,
+            WebkitTextStroke: "0.4px currentColor",
+          }}
+          className={`inline-flex flex-col select-none font-masthead font-black uppercase italic tracking-[0.01em] ${sizeClasses}`}
         >
           <span className={darkSurface ? "text-[#F6F3EC]" : "text-foreground"}>
             {topLine}

@@ -55,13 +55,10 @@ export function SettingsManager() {
     settings.newsletterSubtitleRu ?? ""
   );
 
-  const [githubUrl, setGithubUrl] = useState(settings.githubUrl ?? "");
-  const [linkedinUrl, setLinkedinUrl] = useState(settings.linkedinUrl ?? "");
-  const [twitterUrl, setTwitterUrl] = useState(settings.twitterUrl ?? "");
-  const [facebookUrl, setFacebookUrl] = useState(settings.facebookUrl ?? "");
-  const [instagramUrl, setInstagramUrl] = useState(settings.instagramUrl ?? "");
   const [youtubeUrl, setYoutubeUrl] = useState(settings.youtubeUrl ?? "");
-  const [websiteUrl, setWebsiteUrl] = useState(settings.websiteUrl ?? "");
+  const [twitterUrl, setTwitterUrl] = useState(settings.twitterUrl ?? "");
+  const [instagramUrl, setInstagramUrl] = useState(settings.instagramUrl ?? "");
+  const [telegramUrl, setTelegramUrl] = useState(settings.telegramUrl ?? "");
 
   const [subscribers, setSubscribers] = useState<NewsletterSubscriberItem[]>([]);
   const [saving, setSaving] = useState(false);
@@ -90,13 +87,10 @@ export function SettingsManager() {
         setNewsletterTitleRu(s.newsletterTitleRu ?? "");
         setNewsletterSubtitle(s.newsletterSubtitle);
         setNewsletterSubtitleRu(s.newsletterSubtitleRu ?? "");
-        setGithubUrl(s.githubUrl ?? "");
-        setLinkedinUrl(s.linkedinUrl ?? "");
-        setTwitterUrl(s.twitterUrl ?? "");
-        setFacebookUrl(s.facebookUrl ?? "");
-        setInstagramUrl(s.instagramUrl ?? "");
         setYoutubeUrl(s.youtubeUrl ?? "");
-        setWebsiteUrl(s.websiteUrl ?? "");
+        setTwitterUrl(s.twitterUrl ?? "");
+        setInstagramUrl(s.instagramUrl ?? "");
+        setTelegramUrl(s.telegramUrl ?? "");
       })
       .catch(() => undefined);
 
@@ -186,13 +180,10 @@ export function SettingsManager() {
       formData.append("newsletterTitleRu", newsletterTitleRu.trim());
       formData.append("newsletterSubtitle", newsletterSubtitle);
       formData.append("newsletterSubtitleRu", newsletterSubtitleRu.trim());
-      formData.append("githubUrl", githubUrl.trim());
-      formData.append("linkedinUrl", linkedinUrl.trim());
-      formData.append("twitterUrl", twitterUrl.trim());
-      formData.append("facebookUrl", facebookUrl.trim());
-      formData.append("instagramUrl", instagramUrl.trim());
       formData.append("youtubeUrl", youtubeUrl.trim());
-      formData.append("websiteUrl", websiteUrl.trim());
+      formData.append("twitterUrl", twitterUrl.trim());
+      formData.append("instagramUrl", instagramUrl.trim());
+      formData.append("telegramUrl", telegramUrl.trim());
       if (removeLogoImage) {
         formData.append("removeLogoImage", "true");
       }
@@ -530,18 +521,11 @@ export function SettingsManager() {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <SharedInput
-              label="GitHub URL"
+              label="YouTube URL"
               type="url"
-              placeholder="https://github.com/..."
-              value={githubUrl}
-              onChange={(e) => setGithubUrl(e.target.value)}
-            />
-            <SharedInput
-              label="LinkedIn URL"
-              type="url"
-              placeholder="https://linkedin.com/in/..."
-              value={linkedinUrl}
-              onChange={(e) => setLinkedinUrl(e.target.value)}
+              placeholder="https://youtube.com/..."
+              value={youtubeUrl}
+              onChange={(e) => setYoutubeUrl(e.target.value)}
             />
             <SharedInput
               label="X / Twitter URL"
@@ -551,13 +535,6 @@ export function SettingsManager() {
               onChange={(e) => setTwitterUrl(e.target.value)}
             />
             <SharedInput
-              label="Facebook URL"
-              type="url"
-              placeholder="https://facebook.com/..."
-              value={facebookUrl}
-              onChange={(e) => setFacebookUrl(e.target.value)}
-            />
-            <SharedInput
               label="Instagram URL"
               type="url"
               placeholder="https://instagram.com/..."
@@ -565,18 +542,11 @@ export function SettingsManager() {
               onChange={(e) => setInstagramUrl(e.target.value)}
             />
             <SharedInput
-              label="YouTube URL"
+              label="Telegram URL"
               type="url"
-              placeholder="https://youtube.com/..."
-              value={youtubeUrl}
-              onChange={(e) => setYoutubeUrl(e.target.value)}
-            />
-            <SharedInput
-              label="Website / Feed URL"
-              type="url"
-              placeholder="https://..."
-              value={websiteUrl}
-              onChange={(e) => setWebsiteUrl(e.target.value)}
+              placeholder="https://t.me/..."
+              value={telegramUrl}
+              onChange={(e) => setTelegramUrl(e.target.value)}
             />
           </div>
         </div>

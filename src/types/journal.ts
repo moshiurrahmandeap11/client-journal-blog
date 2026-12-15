@@ -124,13 +124,10 @@ export interface SiteSettingsItem {
   newsletterTitleRu: string | null;
   newsletterSubtitle: string;
   newsletterSubtitleRu: string | null;
-  githubUrl: string | null;
-  linkedinUrl: string | null;
-  twitterUrl: string | null;
-  facebookUrl: string | null;
-  instagramUrl: string | null;
   youtubeUrl: string | null;
-  websiteUrl: string | null;
+  twitterUrl: string | null;
+  instagramUrl: string | null;
+  telegramUrl: string | null;
 }
 
 export interface NewsletterSubscriberItem {

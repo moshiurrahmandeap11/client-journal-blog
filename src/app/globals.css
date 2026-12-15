@@ -34,7 +34,7 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-press: var(--press);
   --font-serif: "Google Sans", system-ui, sans-serif;
-  --font-masthead: "Google Sans", system-ui, sans-serif;
+  --font-masthead: "Barlow Condensed", "Arial Black", Impact, sans-serif;
   --font-sans: "Google Sans", system-ui, sans-serif;
   --font-mono: "Google Sans", system-ui, sans-serif;
 }

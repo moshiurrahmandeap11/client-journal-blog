@@ -29,13 +29,10 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsItem = {
   newsletterTitleRu: "Рассылка",
   newsletterSubtitle: "Get new match reports and sideline dispatches.",
   newsletterSubtitleRu: "Получайте новые отчёты о матчах и репортажи.",
-  githubUrl: null,
-  linkedinUrl: null,
-  twitterUrl: null,
-  facebookUrl: null,
-  instagramUrl: null,
   youtubeUrl: null,
-  websiteUrl: null,
+  twitterUrl: null,
+  instagramUrl: null,
+  telegramUrl: null,
 };
 
 interface SiteSettingsContextValue {
