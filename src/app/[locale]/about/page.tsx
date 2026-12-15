@@ -3,6 +3,7 @@
 import { ArrowUpRight, Mail } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { JournalistIntroBanner } from "@/components/journal/JournalistIntroBanner";
+import { OurTeamSection } from "@/components/journal/OurTeamSection";
 import { Link } from "@/i18n/navigation";
 import { useBioQuery, usePhotosQuery } from "@/lib/queries";
 
@@ -142,6 +143,7 @@ export default function AboutPage() {
       </section>
 
       {bio?.introVideoUrl && <JournalistIntroBanner src={bio.introVideoUrl} />}
+      <OurTeamSection />
     </div>
   );
 }

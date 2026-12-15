@@ -46,7 +46,7 @@ export function VideosAndAboutSection() {
 
   return (
     <>
-      <section className="bg-background py-8 sm:py-12">
+      <section className="bg-background py-12 sm:py-16">
         <div className="mx-auto w-11/12 max-w-[1440px]">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-7">
             {/* Left (~75%): LATEST VIDEOS / */}
@@ -75,7 +75,7 @@ export function VideosAndAboutSection() {
                       sideVideos.length > 0 ? "md:col-span-5" : "md:col-span-6"
                     }`}
                   >
-                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-black">
+                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-black sm:min-h-[250px] lg:min-h-[270px]">
                       {getVideoThumb(featuredVideo) ? (
                         /* eslint-disable-next-line @next/next/no-img-element */
                         <img
@@ -136,7 +136,7 @@ export function VideosAndAboutSection() {
                             key={vid.id}
                             type="button"
                             onClick={() => setActiveVideo(vid)}
-                            className="group flex items-center gap-3.5 py-3 text-left first:pt-0 last:pb-0 cursor-pointer"
+                            className="group flex items-center gap-3.5 py-4 text-left first:pt-0 last:pb-0 cursor-pointer"
                           >
                             <div className="relative aspect-[16/10] w-28 shrink-0 overflow-hidden rounded-lg border border-border bg-black">
                               {thumb ? (
@@ -194,7 +194,7 @@ export function VideosAndAboutSection() {
                   <img
                     src={aboutImageUrl}
                     alt={t("aboutUsTitle")}
-                    className="aspect-[16/9] w-full object-cover object-[50%_20%] grayscale transition-transform duration-500 group-hover:scale-[1.03]"
+                    className="aspect-[16/10] w-full object-cover object-[50%_20%] grayscale transition-transform duration-500 group-hover:scale-[1.03]"
                   />
                 ) : (
                   <div className="flex aspect-[16/9] w-full items-center justify-center font-mono text-xs text-muted">

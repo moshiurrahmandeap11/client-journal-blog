@@ -35,11 +35,11 @@ async function attemptTokenRefresh(): Promise<boolean> {
   return refreshPromise;
 }
 
-async function requestWithAuthRetry<T>(
+async function fetchWithAuthRetry(
   endpoint: string,
   init: RequestInit,
   retryOnUnauthorized: boolean
-): Promise<ApiResponse<T>> {
+): Promise<Response> {
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
     ...init,
     credentials: "include",
@@ -54,10 +54,19 @@ async function requestWithAuthRetry<T>(
   ) {
     const refreshed = await attemptTokenRefresh();
     if (refreshed) {
-      return requestWithAuthRetry<T>(endpoint, init, false);
+      return fetchWithAuthRetry(endpoint, init, false);
     }
   }
 
+  return response;
+}
+
+async function requestWithAuthRetry<T>(
+  endpoint: string,
+  init: RequestInit,
+  retryOnUnauthorized: boolean
+): Promise<ApiResponse<T>> {
+  const response = await fetchWithAuthRetry(endpoint, init, retryOnUnauthorized);
   const payload = (await response.json()) as ApiResponse<T>;
 
   if (!response.ok) {
@@ -65,6 +74,30 @@ async function requestWithAuthRetry<T>(
   }
 
   return payload;
+}
+
+export async function apiFetchBlob(
+  endpoint: string,
+  retryOnUnauthorized = true
+): Promise<Blob> {
+  const response = await fetchWithAuthRetry(
+    endpoint,
+    { method: "GET" },
+    retryOnUnauthorized
+  );
+
+  if (!response.ok) {
+    let message = "Failed to load file";
+    try {
+      const errJson = (await response.json()) as { message?: string };
+      if (errJson?.message) message = errJson.message;
+    } catch {
+      // Ignore non-JSON error body
+    }
+    throw new Error(message);
+  }
+
+  return response.blob();
 }
 
 export async function apiFetch<T>(

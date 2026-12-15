@@ -10,6 +10,8 @@ import {
   JournalistBioItem,
   PhotoEssayItem,
   SiteSettingsItem,
+  TeamApplicationItem,
+  TeamMemberItem,
   VideoDispatchItem,
 } from "@/types/journal";
 
@@ -48,6 +50,9 @@ export const queryKeys = {
   comments: (targetType: "ARTICLE" | "PHOTO" | "VIDEO", targetId: string) =>
     ["comments", targetType, targetId] as const,
   subscribers: ["newsletter-subscribers"] as const,
+  teamMembers: ["team-members"] as const,
+  myTeamApplications: ["team-my-applications"] as const,
+  teamApplications: (status = "ALL") => ["team-applications", status] as const,
 };
 
 export function useHeroQuery(enabled = true) {
@@ -284,6 +289,54 @@ export function useCommentsQuery(
         comments: res.data?.comments ?? [],
         totalCount: res.data?.totalCount ?? 0,
       };
+    },
+  });
+}
+
+export function useTeamMembersQuery(enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.teamMembers,
+    enabled,
+    staleTime: 5 * 60 * 1000,
+    queryFn: async () => {
+      const res = await apiFetch<{ members: TeamMemberItem[] }>(
+        "/team/members",
+        { method: "GET" },
+        false
+      );
+      return res.data?.members ?? [];
+    },
+  });
+}
+
+export function useMyTeamApplicationsQuery(enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.myTeamApplications,
+    enabled,
+    queryFn: async () => {
+      const res = await apiFetch<{ applications: TeamApplicationItem[] }>(
+        "/team/my-applications",
+        { method: "GET" }
+      );
+      return res.data?.applications ?? [];
+    },
+  });
+}
+
+export function useTeamApplicationsQuery(statusFilter = "ALL", enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.teamApplications(statusFilter),
+    enabled,
+    queryFn: async () => {
+      const qs =
+        statusFilter !== "ALL"
+          ? `?status=${encodeURIComponent(statusFilter)}`
+          : "";
+      const res = await apiFetch<{ applications: TeamApplicationItem[] }>(
+        `/team/applications${qs}`,
+        { method: "GET" }
+      );
+      return res.data?.applications ?? [];
     },
   });
 }

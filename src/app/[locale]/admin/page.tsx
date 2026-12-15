@@ -11,6 +11,7 @@ import {
   Settings,
   Tags,
   User,
+  Users,
   X,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -25,6 +26,7 @@ import { CategoriesManager } from "@/components/admin/CategoriesManager";
 import { HeroGridManager } from "@/components/admin/HeroGridManager";
 import { PhotosManager } from "@/components/admin/PhotosManager";
 import { SettingsManager } from "@/components/admin/SettingsManager";
+import { TeamManager } from "@/components/admin/TeamManager";
 import { VideosManager } from "@/components/admin/VideosManager";
 import { useAuth } from "@/context/AuthContext";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -35,6 +37,7 @@ type AdminTab =
   | "photos"
   | "videos"
   | "categories"
+  | "team"
   | "bio"
   | "settings"
   | "profile";
@@ -45,6 +48,7 @@ const VALID_ADMIN_TABS: AdminTab[] = [
   "photos",
   "videos",
   "categories",
+  "team",
   "bio",
   "settings",
   "profile",
@@ -123,6 +127,7 @@ export default function AdminDashboardPage() {
     { key: "photos", label: tAdmin("navPhotos"), icon: Camera },
     { key: "videos", label: tAdmin("navVideos"), icon: Film },
     { key: "categories", label: tAdmin("navCategories"), icon: Tags },
+    { key: "team", label: tAdmin("navTeam"), icon: Users },
     { key: "bio", label: tAdmin("navBio"), icon: BadgeInfo },
     { key: "settings", label: tAdmin("navSettings"), icon: Settings },
     { key: "profile", label: tAdmin("navProfile"), icon: User },
@@ -283,6 +288,7 @@ export default function AdminDashboardPage() {
           {activeTab === "photos" && <PhotosManager />}
           {activeTab === "videos" && <VideosManager />}
           {activeTab === "categories" && <CategoriesManager />}
+          {activeTab === "team" && <TeamManager />}
           {activeTab === "bio" && <BioManager />}
           {activeTab === "settings" && <SettingsManager />}
           {activeTab === "profile" && (

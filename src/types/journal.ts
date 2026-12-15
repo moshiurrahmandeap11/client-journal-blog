@@ -166,3 +166,39 @@ export const LOGO_TYPE_OPTIONS: Array<{ value: LogoType; label: string }> = [
   { value: "TEXT", label: "Text Logo" },
   { value: "IMAGE", label: "Image Logo" },
 ];
+
+export type TeamApplicationStatus =
+  | "PENDING"
+  | "REVIEWED"
+  | "CONFIRMED"
+  | "REJECTED";
+
+export interface TeamMemberItem {
+  id: string;
+  name: string;
+  nameRu: string | null;
+  role: string;
+  roleRu: string | null;
+  imageUrl: string;
+  order: number;
+  createdAt?: string;
+}
+
+export interface TeamApplicationItem {
+  id: string;
+  userId: string;
+  cvUrl: string;
+  cvPublicId: string;
+  cvFileName: string;
+  status: TeamApplicationStatus;
+  adminNote: string | null;
+  reviewedAt: string | null;
+  createdAt: string;
+  user?: {
+    id: string;
+    name: string;
+    username: string;
+    email: string;
+    avatar: string | null;
+  };
+}

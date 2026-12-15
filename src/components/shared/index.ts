@@ -3,6 +3,7 @@ export {
   MediaPreviewModal,
   type PreviewMediaItem,
 } from "./MediaPreviewModal";
+export { PdfPreviewModal } from "./PdfPreviewModal";
 export { SharedInput, type SharedInputProps } from "./SharedInput";
 export {
   SharedSelect,
