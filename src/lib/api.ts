@@ -61,6 +61,22 @@ async function fetchWithAuthRetry(
   return response;
 }
 
+function extractErrorMessage<T>(payload?: ApiResponse<T>): string {
+  const details = (payload?.errorSources ?? [])
+    .map((item) => item?.message?.trim())
+    .filter((msg): msg is string => Boolean(msg));
+  const uniqueDetails = Array.from(new Set(details));
+
+  if (
+    uniqueDetails.length > 0 &&
+    (uniqueDetails.length > 1 || uniqueDetails[0] !== payload?.message)
+  ) {
+    return uniqueDetails.join(" · ");
+  }
+
+  return payload?.message || "Request failed";
+}
+
 async function requestWithAuthRetry<T>(
   endpoint: string,
   init: RequestInit,
@@ -70,7 +86,7 @@ async function requestWithAuthRetry<T>(
   const payload = (await response.json()) as ApiResponse<T>;
 
   if (!response.ok) {
-    throw new Error(payload.message || "Request failed");
+    throw new Error(extractErrorMessage(payload));
   }
 
   return payload;
@@ -89,8 +105,8 @@ export async function apiFetchBlob(
   if (!response.ok) {
     let message = "Failed to load file";
     try {
-      const errJson = (await response.json()) as { message?: string };
-      if (errJson?.message) message = errJson.message;
+      const errJson = (await response.json()) as ApiResponse<unknown>;
+      message = extractErrorMessage(errJson);
     } catch {
       // Ignore non-JSON error body
     }

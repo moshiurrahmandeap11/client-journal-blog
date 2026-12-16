@@ -216,6 +216,7 @@ export function ArticlesManager() {
           <SharedInput
             label={tAdmin("dateline")}
             required
+            placeholder="London · Matchday 4"
             value={dateline}
             onChange={(e) => setDateline(e.target.value)}
             className="text-xs"
