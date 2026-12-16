@@ -13,6 +13,7 @@ import {
 } from "@/components/shared";
 import { apiFetch, apiUpload } from "@/lib/api";
 import { queryKeys, useCategoriesQuery } from "@/lib/queries";
+import { normalizeRichTextHtml } from "@/lib/richText";
 import {
   ARTICLE_CATEGORY_OPTIONS,
   ArticleCategory,
@@ -119,8 +120,10 @@ export function ArticlesManager() {
       if (titleRu.trim()) formData.append("titleRu", titleRu.trim());
       formData.append("summary", summary);
       if (summaryRu.trim()) formData.append("summaryRu", summaryRu.trim());
-      formData.append("content", content);
-      if (stripHtml(contentRu).length > 0) formData.append("contentRu", contentRu);
+      formData.append("content", normalizeRichTextHtml(content));
+      if (stripHtml(contentRu).length > 0) {
+        formData.append("contentRu", normalizeRichTextHtml(contentRu));
+      }
       formData.append("sport", sport);
       formData.append("category", category);
       formData.append("dateline", dateline);

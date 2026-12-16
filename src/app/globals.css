@@ -112,6 +112,7 @@
 .journal-quill .ql-editor {
   min-height: 180px;
   padding-bottom: 2.5rem;
+  overflow-wrap: anywhere;
 }
 
 .journal-quill .ql-stroke {
@@ -129,6 +130,24 @@
 .journal-quill .ql-picker-options {
   background-color: var(--surface);
   border-color: var(--border);
+}
+
+.article-prose {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.article-prose img,
+.article-prose video,
+.article-prose iframe {
+  max-width: 100%;
+  height: auto;
+}
+
+.article-prose pre {
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 .article-prose h1,
