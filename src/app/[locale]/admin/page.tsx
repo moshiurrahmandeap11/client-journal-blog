@@ -9,6 +9,7 @@ import {
   Images,
   LogOut,
   Settings,
+  ShieldCheck,
   Tags,
   User,
   Users,
@@ -25,10 +26,15 @@ import { BioManager } from "@/components/admin/BioManager";
 import { CategoriesManager } from "@/components/admin/CategoriesManager";
 import { HeroGridManager } from "@/components/admin/HeroGridManager";
 import { PhotosManager } from "@/components/admin/PhotosManager";
+import { RbacManager } from "@/components/admin/RbacManager";
 import { SettingsManager } from "@/components/admin/SettingsManager";
 import { TeamManager } from "@/components/admin/TeamManager";
 import { VideosManager } from "@/components/admin/VideosManager";
-import { useAuth } from "@/context/AuthContext";
+import {
+  canAccessAdminPanel,
+  hasPermission,
+  useAuth,
+} from "@/context/AuthContext";
 import { Link, useRouter } from "@/i18n/navigation";
 
 type AdminTab =
@@ -40,6 +46,7 @@ type AdminTab =
   | "team"
   | "bio"
   | "settings"
+  | "rbac"
   | "profile";
 
 const VALID_ADMIN_TABS: AdminTab[] = [
@@ -51,6 +58,7 @@ const VALID_ADMIN_TABS: AdminTab[] = [
   "team",
   "bio",
   "settings",
+  "rbac",
   "profile",
 ];
 
@@ -111,7 +119,7 @@ export default function AdminDashboardPage() {
     );
   }
 
-  if (user.role !== "admin") {
+  if (!canAccessAdminPanel(user)) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background p-6">
         <div className="border border-press bg-surface p-6 font-mono text-xs text-press">
@@ -121,20 +129,87 @@ export default function AdminDashboardPage() {
     );
   }
 
-  const navItems: Array<{ key: AdminTab; label: string; icon: typeof Images }> = [
-    { key: "hero", label: tAdmin("navHeroGrid"), icon: Images },
-    { key: "articles", label: tAdmin("navArticles"), icon: FileText },
-    { key: "photos", label: tAdmin("navPhotos"), icon: Camera },
-    { key: "videos", label: tAdmin("navVideos"), icon: Film },
-    { key: "categories", label: tAdmin("navCategories"), icon: Tags },
-    { key: "team", label: tAdmin("navTeam"), icon: Users },
-    { key: "bio", label: tAdmin("navBio"), icon: BadgeInfo },
-    { key: "settings", label: tAdmin("navSettings"), icon: Settings },
-    { key: "profile", label: tAdmin("navProfile"), icon: User },
+  const allNavItems: Array<{
+    key: AdminTab;
+    label: string;
+    icon: typeof Images;
+    allowed: boolean;
+  }> = [
+    {
+      key: "hero",
+      label: tAdmin("navHeroGrid"),
+      icon: Images,
+      allowed: hasPermission(user, "hero.manage"),
+    },
+    {
+      key: "articles",
+      label: tAdmin("navArticles"),
+      icon: FileText,
+      allowed: hasPermission(user, "articles.manage"),
+    },
+    {
+      key: "photos",
+      label: tAdmin("navPhotos"),
+      icon: Camera,
+      allowed: hasPermission(user, "photos.manage"),
+    },
+    {
+      key: "videos",
+      label: tAdmin("navVideos"),
+      icon: Film,
+      allowed: hasPermission(user, "videos.manage"),
+    },
+    {
+      key: "categories",
+      label: tAdmin("navCategories"),
+      icon: Tags,
+      allowed: hasPermission(user, "categories.manage"),
+    },
+    {
+      key: "team",
+      label: tAdmin("navTeam"),
+      icon: Users,
+      allowed:
+        hasPermission(user, "team.manage") ||
+        hasPermission(user, "applications.manage"),
+    },
+    {
+      key: "bio",
+      label: tAdmin("navBio"),
+      icon: BadgeInfo,
+      allowed: hasPermission(user, "bio.manage"),
+    },
+    {
+      key: "settings",
+      label: tAdmin("navSettings"),
+      icon: Settings,
+      allowed:
+        hasPermission(user, "settings.manage") ||
+        hasPermission(user, "newsletter.manage"),
+    },
+    {
+      key: "rbac",
+      label: tAdmin("navRbac"),
+      icon: ShieldCheck,
+      allowed: hasPermission(user, "rbac.manage"),
+    },
+    {
+      key: "profile",
+      label: tAdmin("navProfile"),
+      icon: User,
+      allowed: true,
+    },
   ];
 
+  const navItems = allNavItems.filter((item) => item.allowed);
+  const effectiveTab: AdminTab = navItems.some((item) => item.key === activeTab)
+    ? activeTab
+    : (navItems[0]?.key ?? "profile");
+
   const activeTitle =
-    navItems.find((item) => item.key === activeTab)?.label ?? tAdmin("navHeroGrid");
+    navItems.find((item) => item.key === effectiveTab)?.label ??
+    navItems[0]?.label ??
+    tAdmin("navProfile");
 
   const sidebarNav = (
     <div className="flex h-full flex-col justify-between p-4">
@@ -156,7 +231,7 @@ export default function AdminDashboardPage() {
         <nav className="mt-5 flex flex-col gap-1.5">
           {navItems.map((item) => {
             const Icon = item.icon;
-            const isActive = activeTab === item.key;
+            const isActive = effectiveTab === item.key;
             return (
               <button
                 key={item.key}
@@ -200,8 +275,8 @@ export default function AdminDashboardPage() {
   );
 
   return (
-    <div className="flex min-h-screen bg-background text-foreground">
-      <aside className="hidden w-60 shrink-0 border-r border-border bg-surface lg:block">
+    <div className="flex min-h-screen bg-background text-foreground lg:h-screen lg:overflow-hidden">
+      <aside className="hidden w-60 shrink-0 border-r border-border bg-surface lg:sticky lg:top-0 lg:block lg:h-screen lg:overflow-y-auto">
         {sidebarNav}
       </aside>
 
@@ -228,8 +303,8 @@ export default function AdminDashboardPage() {
         </aside>
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-16 items-center justify-between border-b border-border bg-background px-4 sm:px-6">
+      <div className="flex min-w-0 flex-1 flex-col lg:h-screen lg:overflow-hidden">
+        <header className="flex h-16 shrink-0 items-center justify-between border-b border-border bg-background px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -282,16 +357,17 @@ export default function AdminDashboardPage() {
           </div>
         </header>
 
-        <div className="flex-1 p-4 sm:p-6">
-          {activeTab === "hero" && <HeroGridManager />}
-          {activeTab === "articles" && <ArticlesManager />}
-          {activeTab === "photos" && <PhotosManager />}
-          {activeTab === "videos" && <VideosManager />}
-          {activeTab === "categories" && <CategoriesManager />}
-          {activeTab === "team" && <TeamManager />}
-          {activeTab === "bio" && <BioManager />}
-          {activeTab === "settings" && <SettingsManager />}
-          {activeTab === "profile" && (
+        <main className="flex-1 p-4 sm:p-6 lg:overflow-y-auto">
+          {effectiveTab === "hero" && <HeroGridManager />}
+          {effectiveTab === "articles" && <ArticlesManager />}
+          {effectiveTab === "photos" && <PhotosManager />}
+          {effectiveTab === "videos" && <VideosManager />}
+          {effectiveTab === "categories" && <CategoriesManager />}
+          {effectiveTab === "team" && <TeamManager />}
+          {effectiveTab === "bio" && <BioManager />}
+          {effectiveTab === "settings" && <SettingsManager />}
+          {effectiveTab === "rbac" && <RbacManager />}
+          {effectiveTab === "profile" && (
             <div className="max-w-lg border border-border bg-surface p-6">
               <h2 className="border-b border-border pb-3 font-serif text-xl text-foreground">
                 {tDash("profileHeading")}
@@ -308,12 +384,14 @@ export default function AdminDashboardPage() {
                 </div>
                 <div className="flex justify-between gap-4">
                   <dt className="font-mono text-xs text-muted">{tDash("roleLabel")}</dt>
-                  <dd className="font-mono text-xs text-press">{user.role}</dd>
+                  <dd className="font-mono text-xs text-press">
+                    {user.customRole ? `${user.role} · ${user.customRole.name}` : user.role}
+                  </dd>
                 </div>
               </dl>
             </div>
           )}
-        </div>
+        </main>
       </div>
     </div>
   );
