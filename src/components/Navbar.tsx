@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { useAuth } from "@/context/AuthContext";
+import { canAccessAdminPanel, useAuth } from "@/context/AuthContext";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { BrandMark } from "./BrandMark";
 import { LanguageToggle } from "./LanguageToggle";
@@ -253,7 +253,7 @@ export function Navbar() {
                   <span>{t("dashboard")}</span>
                 </Link>
 
-                {user.role === "admin" && (
+                {canAccessAdminPanel(user) && (
                   <Link
                     href="/admin"
                     onClick={() => setMenuOpen(false)}
