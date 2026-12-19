@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { Play, Trash2, X } from "lucide-react";
+import { Pencil, Play, Trash2, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -78,6 +78,9 @@ export function VideosManager() {
     [sportCategories, locale]
   );
   const [videos, setVideos] = useState<VideoDispatchItem[]>([]);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [existingVideoUrl, setExistingVideoUrl] = useState<string | null>(null);
+  const [existingThumbUrl, setExistingThumbUrl] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [titleRu, setTitleRu] = useState("");
   const [summary, setSummary] = useState("");
@@ -92,6 +95,7 @@ export function VideosManager() {
   const [thumbFile, setThumbFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
   const [previewItem, setPreviewItem] = useState<PreviewMediaItem | null>(null);
   const lastAutoTitleRef = useRef<{ en: string; ru: string }>({ en: "", ru: "" });
 
@@ -127,7 +131,7 @@ export function VideosManager() {
     const file = files[0] ?? null;
     setVideoFile(file);
     if (!file) {
-      setDuration("");
+      if (!editingId) setDuration("");
       return;
     }
     const detected = await readVideoDuration(file);
@@ -195,21 +199,81 @@ export function VideosManager() {
     };
   }, [sourceType, parsedYtId]);
 
-  const canSubmit =
-    sourceType === "YOUTUBE" ? Boolean(parsedYtId) : Boolean(videoFile);
+  const resetForm = () => {
+    setEditingId(null);
+    setExistingVideoUrl(null);
+    setExistingThumbUrl(null);
+    setTitle("");
+    setTitleRu("");
+    setSummary("");
+    setSummaryRu("");
+    setDuration("");
+    setVenue("");
+    setYoutubeUrl("");
+    setResolvedYtId("");
+    lastAutoTitleRef.current = { en: "", ru: "" };
+    setVideoFile(null);
+    setThumbFile(null);
+  };
 
-  const handleCreate = async (e: FormEvent) => {
+  const startEdit = (video: VideoDispatchItem) => {
+    setEditingId(video.id);
+    setTitle(video.title);
+    setTitleRu(video.titleRu ?? "");
+    setSummary(video.summary);
+    setSummaryRu(video.summaryRu ?? "");
+    setSport(video.sport);
+    setSourceType(video.sourceType);
+    setDuration(video.duration ?? "");
+    setVenue(video.venue);
+    if (video.sourceType === "YOUTUBE") {
+      const ytUrl = video.youtubeId
+        ? `https://www.youtube.com/watch?v=${video.youtubeId}`
+        : video.videoUrl;
+      setYoutubeUrl(ytUrl);
+      setResolvedYtId(video.youtubeId ?? extractYouTubeId(ytUrl) ?? "");
+    } else {
+      setYoutubeUrl("");
+      setResolvedYtId("");
+    }
+    setExistingVideoUrl(video.videoUrl);
+    setExistingThumbUrl(video.thumbnailUrl ?? null);
+    setVideoFile(null);
+    setThumbFile(null);
+    lastAutoTitleRef.current = { en: "", ru: "" };
+    setError("");
+    setSuccessMessage("");
+  };
+
+  const canSubmit = editingId
+    ? sourceType === "YOUTUBE"
+      ? Boolean(parsedYtId)
+      : true
+    : sourceType === "YOUTUBE"
+      ? Boolean(parsedYtId)
+      : Boolean(videoFile);
+
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!canSubmit) return;
 
     setError("");
+    setSuccessMessage("");
     setSubmitting(true);
     try {
       const formData = new FormData();
       formData.append("title", title);
-      if (titleRu.trim()) formData.append("titleRu", titleRu.trim());
+      if (editingId) {
+        formData.append("titleRu", titleRu.trim());
+      } else if (titleRu.trim()) {
+        formData.append("titleRu", titleRu.trim());
+      }
       formData.append("summary", summary);
-      if (summaryRu.trim()) formData.append("summaryRu", summaryRu.trim());
+      if (editingId) {
+        formData.append("summaryRu", summaryRu.trim());
+      } else if (summaryRu.trim()) {
+        formData.append("summaryRu", summaryRu.trim());
+      }
       formData.append("sport", sport);
       formData.append("sourceType", sourceType);
       if (sourceType === "YOUTUBE") {
@@ -221,21 +285,31 @@ export function VideosManager() {
       formData.append("venue", venue);
       if (thumbFile) formData.append("thumbnail", thumbFile);
 
-      const res = await apiUpload<{ video: VideoDispatchItem }>("/videos", formData, "POST");
-      if (res.data?.video) {
-        setVideos((prev) => [res.data!.video, ...prev]);
-        void queryClient.invalidateQueries({ queryKey: queryKeys.videos });
-        setTitle("");
-        setTitleRu("");
-        setSummary("");
-        setSummaryRu("");
-        setDuration("");
-        setVenue("");
-        setYoutubeUrl("");
-        setResolvedYtId("");
-        lastAutoTitleRef.current = { en: "", ru: "" };
-        setVideoFile(null);
-        setThumbFile(null);
+      if (editingId) {
+        const res = await apiUpload<{ video: VideoDispatchItem }>(
+          `/videos/${editingId}`,
+          formData,
+          "PATCH"
+        );
+        if (res.data?.video) {
+          setVideos((prev) =>
+            prev.map((item) => (item.id === editingId ? res.data!.video : item))
+          );
+          void queryClient.invalidateQueries({ queryKey: queryKeys.videos });
+          resetForm();
+          setSuccessMessage(tAdmin("videoUpdated"));
+        }
+      } else {
+        const res = await apiUpload<{ video: VideoDispatchItem }>(
+          "/videos",
+          formData,
+          "POST"
+        );
+        if (res.data?.video) {
+          setVideos((prev) => [res.data!.video, ...prev]);
+          void queryClient.invalidateQueries({ queryKey: queryKeys.videos });
+          resetForm();
+        }
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : tCommon("errorGeneric"));
@@ -248,6 +322,9 @@ export function VideosManager() {
     try {
       await apiFetch(`/videos/${id}`, { method: "DELETE" });
       setVideos((prev) => prev.filter((item) => item.id !== id));
+      if (editingId === id) {
+        resetForm();
+      }
       void queryClient.invalidateQueries({ queryKey: queryKeys.videos });
     } catch (err) {
       setError(err instanceof Error ? err.message : tCommon("errorGeneric"));
@@ -256,14 +333,19 @@ export function VideosManager() {
 
   const activeThumbPreviewUrl =
     localThumbPreviewUrl ??
+    (editingId ? existingThumbUrl : null) ??
     (sourceType === "YOUTUBE" && parsedYtId
       ? `https://i.ytimg.com/vi/${parsedYtId}/hqdefault.jpg`
       : null);
 
+  const effectiveUploadPreviewUrl =
+    localVideoPreviewUrl ??
+    (editingId && sourceType === "UPLOAD" ? existingVideoUrl : null);
+
   const pendingVideoPreview: VideoDispatchItem | null =
     sourceType === "YOUTUBE" && parsedYtId
       ? {
-          id: "pending-yt-preview",
+          id: editingId ?? "pending-yt-preview",
           title: title || parsedYtId,
           titleRu: titleRu || null,
           summary,
@@ -276,17 +358,17 @@ export function VideosManager() {
           duration: duration || "—",
           venue,
         }
-      : sourceType === "UPLOAD" && localVideoPreviewUrl
+      : sourceType === "UPLOAD" && effectiveUploadPreviewUrl
         ? {
-            id: "pending-upload-preview",
+            id: editingId ?? "pending-upload-preview",
             title: title || videoFile?.name || "Video preview",
             titleRu: titleRu || null,
             summary,
             summaryRu: summaryRu || null,
             sourceType: "UPLOAD",
-            videoUrl: localVideoPreviewUrl,
+            videoUrl: effectiveUploadPreviewUrl,
             youtubeId: null,
-            thumbnailUrl: localThumbPreviewUrl,
+            thumbnailUrl: activeThumbPreviewUrl,
             sport,
             duration: duration || "—",
             venue,
@@ -296,9 +378,24 @@ export function VideosManager() {
   return (
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
       <form
-        onSubmit={handleCreate}
+        onSubmit={handleSubmit}
         className="flex flex-col gap-4 border border-border bg-surface p-5 xl:col-span-5"
       >
+        {editingId && (
+          <div className="flex items-center justify-between gap-3 border-b border-border pb-3">
+            <span className="font-mono text-xs text-accent">
+              {tAdmin("editingVideo")}
+            </span>
+            <button
+              type="button"
+              onClick={resetForm}
+              className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-3 py-1 font-mono text-[11px] text-muted transition-colors hover:text-foreground cursor-pointer"
+            >
+              <X className="h-3 w-3" strokeWidth={1.5} />
+              <span>{tAdmin("cancel")}</span>
+            </button>
+          </div>
+        )}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <SharedInput
             label={tAdmin("titleEn")}
@@ -508,13 +605,36 @@ export function VideosManager() {
           </p>
         )}
 
-        <button
-          type="submit"
-          disabled={submitting || !canSubmit}
-          className="h-10 rounded-full bg-accent px-5 font-mono text-xs text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60 cursor-pointer"
-        >
-          {submitting ? tAdmin("uploading") : tAdmin("uploadVideo")}
-        </button>
+        {successMessage && (
+          <p className="border border-accent bg-background px-3 py-2 font-mono text-xs text-accent">
+            {successMessage}
+          </p>
+        )}
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="submit"
+            disabled={submitting || !canSubmit}
+            className="h-10 flex-1 rounded-full bg-accent px-5 font-mono text-xs text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60 cursor-pointer"
+          >
+            {submitting
+              ? editingId
+                ? tAdmin("saving")
+                : tAdmin("uploading")
+              : editingId
+                ? tAdmin("updateVideo")
+                : tAdmin("uploadVideo")}
+          </button>
+          {editingId && (
+            <button
+              type="button"
+              onClick={resetForm}
+              className="h-10 rounded-full border border-border bg-background px-5 font-mono text-xs text-foreground transition-colors hover:border-accent cursor-pointer"
+            >
+              {tAdmin("cancel")}
+            </button>
+          )}
+        </div>
       </form>
 
       <div className="border border-border bg-surface p-5 xl:col-span-7">
@@ -525,7 +645,12 @@ export function VideosManager() {
 
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           {videos.map((video) => (
-            <div key={video.id} className="border border-border bg-background">
+            <div
+              key={video.id}
+              className={`border bg-background transition-colors ${
+                editingId === video.id ? "border-accent" : "border-border"
+              }`}
+            >
               <div className="relative aspect-video overflow-hidden bg-surface">
                 <button
                   type="button"
@@ -559,14 +684,26 @@ export function VideosManager() {
                     </span>
                   </span>
                 </button>
-                <button
-                  type="button"
-                  aria-label={tAdmin("deleteImage")}
-                  onClick={() => void handleDelete(video.id)}
-                  className="absolute top-2 right-2 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-background/90 text-press cursor-pointer"
-                >
-                  <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
-                </button>
+                <div className="absolute top-2 right-2 z-10 flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    aria-label={tAdmin("edit")}
+                    title={tAdmin("edit")}
+                    onClick={() => startEdit(video)}
+                    className="flex h-7 w-7 items-center justify-center rounded-full bg-background/90 text-foreground transition-colors hover:text-accent cursor-pointer"
+                  >
+                    <Pencil className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={tAdmin("deleteImage")}
+                    title={tAdmin("deleteImage")}
+                    onClick={() => void handleDelete(video.id)}
+                    className="flex h-7 w-7 items-center justify-center rounded-full bg-background/90 text-press cursor-pointer"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  </button>
+                </div>
               </div>
               <div className="p-3">
                 <p className="font-mono text-[10px] text-accent">
