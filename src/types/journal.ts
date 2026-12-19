@@ -199,3 +199,56 @@ export interface TeamApplicationItem {
     avatar: string | null;
   };
 }
+
+export const ALL_PERMISSION_KEYS = [
+  "hero.manage",
+  "articles.manage",
+  "photos.manage",
+  "videos.manage",
+  "categories.manage",
+  "team.manage",
+  "applications.manage",
+  "bio.manage",
+  "settings.manage",
+  "newsletter.manage",
+  "translate.use",
+  "rbac.manage",
+] as const;
+
+export type PermissionKey = (typeof ALL_PERMISSION_KEYS)[number];
+
+export interface PermissionMeta {
+  key: string;
+  label: string;
+  group: string;
+  description: string;
+}
+
+export interface CustomRoleSummary {
+  id: string;
+  slug: string;
+  name: string;
+  permissions: string[];
+}
+
+export interface CustomRoleItem {
+  id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  permissions: string[];
+  isSystem: boolean;
+  _count?: { users: number };
+}
+
+export interface RbacUserItem {
+  id: string;
+  name: string;
+  username: string;
+  email: string;
+  role: "user" | "admin";
+  status: string;
+  avatar: string | null;
+  customRoleId: string | null;
+  customRole: CustomRoleSummary | null;
+}
