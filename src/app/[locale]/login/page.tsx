@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { FormEvent, useState } from "react";
 import { SharedInput } from "@/components/shared";
-import { AuthUser, useAuth } from "@/context/AuthContext";
+import { AuthUser, canAccessAdminPanel, useAuth } from "@/context/AuthContext";
 import { Link, useRouter } from "@/i18n/navigation";
 import { apiFetch } from "@/lib/api";
 
@@ -32,7 +32,7 @@ export default function LoginPage() {
       const loggedUser = res.data?.user ?? null;
       setUser(loggedUser);
 
-      if (loggedUser?.role === "admin") {
+      if (canAccessAdminPanel(loggedUser)) {
         router.push("/admin");
       } else {
         router.push("/dashboard");
