@@ -2,6 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
+import { CustomRoleSummary } from "@/types/journal";
 
 export type UserRole = "user" | "admin";
 
@@ -14,8 +15,33 @@ export interface AuthUser {
   status: string;
   avatar: string | null;
   bio: string | null;
+  customRole?: CustomRoleSummary | null;
+  permissions?: string[];
+  canAccessAdmin?: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+export function hasPermission(
+  user: AuthUser | null | undefined,
+  perm: string
+): boolean {
+  if (!user) return false;
+  if (user.role === "admin") return true;
+  if (user.permissions?.includes(perm)) return true;
+  if (user.customRole?.permissions?.includes(perm)) return true;
+  return false;
+}
+
+export function canAccessAdminPanel(
+  user: AuthUser | null | undefined
+): boolean {
+  if (!user) return false;
+  if (user.role === "admin") return true;
+  if (user.canAccessAdmin === true) return true;
+  if ((user.permissions?.length ?? 0) > 0) return true;
+  if ((user.customRole?.permissions?.length ?? 0) > 0) return true;
+  return false;
 }
 
 interface AuthContextValue {
