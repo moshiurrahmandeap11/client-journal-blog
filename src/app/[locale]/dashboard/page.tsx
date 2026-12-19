@@ -17,7 +17,7 @@ import { BrandMark } from "@/components/BrandMark";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { PdfPreviewModal, SharedInput } from "@/components/shared";
-import { useAuth } from "@/context/AuthContext";
+import { canAccessAdminPanel, useAuth } from "@/context/AuthContext";
 import { Link, useRouter } from "@/i18n/navigation";
 import { apiFetch } from "@/lib/api";
 import { useMyTeamApplicationsQuery } from "@/lib/queries";
@@ -215,7 +215,7 @@ export default function UserDashboardPage() {
       </div>
 
       <div className="flex flex-col gap-1.5 border-t border-border pt-4">
-        {user.role === "admin" && (
+        {canAccessAdminPanel(user) && (
           <Link
             href="/admin"
             className="flex items-center justify-between rounded-full border border-border bg-background px-4 py-2 font-mono text-xs text-foreground transition-opacity hover:opacity-80"
