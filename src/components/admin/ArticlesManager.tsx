@@ -363,6 +363,7 @@ export function ArticlesManager() {
 
         <RichTextEditor
           label={tAdmin("contentEn")}
+          required
           value={content}
           onChange={setContent}
           translateFrom={{

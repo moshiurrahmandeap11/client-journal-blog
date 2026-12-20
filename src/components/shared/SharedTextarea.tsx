@@ -27,6 +27,7 @@ export const SharedTextarea = forwardRef<
     translateFrom,
     readOnly,
     disabled,
+    required,
     ...rest
   },
   ref
@@ -40,7 +41,16 @@ export const SharedTextarea = forwardRef<
 
   return (
     <div className={`flex flex-col gap-1.5 ${containerClassName}`}>
-      {label && <span className="font-mono text-xs text-muted">{label}</span>}
+      {label && (
+        <span className="font-mono text-xs text-muted">
+          {label}
+          {required && (
+            <span className="ml-0.5 text-press" aria-hidden="true">
+              *
+            </span>
+          )}
+        </span>
+      )}
 
       <div
         className={`relative rounded-xl border transition-colors ${
@@ -56,6 +66,7 @@ export const SharedTextarea = forwardRef<
           rows={rows}
           readOnly={readOnly}
           disabled={disabled}
+          required={required}
           onChange={(e) => {
             if (translateError) setTranslateError("");
             rest.onChange?.(e);

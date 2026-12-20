@@ -26,6 +26,7 @@ export const SharedInput = forwardRef<HTMLInputElement, SharedInputProps>(
       translateFrom,
       readOnly,
       disabled,
+      required,
       ...rest
     },
     ref
@@ -45,7 +46,14 @@ export const SharedInput = forwardRef<HTMLInputElement, SharedInputProps>(
     return (
       <div className={`flex flex-col gap-1.5 ${containerClassName}`}>
         {label && (
-          <span className="font-mono text-xs text-muted">{label}</span>
+          <span className="font-mono text-xs text-muted">
+            {label}
+            {required && (
+              <span className="ml-0.5 text-press" aria-hidden="true">
+                *
+              </span>
+            )}
+          </span>
         )}
 
         <div
@@ -62,6 +70,7 @@ export const SharedInput = forwardRef<HTMLInputElement, SharedInputProps>(
             type={resolvedType}
             readOnly={readOnly}
             disabled={disabled}
+            required={required}
             onChange={(e) => {
               if (translateError) setTranslateError("");
               rest.onChange?.(e);

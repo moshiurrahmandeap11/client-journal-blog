@@ -29,6 +29,7 @@ const QUILL_MODULES = {
 
 interface RichTextEditorProps {
   label?: string;
+  required?: boolean;
   value: string;
   onChange: (html: string) => void;
   translateFrom?: FieldTranslateConfig;
@@ -36,6 +37,7 @@ interface RichTextEditorProps {
 
 export function RichTextEditor({
   label,
+  required = false,
   value,
   onChange,
   translateFrom,
@@ -48,7 +50,16 @@ export function RichTextEditor({
 
   return (
     <div className="flex flex-col gap-1.5">
-      {label && <span className="font-mono text-xs text-muted">{label}</span>}
+      {label && (
+        <span className="font-mono text-xs text-muted">
+          {label}
+          {required && (
+            <span className="ml-0.5 text-press" aria-hidden="true">
+              *
+            </span>
+          )}
+        </span>
+      )}
 
       <div className="journal-quill relative">
         <ReactQuill

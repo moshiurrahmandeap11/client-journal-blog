@@ -15,6 +15,7 @@ export interface SharedSelectProps<T extends string = string> {
   onChange: (value: T) => void;
   options: Array<SelectOption<T>>;
   placeholder?: string;
+  required?: boolean;
   disabled?: boolean;
   className?: string;
   containerClassName?: string;
@@ -26,6 +27,7 @@ export function SharedSelect<T extends string = string>({
   onChange,
   options,
   placeholder = "Select...",
+  required = false,
   disabled = false,
   className = "",
   containerClassName = "",
@@ -111,7 +113,16 @@ export function SharedSelect<T extends string = string>({
 
   return (
     <div ref={rootRef} className={`relative flex flex-col gap-1.5 ${containerClassName}`}>
-      {label && <span className="font-mono text-xs text-muted">{label}</span>}
+      {label && (
+        <span className="font-mono text-xs text-muted">
+          {label}
+          {required && (
+            <span className="ml-0.5 text-press" aria-hidden="true">
+              *
+            </span>
+          )}
+        </span>
+      )}
 
       <button
         type="button"

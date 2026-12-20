@@ -13,9 +13,9 @@ export interface WebpConvertOptions {
   initialQuality?: number;
 }
 
-const DEFAULT_MAX_DIMENSION = 2400;
-const DEFAULT_MAX_BYTES = 3.5 * 1024 * 1024;
-const DEFAULT_INITIAL_QUALITY = 0.86;
+const DEFAULT_MAX_DIMENSION = 1920;
+const DEFAULT_MAX_BYTES = 1024 * 1024;
+const DEFAULT_INITIAL_QUALITY = 0.84;
 
 const shouldConvertToWebp = (fieldKey: string, file: File): boolean => {
   if (fieldKey.toLowerCase().includes("favicon")) return false;
@@ -63,10 +63,28 @@ const loadBitmap = async (
   }
 };
 
-const canvasToWebpBlob = (canvas: HTMLCanvasElement, quality: number): Promise<Blob | null> =>
+const canvasToImageBlob = (
+  canvas: HTMLCanvasElement,
+  mimeType: "image/webp" | "image/jpeg",
+  quality: number
+): Promise<Blob | null> =>
   new Promise((resolve) => {
-    canvas.toBlob((blob) => resolve(blob), "image/webp", quality);
+    canvas.toBlob((blob) => resolve(blob), mimeType, quality);
   });
+
+const buildOutputFile = (blob: Blob, originalName: string): File => {
+  const baseName = originalName.replace(/\.[^/.]+$/, "") || "image";
+  const mime = blob.type === "image/jpeg"
+    ? "image/jpeg"
+    : blob.type === "image/webp"
+      ? "image/webp"
+      : blob.type || "image/png";
+  const ext = mime === "image/jpeg" ? "jpg" : mime === "image/webp" ? "webp" : "png";
+  return new File([blob], `${baseName}.${ext}`, {
+    type: mime,
+    lastModified: Date.now(),
+  });
+};
 
 export async function convertImageToWebp(
   file: File,
@@ -90,6 +108,7 @@ export async function convertImageToWebp(
     let scale = longestSide > maxDimension ? maxDimension / longestSide : 1;
 
     const qualities = [initialQuality, 0.76, 0.66, 0.56];
+    let preferredMime: "image/webp" | "image/jpeg" = "image/webp";
     let finalBlob: Blob | null = null;
 
     for (let attempt = 0; attempt < 3; attempt++) {
@@ -105,19 +124,25 @@ export async function convertImageToWebp(
         return file;
       }
 
-      ctx.drawImage = ctx.drawImage.bind(ctx);
       source.draw(ctx, targetWidth, targetHeight);
 
       for (const q of qualities) {
-        const blob = await canvasToWebpBlob(canvas, q);
+        let blob = await canvasToImageBlob(canvas, preferredMime, q);
         if (!blob) continue;
+
+        // Safari cannot encode image/webp on canvas and silently falls back to huge image/png;
+        // re-encode as JPEG so multi-image uploads stay fast and compact.
+        if (preferredMime === "image/webp" && blob.type !== "image/webp") {
+          preferredMime = "image/jpeg";
+          const jpegBlob = await canvasToImageBlob(canvas, "image/jpeg", q);
+          if (jpegBlob) {
+            blob = jpegBlob;
+          }
+        }
+
         finalBlob = blob;
         if (blob.size <= maxBytes) {
-          const baseName = file.name.replace(/\.[^/.]+$/, "") || "image";
-          return new File([blob], `${baseName}.webp`, {
-            type: "image/webp",
-            lastModified: Date.now(),
-          });
+          return buildOutputFile(blob, file.name);
         }
       }
 
@@ -125,11 +150,7 @@ export async function convertImageToWebp(
     }
 
     if (finalBlob) {
-      const baseName = file.name.replace(/\.[^/.]+$/, "") || "image";
-      return new File([finalBlob], `${baseName}.webp`, {
-        type: "image/webp",
-        lastModified: Date.now(),
-      });
+      return buildOutputFile(finalBlob, file.name);
     }
 
     return file;
