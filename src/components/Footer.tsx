@@ -262,11 +262,27 @@ export function Footer() {
             ))}
           </nav>
 
-          <p className="text-xs">
-            {copyrightText.startsWith("©")
-              ? copyrightText
-              : `© ${copyrightText}`}
-          </p>
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
+            <p>
+              {copyrightText.startsWith("©")
+                ? copyrightText
+                : `© ${copyrightText}`}
+            </p>
+            <span aria-hidden="true" className="text-border">
+              |
+            </span>
+            <span>
+              Crafted by{" "}
+              <a
+                href="https://moshiur.pro"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-foreground/90 underline-offset-4 transition-colors hover:text-[#6D9400] hover:underline dark:hover:text-[#C8FF00]"
+              >
+                Moshiur
+              </a>
+            </span>
+          </div>
         </div>
       </div>
     </footer>
